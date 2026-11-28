@@ -1,0 +1,27 @@
+import {response,verifyAndFulfill,deliveryUrlFor,mentorshipTarget} from '../../lib/academy.js';
+// Instant post-payment handoff. The buyer's unguessable order reference is
+// re-verified against Paystack server-side before any resource URL is returned.
+export const onRequestGet=async({request,env})=>{
+  if(!env.DB || !env.PAYSTACK_SECRET_KEY)return response({status:'unavailable'},503);
+  const ref=new URL(request.url).searchParams.get('reference')||'';
+  if(!/^cda-[a-f0-9]{30}$/.test(ref))return response({error:'invalid_reference'},400);
+  try{
+    const result=await verifyAndFulfill(env,ref);
+    if(result.status!=='paid')return response({status:result.status});
+    const item=await env.DB.prepare(
+      "SELECT p.name,p.type,p.resource_url,o.amount_kobo FROM orders o JOIN products p ON p.id=o.product_id WHERE o.reference=?"
+    ).bind(ref).first();
+    const url=item?.type==='mentorship'
+      ? await mentorshipTarget(env,item)
+      : deliveryUrlFor(item||{});
+    if(!url)return response({status:'paid',redirect_ready:false});
+    return response({
+      status:'paid',
+      redirect_ready:true,
+      product:{name:item.name,type:item.type,amount_kobo:Number(item.amount_kobo)||0},
+      redirect_url:url
+    });
+  }catch{
+    return response({status:'verification_pending'},503);
+  }
+};

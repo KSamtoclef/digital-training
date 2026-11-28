@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b2635">
+<meta name="robots" content="noindex,nofollow">
+<title>Clef Admin</title>
+<link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><span class="mark">✦</span><span>Clef <b>Admin</b></span></a>
+  <button id="logoutBtn" class="signout hide" type="button">Sign out</button>
+</header>
+
+<section id="loginPage" class="login">
+  <div class="login-card">
+    <h1>Admin sign in</h1>
+    <form id="loginForm">
+      <label for="email">Email</label>
+      <input id="email" class="f" type="email" autocomplete="username" placeholder="you@email.com" maxlength="254" required>
+      <label for="password">Password</label>
+      <div class="pw"><input id="password" class="f" type="password" autocomplete="current-password" placeholder="Your password" minlength="6" maxlength="256" required><button id="passwordToggle" type="button">Show</button></div>
+      <button id="loginButton" class="go block" type="submit">Sign in</button>
+      <p id="loginMessage" class="msg" role="status"></p>
+    </form>
+  </div>
+</section>
+
+<div id="console" class="hide">
+  <main class="body">
+    <div id="mainNotice" class="alert hide" role="alert"></div>
+
+    <section class="view" data-section="overview">
+      <h1>Overview</h1>
+      <div class="tiles" id="metrics"></div>
+      <div class="card" id="funnelCard">
+        <div class="rowhead"><h2 id="funnelTitle">Today's journey</h2><span class="online">● <b>0</b> online now</span></div>
+        <div class="chips" id="rangeChips">
+          <button class="chip-btn on" type="button" data-range="today">Today</button>
+          <button class="chip-btn" type="button" data-range="yesterday">Yesterday</button>
+          <button class="chip-btn" type="button" data-range="7d">7 days</button>
+          <button class="chip-btn" type="button" data-range="all">All time</button>
+        </div>
+        <div class="fn-rows"></div>
+      </div>
+      <div class="card hide" id="statsCard">
+        <div id="hourSection" class="hide">
+          <div class="rowhead"><h2>Hour by hour</h2></div>
+          <div id="hourWrap" class="hide">
+            <div class="legend"><span><i style="background:#c9ded4"></i>Visitors</span><span><i style="background:var(--green)"></i>Views</span></div>
+            <div class="bars" id="barsHour"></div>
+          </div>
+          <div id="hourEmpty" class="empty">No traffic yet in this period.</div>
+        </div>
+        <div class="rowhead" style="margin-top:16px"><h2>Daily trend</h2></div>
+        <div class="legend"><span><i style="background:#c9ded4"></i>Visitors</span><span><i style="background:var(--green)"></i>Paid</span></div>
+        <div class="bars" id="bars"></div>
+        <div class="rowhead" style="margin-top:16px"><h2>Best sellers</h2></div>
+        <div id="prodStats"></div>
+        <div class="rowhead" style="margin-top:16px"><h2>Top pages</h2></div>
+        <div id="pageStats"></div>
+      </div>
+    </section>
+
+    <section class="view hide" data-section="products">
+      <div class="rowhead"><h1>Products</h1><button id="newProduct" type="button" class="go small">＋ Add</button></div>
+      <div id="productToast" class="alert ok hide" role="status"></div>
+      <div id="productCards" class="plist"></div>
+    </section>
+
+    <section class="view hide" data-section="orders">
+      <div class="rowhead"><h1>Orders</h1>
+        <input id="orderSearch" class="f slim grow" type="search" placeholder="Email or reference" aria-label="Search orders">
+        <select id="orderFilter" class="f slim" aria-label="Filter orders">
+          <option value="all">All</option><option value="paid">Paid</option><option value="pending">Pending</option><option value="failed">Failed</option><option value="refunded">Refunded</option>
+        </select>
+      </div>
+      <div class="card" id="abandonedCard" style="display:none;margin:0 0 14px">
+        <h2 style="margin:0 0 4px;font-size:16px">Abandoned checkouts</h2>
+        <div id="abandonedRows"></div>
+      </div>
+      <div class="tbl-wrap"><table><thead><tr><th>Customer</th><th>Product</th><th>Amount</th><th>Status</th></tr></thead><tbody id="orderRows"></tbody></table></div>
+    </section>
+
+    <section class="view hide" data-section="settings">
+      <h1>Links</h1>
+      <div class="card">
+        <form id="communityForm">
+          <label for="telegramChannel">Telegram channel link</label>
+          <input id="telegramChannel" class="f" type="url" placeholder="https://t.me/yourchannel">
+          <label for="telegramPersonal">Telegram personal link</label>
+          <input id="telegramPersonal" class="f" type="url" placeholder="https://t.me/yourusername">
+          <label for="contactEmailInput">Support email</label>
+          <input id="contactEmailInput" class="f" type="email" placeholder="you@email.com" maxlength="254">
+          <label for="courseDeadline">Course offer ends</label>
+          <input id="courseDeadline" class="f" type="datetime-local">
+          <label for="mentorDeadline">Mentorship offer ends</label>
+          <input id="mentorDeadline" class="f" type="datetime-local">
+          <p id="communityMessage" class="msg" role="status"></p>
+          <button id="saveCommunity" class="go block" type="submit">Save links</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <details id="mediaBox">
+          <summary>Proof images</summary>
+          <div class="rowhead" style="margin:10px 0 6px"><h2></h2><button id="addMedia" type="button" class="ghost small">＋ Add</button></div>
+          <div id="mediaRows"></div>
+          <p id="mediaMessage" class="msg" role="status"></p>
+          <button id="saveMedia" class="go block" type="button">Save images</button>
+        </details>
+      </div>
+
+      <div class="card quiet"><div class="adminrow"><span>Signed in as</span><b id="adminEmail"></b></div></div>
+    </section>
+  </main>
+
+  <nav class="tabs" aria-label="Admin sections">
+    <button class="tab active" type="button" data-nav="overview"><span class="i">▦</span>Overview</button>
+    <button class="tab" type="button" data-nav="products"><span class="i">▣</span>Products</button>
+    <button class="tab" type="button" data-nav="orders"><span class="i">▤</span>Orders</button>
+    <button class="tab" type="button" data-nav="settings"><span class="i">🔗</span>Links</button>
+  </nav>
+</div>
+
+<div id="productModal" class="dim hide" role="dialog" aria-modal="true">
+  <div class="sheet">
+    <div class="sheet-head"><h2 id="editorTitle">Product</h2><button id="editorClose" class="x" type="button" aria-label="Close">✕</button></div>
+    <form id="productForm">
+      <input id="productId" type="hidden">
+      <label for="name">Name</label>
+      <input id="name" class="f" required maxlength="160" placeholder="YouTube Automation Course">
+      <div class="two">
+        <div><label for="price">Price ₦</label><input id="price" class="f" type="number" min="100" step="1" required></div>
+        <div><label for="type">Type</label><select id="type" class="f"><option value="course">Course</option><option value="mentorship">Mentorship</option><option value="ebook">E-book</option></select></div>
+      </div>
+      <label for="status">Visibility</label>
+      <select id="status" class="f"><option value="published">Published</option><option value="draft">Draft</option><option value="paused">Paused</option></select>
+      <label for="resource">Delivery link</label>
+      <input id="resource" class="f" type="url" placeholder="https://drive.google.com/… or https://t.me/…">
+      <details><summary>More</summary>
+        <label for="slug">Slug</label><input id="slug" class="f" maxlength="80" placeholder="auto">
+        <label for="description">Description</label><textarea id="description" class="f" rows="3" maxlength="1500"></textarea>
+      </details>
+      <p id="saveMessage" class="msg" role="alert"></p>
+      <div class="foot"><button type="button" id="cancelEditor" class="ghost">Cancel</button><button type="submit" id="saveProduct" class="go">Save</button></div>
+    </form>
+  </div>
+</div>
+<div id="orderModal" class="dim hide" role="dialog" aria-modal="true">
+  <div class="sheet">
+    <div class="sheet-head"><h2 id="orderTitle">Order</h2><button id="orderClose" class="x" type="button" aria-label="Close">✕</button></div>
+    <div id="orderModalBody"></div>
+    <div class="foot" id="orderActions"></div>
+  </div>
+</div>
+<script src="/admin/admin.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,75 @@
+{
+  "meta": {
+    "students_count": null,
+    "total_paid_out_naira": null,
+    "payout_stories": null,
+    "module_count": 6
+  },
+  "items": [
+    {
+      "image": "testimonials/proof-1.jpg",
+      "caption": "US$3.9k in 28 days",
+      "label": "557K views · 51.6K watch hours"
+    },
+    {
+      "image": "testimonials/proof-2.jpg",
+      "caption": "US$1.8k in 28 days",
+      "label": "196K views · 17.6K watch hours"
+    },
+    {
+      "image": "testimonials/proof-3.jpg",
+      "caption": "US$4.2k in 28 days",
+      "label": "575K views · +2.2K subscribers"
+    },
+    {
+      "image": "testimonials/proof-6.jpg",
+      "caption": "One video, US$14,594",
+      "label": "1M views · US$14.38 RPM"
+    },
+    {
+      "image": "testimonials/proof-11.jpg",
+      "caption": "US$23,693 in one month",
+      "label": "Five straight months above US$12,000"
+    },
+    {
+      "image": "testimonials/proof-12.jpg",
+      "caption": "US$17.8k in 28 days",
+      "label": "5.9M views · +22.7K subscribers"
+    },
+    {
+      "image": "testimonials/proof-13.jpg",
+      "caption": "US$0 to US$8,271 in two months",
+      "label": "A new channel's first jump"
+    },
+    {
+      "image": "testimonials/proof-7.jpg",
+      "caption": "359M views in 28 days",
+      "label": "One month across the network"
+    },
+    {
+      "image": "testimonials/proof-9.jpg",
+      "caption": "Six straight months of payouts",
+      "label": "US$715 to US$2,996 every month"
+    },
+    {
+      "image": "testimonials/proof-10.jpg",
+      "caption": "From zero to US$3,864",
+      "label": "Month by month growth"
+    },
+    {
+      "image": "testimonials/proof-8.jpg",
+      "caption": "US$6,742 in 90 days",
+      "label": "233K views · 105K watch hours"
+    },
+    {
+      "image": "testimonials/proof-5.jpg",
+      "caption": "From $0 to US$3.1k",
+      "label": "First monetized month. Revenue chart"
+    },
+    {
+      "image": "testimonials/proof-4.jpg",
+      "caption": "US$2k in 28 days",
+      "label": "5,000 subscribers · 21.4K watch hours"
+    }
+  ]
+}

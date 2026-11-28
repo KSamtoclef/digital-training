@@ -1,0 +1,30 @@
+/**
+ * Public catalog endpoint. Never includes resource_url or private course links.
+ */
+export const onRequestGet = async ({ env }) => {
+  if (!env.DB) return json({ error: 'catalog_unavailable' }, 503);
+  try {
+    const result = await env.DB.prepare(
+      "SELECT slug,name,description,type,price_kobo,currency,(resource_url IS NOT NULL OR type='mentorship') AS deliverable FROM products WHERE status='published' ORDER BY created_at"
+    ).all();
+    return json({
+      products: (result.results ?? []).map(p => ({
+        slug: p.slug,
+        name: p.name,
+        description: p.description,
+        type: p.type,
+        price: { amount_kobo: p.price_kobo, currency: p.currency },
+        deliverable: Boolean(p.deliverable)
+      }))
+    }, 200, 'public, max-age=60');
+  } catch {
+    return json({ error: 'catalog_unavailable' }, 503);
+  }
+};
+function json(body,status=200,cache='no-store'){
+  return new Response(JSON.stringify(body),{status,headers:{
+    'Content-Type':'application/json; charset=utf-8',
+    'Cache-Control':cache,
+    'X-Content-Type-Options':'nosniff'
+  }});
+}

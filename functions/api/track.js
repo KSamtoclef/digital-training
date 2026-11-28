@@ -1,0 +1,22 @@
+// Privacy-light visit counter. Stores only a daily-rotating hash of the IP; rows auto-purge after 60 days.
+import { response, sameOrigin, sha256 } from '../../lib/academy.js';
+const BOT = /bot|crawl|spider|slurp|curl|wget|python|httpie|headless|lighthouse|phantomjs|facebookexternalhit|whatsapp|telegrambot|chatgpt|gptb|claude|perplexity|anthropic|coingecko/i;
+
+export const onRequestPost = async ({ request, env }) => {
+  if (!sameOrigin(request, env)) return response({ error: 'invalid_origin' }, 403);
+  let body; try { body = await request.json(); } catch { return response({ error: 'invalid_json' }, 400); }
+  const path = String(body?.p || '').slice(0, 80);
+  if (!path.startsWith('/')) return response({ error: 'invalid_path' }, 400);
+  const ua = String(request.headers.get('user-agent') || '');
+  const ip = String(request.headers.get('cf-connecting-ip') || '0');
+  const day = new Date().toISOString().slice(0, 10);
+  const ip_hash = await sha256(ip + '|' + day + '|clef-funnel');
+  const bot = BOT.test(ua) ? 1 : 0;
+  try {
+    await env.DB.prepare('INSERT INTO events(day,kind,slug,ip_hash,bot) VALUES(?,?,?,?,?)')
+      .bind(day, 'view', path, ip_hash, bot).run();
+    if (Math.random() < 0.005)
+      await env.DB.prepare("DELETE FROM events WHERE day < date('now','-60 days')").run();
+  } catch {}
+  return response({ ok: true });
+};
