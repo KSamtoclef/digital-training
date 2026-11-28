@@ -1,5 +1,5 @@
 /**
- * Clef Digital Academy Cloudflare Worker.
+ * Digital Training Cloudflare Worker.
  * Serves static pages via Workers Assets.
  * Paid endpoints deliberately unavailable until verified integrations exist.
  */

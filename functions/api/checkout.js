@@ -45,7 +45,7 @@ export const onRequestPost = async ({ request, env }) => {
         currency:item.currency,
         reference:ref,
         callback_url:siteOrigin(env)+'/payment',
-        metadata:{course_slug:item.slug,brand:item.slug==='creator-bundle'?'Clevdata':'Clef Digital Academy'}
+        metadata:{course_slug:item.slug,brand:item.slug==='creator-bundle'?'Clevdata':'Digital Training'}
       })
     });
     if(!/^https:\/\/checkout\.paystack\.com\//.test(pay?.authorization_url||'')){

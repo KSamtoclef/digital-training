@@ -27,7 +27,7 @@ export const onRequestGet=async({env})=>{
     }catch{}
   }
   return response({
-    brand:'Clef Digital Academy',
+    brand:'Digital Training',
     stage:ready(env)&&delivery?(env.PAYSTACK_MODE==='live'?'enrollment_ready':'qa_testing'):'prelaunch',
     catalog_ready:catalog,
     accepting_payments:ready(env)&&delivery&&env.PAYSTACK_MODE==='live',

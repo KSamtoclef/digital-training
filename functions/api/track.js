@@ -10,7 +10,7 @@ export const onRequestPost = async ({ request, env }) => {
   const ua = String(request.headers.get('user-agent') || '');
   const ip = String(request.headers.get('cf-connecting-ip') || '0');
   const day = new Date().toISOString().slice(0, 10);
-  const ip_hash = await sha256(ip + '|' + day + '|clef-funnel');
+  const ip_hash = await sha256(ip + '|' + day + '|dt-funnel');
   const bot = BOT.test(ua) ? 1 : 0;
   try {
     await env.DB.prepare('INSERT INTO events(day,kind,slug,ip_hash,bot) VALUES(?,?,?,?,?)')

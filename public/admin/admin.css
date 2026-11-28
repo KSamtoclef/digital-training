@@ -1,4 +1,4 @@
-/* Clef Admin - mobile-first console */
+/* Digital Training Admin - mobile-first console */
 :root{--navy:#0b2635;--green:#069a56;--g2:#028c4c;--ink:#132b38;--muted:#647580;--line:#e2eae6;--paper:#f4f8f6;--red:#b3261e;--amber:#8a5a00}
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased}

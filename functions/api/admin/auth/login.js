@@ -11,7 +11,7 @@ export const onRequestPost=async({request,env})=>{
   const password=typeof input?.password==='string'?input.password:'';
   if(!email||password.length<6||password.length>256)return response({error:'invalid_credentials',message:'Enter at least 6 characters.'},401);
   const identity=await attemptIdentity(request,env);
-  const accountIdentity=await sha256('clef-admin-global-limit:'+env.ADMIN_EMAIL);
+  const accountIdentity=await sha256('dt-admin-global-limit:'+env.ADMIN_EMAIL);
   const prior=await env.DB.prepare(
     "SELECT SUM(CASE WHEN identifier_hash=? THEN 1 ELSE 0 END) AS ip_count, SUM(CASE WHEN identifier_hash=? THEN 1 ELSE 0 END) AS global_count FROM admin_password_attempt_log WHERE attempted_at > datetime('now','-15 minutes') AND identifier_hash IN (?,?)"
   ).bind(identity,accountIdentity,identity,accountIdentity).first();

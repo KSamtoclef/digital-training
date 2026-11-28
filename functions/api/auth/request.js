@@ -26,8 +26,8 @@ export const onRequestPost=async({request,env})=>{
   ).bind(hash,email).run();
   const link=siteOrigin(env)+'/api/auth/confirm?token='+token+(isAdmin?'&next=admin':'');
   try{
-    await sendMail(env,email,'Your secure Clef Digital Academy sign-in link',
-      '<h2>Sign in to Clef Digital Academy</h2><p>This one-time link expires in 15 minutes.</p><p><a href="'+link+'">Access My Learning</a></p><p>If you did not request it, ignore this email.</p>');
+    await sendMail(env,email,'Your secure Digital Training sign-in link',
+      '<h2>Sign in to Digital Training</h2><p>This one-time link expires in 15 minutes.</p><p><a href="'+link+'">Access My Learning</a></p><p>If you did not request it, ignore this email.</p>');
   }catch{
     await env.DB.prepare("DELETE FROM login_tokens WHERE token_hash=?").bind(hash).run().catch(()=>{});
     return response({error:'email_unavailable',message:'Please try again later.'},503);
