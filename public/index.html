@@ -230,7 +230,7 @@ section{padding:68px 0}
 <p class="sub">No face. No camera. No guessing. Niche, content, monetization and scaling, taught from live channels. Every receipt on this page is a real payout.</p>
 <div class="heroCtas">
 <button class="btn lime" data-action="course">Get The Course · ₦5,000 →</button>
-<button class="btn dark" data-action="mentor">Apply for 1-on-1 Mentorship</button>
+<button class="btn red" data-action="mentor">Mentorship Deal · ₦100,000 <span style="margin:0 2px">→</span> ₦25,000</button>
 </div>
 <form class="leadForm" id="leadForm"><input id="leadEmail" type="email" maxlength="254" required autocomplete="email" placeholder="Email me before the price rises"><button type="submit">Save my spot</button></form>
 <div class="leadDone hide" id="leadDone"></div>
@@ -322,17 +322,17 @@ section{padding:68px 0}
 </ul>
 </div>
 <div class="priceCard reveal">
-<div class="was">1-on-1 mentorship</div>
-<div class="now">₦100,000 <small>regular price</small></div>
+<div class="was">1-on-1 mentorship · Black Friday price</div>
+<div class="now">₦25,000 <small><span class="strike">₦100,000</span></small></div>
 <div class="redbar"></div>
 <ul>
 <li>Small group only. Quality over quantity.</li>
 <li>After payment you message us on Telegram and we start</li>
 <li>Pay securely with Paystack (card / transfer / USSD)</li>
 </ul>
-<div class="now" style="font-size:16px;margin:-6px 0 12px">Launch cohort seats open soon</div>
-<button class="btn red wide" data-action="mentor" style="background:var(--g1)">Apply for Mentorship</button>
-<div class="microcopy">Seats are limited per cohort. We announce openings by email first.</div>
+<div style="margin:-2px 0 14px"><span class="count">⏳ This price ends in <span data-deadline="mentor"></span></span></div>
+<button class="btn red wide" data-action="mentor" style="background:var(--g1)">Grab A Mentorship Seat For ₦25,000 →</button>
+<div class="microcopy">Regular ₦100,000 comes back Friday 4 Dec. Seats are limited per cohort.</div>
 </div>
 </div></section>
 
@@ -374,11 +374,11 @@ section{padding:68px 0}
 <button class="btn wide dark" data-action="lead">Notify Me When It Opens</button>
 </div>
 <div class="course-tile reveal">
-<div class="tile-art" style="background-image:url(/img/hero-dashboard.jpg)"><b>1-on-1 Mentorship</b><span class="soonTag" style="background:linear-gradient(135deg,var(--coral),var(--mag));color:#fff">Waitlist</span></div>
+<div class="tile-art" style="background-image:url(/img/hero-dashboard.jpg)"><b>1-on-1 Mentorship</b><span class="soonTag" style="background:linear-gradient(135deg,var(--coral),var(--mag));color:#fff">Open Now</span></div>
 <h3>Mentorship With Us</h3>
 <p>Built with you, not for you. After payment you message us on Telegram and we start.</p>
-<div class="pr">₦100,000 <small>regular · limited seats per cohort</small></div>
-<button class="btn red wide" data-action="mentor" style="background:var(--g1)">Join The Waitlist →</button>
+<div class="pr"><span class="strike">₦100,000</span> ₦25,000 <small>Black Friday · ends <span data-deadline="mentor"></span></small></div>
+<button class="btn red wide" data-action="mentor" style="background:var(--g1)">Reserve A Seat For ₦25,000 →</button>
 </div>
 <div class="course-tile reveal soon">
 <div class="tile-art" style="background:linear-gradient(135deg,#241238,#38122c);display:grid;place-items:center"><b style="background:none;font-size:15px">More income skills</b></div>
@@ -408,12 +408,12 @@ section{padding:68px 0}
 </ul>
 </div>
 <div class="priceCard reveal" style="box-shadow:0 18px 44px #00000059">
-<div class="was">1-on-1 mentorship</div>
-<div class="now">₦100,000 <small>one-time</small></div>
+<div class="was">1-on-1 mentorship · Black Friday price</div>
+<div class="now">₦25,000 <small>one-time · <span class="strike">₦100,000</span></small></div>
 <div class="redbar"></div>
 <ul><li>Small cohort, personal attention</li><li>Starts the day you're accepted</li><li>Secure Paystack checkout</li></ul>
-<div style="text-align:center;margin-bottom:12px"><span class="count">⏳ Seats announcement in <span data-deadline="mentor"></span></span></div>
-<button class="btn red wide" data-action="mentor" style="background:var(--g1)">Reserve My Seat →</button>
+<div style="text-align:center;margin-bottom:12px"><span class="count">⏳ This price ends in <span data-deadline="mentor"></span></span></div>
+<button class="btn red wide" data-action="mentor" style="background:var(--g1)">Reserve My Seat For ₦25,000 →</button>
 <div class="microcopy">Pay securely with Paystack. We connect on Telegram right after payment.</div>
 </div>
 </div></section>
@@ -538,7 +538,7 @@ async function loadCommunity(){
   const fc=document.getElementById('footContact');
   if(cfg.community?.contact_email){fc.href='mailto:'+cfg.community.contact_email;fc.onclick=null}
 }
-const prices={'youtube-automation':{naira:5000,label:'Enroll in YouTube Automation',note:'Black Friday price ₦5,000 (regular ₦25,000) ends Thursday 3 Dec, 11:59pm Lagos time. Your course unlocks instantly the second your payment is confirmed.'},'youtube-automation-mentorship':{naira:100000,label:'Reserve Your Mentorship Seat',note:'Mentorship seats are limited per cohort. Regular price ₦100,000. After payment you message us on Telegram and your mentorship starts from there.'}};
+const prices={'youtube-automation':{naira:5000,label:'Enroll in YouTube Automation',note:'Black Friday price ₦5,000 (regular ₦25,000) ends Thursday 3 Dec, 11:59pm Lagos time. Your course unlocks instantly the second your payment is confirmed.'},'youtube-automation-mentorship':{naira:25000,label:'Reserve Your Mentorship Seat',note:'Black Friday mentorship price ₦25,000 (regular ₦100,000). Ends Thursday 3 Dec, 11:59pm Lagos time. After payment you message us on Telegram and your mentorship starts from there.'}};
 let checkoutSlug='youtube-automation';
 async function beginEnroll(slug){
   checkoutSlug=slug;
