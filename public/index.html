@@ -850,8 +850,7 @@ document.getElementById('popGo').addEventListener('click',hide);
 function tryShow(t){
 if(seen())return;
 const m=document.getElementById('modal');
-if(m&&m.classList.contains('show')){mark();return}
-if(t<40000){setTimeout(()=>tryShow(t+4000),4000);return}
+if(m&&m.classList.contains('show')){if(t<40000){setTimeout(()=>tryShow(t+4000),4000)}return}
 const p=document.getElementById('popBack');
 p.hidden=false;mark();
 }
