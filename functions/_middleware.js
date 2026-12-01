@@ -1,7 +1,7 @@
 // Canonical host: old digital-training.pages.dev links forward to voicefornigeria.com.
 export const onRequest = async (context) => {
   const url = new URL(context.request.url);
-  if (url.hostname === 'digital-training.pages.dev') {
+  if (url.hostname === 'digital-training.pages.dev' || url.hostname === 'www.voicefornigeria.com') {
     url.hostname = 'voicefornigeria.com';
     url.protocol = 'https:';
     const method = context.request.method.toUpperCase();
