@@ -846,7 +846,7 @@ const mark=()=>{try{sessionStorage.setItem(K,'1')}catch(e){}};
 const hide=()=>{document.getElementById('popBack').hidden=true};
 document.addEventListener('click',e=>{if(e.target.closest('[data-action="course"],[data-action="mentor"]'))mark()},true);
 document.getElementById('popX').addEventListener('click',hide);
-document.getElementById('popGo').addEventListener('click',hide);
+document.getElementById('popGo').addEventListener('click',()=>{hide();beginEnroll('youtube-automation')});
 function tryShow(t){
 if(seen())return;
 const m=document.getElementById('modal');
