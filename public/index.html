@@ -54,6 +54,13 @@ img{max-width:100%}
 .chip{display:inline-flex;gap:8px;align-items:center;padding:8px 14px;border:1px solid var(--goldline);background:var(--panel);color:var(--gold);font-weight:900;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;border-radius:999px}
 .chip.red{background:linear-gradient(135deg,#ff4d4d,#ff7a26);color:#fff;border-color:#ff4d4d66}
 .chip.soft{background:#0f3d2ecc;color:#8ff2cf;border-color:#2ee6a855}
+.decHook{margin:14px 0 0;font-size:17px;font-weight:900;color:#ffe08a;line-height:1.4}
+.decGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:10px 0 22px}
+.decCard{background:#0e211bcc;border:1px solid var(--goldline);border-radius:16px;padding:18px}
+.decCard b{display:block;color:#fff;font-size:16.5px;margin-bottom:6px}
+.decCard span{color:#a9c2b4;font-size:13.5px;font-weight:600;line-height:1.5}
+.decCount{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 20px;font-size:15px;font-weight:800;color:#d9e8dd}
+@media(max-width:720px){.decGrid{grid-template-columns:1fr}.decHook{font-size:15.5px}}
 h1{font-size:clamp(32px,4.8vw,56px);line-height:1.05;margin:20px 0 15px;color:#fff}
 .money{background:linear-gradient(90deg,var(--gold),var(--gold2));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 .sub{font-size:16.5px;color:#bcd0c2;margin:0;line-height:1.6}
@@ -286,6 +293,7 @@ section{padding:68px 0}
 <div class="heroTrust"><span>6 modules</span><span>Beginner → advanced</span><span>Lifetime access</span><span>Instant delivery</span><span>Pay by transfer, OPay, USSD or card</span><span>7 day refund</span></div>
 <p style="font-size:13px;color:var(--muted);margin:12px 0 0">One ₦5,000 payment gives you the full 6 module system that runs our channels, live in your inbox one minute after you pay. Not the right fit? Full refund within 7 days.</p>
 <div class="deadlineLine"><span class="count" id="courseChip">🔥 BLACK FRIDAY ₦25,000 <span style="margin:0 2px">→</span> ₦5,000 · ends in <span data-deadline="course"></span><b class="saveTag">SAVE ₦20,000</b></span></div>
+<p class="decHook">We teach you how to make your first US$1,000 with faceless YouTube and AI. Start in December, see money before next year.</p>
 </div>
 <div class="heroRight">
 <div class="floatCard f1"><small>Course access</small><b>Instant after payment</b></div>
@@ -330,6 +338,21 @@ section{padding:68px 0}
 </div>
 </div></section>
 
+<section id="december"><div class="container">
+<div class="sec-head reveal">
+<span class="chip soft">DECEMBER WINDOW</span>
+<h2>Start December. See Money Before Next Year.</h2>
+<p>December is the loudest ad market of the year. Channels we launched with this system hit US$1,000 months inside eight weeks, and the holiday traffic right now gives you that runway immediately.</p>
+</div>
+<div class="decGrid reveal">
+<div class="decCard"><b>Peak December ad rates</b><span>Brands burn their yearly budgets before January. Higher rates on every view your channel gets.</span></div>
+<div class="decCard"><b>Holiday watch time</b><span>People binge through the break. New videos ride traffic that runs above average all month.</span></div>
+<div class="decCard"><b>31 days runway</b><span>Publish all December and walk into next year with live revenue instead of intentions.</span></div>
+<div class="decCard"><b>The system, not luck</b><span>Niche, content pipeline, monetization, scaling. The same steps that paid our US$8,271 second month.</span></div>
+</div>
+<div class="decCount">⏳ December ends in <span class="count" data-deadline="dec"></span> · course price jumps to ₦25,000 Thursday night</div>
+<button class="btn lime" data-action="course">Start This December · ₦5,000 →</button>
+</div></section>
 <section class="learn" id="learn"><div class="container">
 <div class="learn-grid">
 <div class="reveal">
@@ -395,6 +418,7 @@ section{padding:68px 0}
 <details><summary>When do I get access after paying?</summary><p>Instantly. The second Paystack confirms your ₦5,000 payment you're redirected straight into the course. Mentorship students are handed to us on Telegram.</p></details>
 <details><summary>How does this system make money?</summary><p>Through YouTube ad revenue on faceless channels. Our own channels earn it every month, and the course breaks down every step, tool and update we use.</p></details>
 <details><summary>Will I learn the real thing?</summary><p>Yes. You get the same system, the same playbook and the same updates our channels run today, from setup to payout. We walk you through it until it clicks.</p></details>
+<details><summary>Can I start earning before next year?</summary><p>Yes, and December is the month that makes it fastest. Our own first US$1,000 months came inside eight weeks of launching. The course is those eight weeks compressed, and right now the holiday traffic wave is already running, so you start on top of it, not after it.</p></details>
 <details><summary>What else is coming on this academy?</summary><p>AI faceless content courses and more income skills, added by us over the next months. Course buyers keep lifetime access to what they buy, and new programs open to enrolled students first.</p></details>
 </div></section>
 
@@ -555,7 +579,7 @@ const page=pathname==='/courses'?'courses':pathname==='/mentorship'?'mentorship'
 document.querySelectorAll('[data-page]').forEach(el=>el.classList.toggle('active',el.dataset.page===page));
 if(page!=='home')document.getElementById('sticky').style.display='none';
 function toggleModule(node){node.parentElement.classList.toggle('open')}
-const DEADLINES={course:'2026-12-03T23:59:59+01:00',mentor:'2026-12-03T23:59:59+01:00'};
+const DEADLINES={course:'2026-12-03T23:59:59+01:00',mentor:'2026-12-03T23:59:59+01:00',dec:'2026-12-31T23:59:59+01:00'};
 function fmtLeft(ms){
   if(ms<=0)return 'closed';
   const s=Math.floor(ms/1000),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);
