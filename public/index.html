@@ -67,15 +67,10 @@ h1{font-size:clamp(32px,4.8vw,56px);line-height:1.05;margin:20px 0 15px;color:#f
 .btn.ghost{background:transparent;color:var(--gold);border:1.5px dashed #ffd23f66;box-shadow:none}
 .btn.red{background:var(--g1);color:#fff}
 .btn.wide{width:100%;justify-content:center}
-.leadForm{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 8px}
-.leadForm input{flex:1;min-width:220px;background:#0d20187f;border:1px solid #2ee6a840;border-radius:13px;padding:13px 14px;font:inherit;color:#eafff3}
-.leadForm input::placeholder{color:#7d9387}
-.leadForm button{background:linear-gradient(135deg,#123c2d,#0d2b21);color:#8ff2cf;border:1px solid #2ee6a84d;border-radius:13px;font-weight:900;font-size:14px;padding:13px 18px;cursor:pointer}
-.leadDone{background:#0f3d2e;border:1px solid #2ee6a855;color:#8ff2cf;font-weight:800;font-size:13.5px;padding:11px 14px;border-radius:11px;margin-bottom:8px}
 .heroTrust{display:flex;flex-wrap:wrap;gap:8px}
 .heroTrust span{border:1px solid var(--goldline);background:#0e211b9c;color:#cfe4d6;padding:6px 11px;font-size:12px;font-weight:700;border-radius:999px}
 .deadlineLine{margin-top:18px}
-.count{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,#ff4d4d,#ff7a26);color:#fff;padding:11px 15px;font-weight:800;font-size:13.5px;border-radius:999px;box-shadow:0 10px 26px #ff52304d}
+.count{display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px;background:linear-gradient(135deg,#ff4d4d,#ff7a26);color:#fff;padding:11px 15px;font-weight:800;font-size:13.5px;border-radius:999px;box-shadow:0 10px 26px #ff52304d}
 .count [data-deadline]{color:#ffe08a;font-weight:900}
 .heroRight{position:relative;padding:10px 0}
 .heroMedia{border:1px solid var(--goldline);background:#0b1a13;padding:10px;border-radius:18px;box-shadow:0 24px 60px #00000073,0 0 44px #ffd23f12;transform:rotate(1deg)}
@@ -214,7 +209,7 @@ section{padding:68px 0}
 .dashitem .btn{padding:10px 14px;font-size:13.5px;white-space:nowrap}
 @media(max-width:1000px){.hero-grid{grid-template-columns:1fr;gap:36px}.moneyRow{grid-template-columns:repeat(2,1fr)}.learn-grid{grid-template-columns:1fr}.mentor-grid{grid-template-columns:1fr}.proof-wall{grid-template-columns:repeat(2,1fr)}.quotes{grid-template-columns:repeat(2,1fr)}.catalog{grid-template-columns:1fr}}
 @media(max-width:720px){.menu{display:block}.links{position:absolute;display:none;background:#0d1f18;border:1px solid var(--goldline);box-shadow:0 18px 44px #000000a6;padding:16px;top:calc(100% + 6px);right:16px;left:16px;flex-direction:column;gap:14px;border-radius:14px;z-index:45}.links.open{display:flex}.navCta{display:none}.hero{padding-top:36px}.mentorGrid{grid-template-columns:1fr}.foot{grid-template-columns:1fr 1fr}.floatCard.f1{left:2px}.floatCard.f2{right:2px}.proof-wall{grid-template-columns:1fr}.quotes{grid-template-columns:1fr}.sticky p{font-size:12px}}
-@media(max-width:560px){.moneyRow{grid-template-columns:1fr}.ctaBand{padding:50px 0}.proof img{height:230px}}</style></head><body>
+@media(max-width:560px){.count{font-size:12px;line-height:1.5;padding:9px 12px}.moneyRow{grid-template-columns:1fr}.ctaBand{padding:50px 0}.proof img{height:230px}}</style></head><body>
 <div class="ticker"><span class="tmove">🔥 ₦5,000 BLACK FRIDAY PRICE ENDS THURSDAY 11:59PM LAGOS · REAL PAYOUT RECEIPTS FROM OUR OWN CHANNELS · INSTANT ACCESS AFTER PAYMENT · 🔥 ₦5,000 BLACK FRIDAY PRICE ENDS THURSDAY · REAL RECEIPTS, NOT STOCK IMAGES · INSTANT ACCESS AFTER PAYMENT · </span></div>
 <div class="notice" id="notice">FOUNDING LAUNCH PREVIEW · Final enrollment details are being confirmed</div>
 
@@ -244,8 +239,6 @@ section{padding:68px 0}
 <button class="btn lime" data-action="course">Get The Course · ₦5,000 →</button>
 <button class="btn red" data-action="mentor">Mentorship Deal · ₦100,000 <span style="margin:0 2px">→</span> ₦25,000</button>
 </div>
-<form class="leadForm" id="leadForm"><input id="leadEmail" type="email" maxlength="254" required autocomplete="email" placeholder="Email me before the price rises"><button type="submit">Save my spot</button></form>
-<div class="leadDone hide" id="leadDone"></div>
 <div class="heroTrust"><span>6 modules</span><span>Beginner → advanced</span><span>Lifetime access</span><span>Instant delivery</span><span>Pay by transfer, OPay, USSD or card</span></div>
 <p style="font-size:12.5px;color:var(--muted);margin:12px 0 0">This is how we make money on YouTube. The course hands you the same system, step by step.</p>
 <div class="deadlineLine"><span class="count" id="courseChip">🔥 BLACK FRIDAY ₦25,000 <span style="margin:0 2px">→</span> ₦5,000 · ends in <span data-deadline="course"></span></span></div>
@@ -354,7 +347,7 @@ section{padding:68px 0}
 <details><summary>When do I get access after paying?</summary><p>Instantly. The second Paystack confirms your ₦5,000 payment you're redirected straight into the course. Mentorship students are handed to us on Telegram.</p></details>
 <details><summary>How does this system make money?</summary><p>Through YouTube ad revenue on faceless channels. Our own channels earn it every month, and the course breaks down every step, tool and update we use.</p></details>
 <details><summary>Will I learn the real thing?</summary><p>Yes. You get the same system, the same playbook and the same updates our channels run today, from setup to payout. We walk you through it until it clicks.</p></details>
-<details><summary>What else is coming on this academy?</summary><p>AI faceless content courses and more income skills, added by us over the next months. Course buyers keep lifetime access to what they buy, and new programs launch to our list first.</p></details>
+<details><summary>What else is coming on this academy?</summary><p>AI faceless content courses and more income skills, added by us over the next months. Course buyers keep lifetime access to what they buy, and new programs open to enrolled students first.</p></details>
 </div></section>
 
 <div class="ctaBand" style="padding:66px 0"><div class="container">
@@ -383,7 +376,7 @@ section{padding:68px 0}
 <h3>AI Faceless Content System</h3>
 <p>Build, script and produce faceless content with AI tools. We're finishing the curriculum now.</p>
 <div class="pr">₦15,000 <small>at launch · buyers list gets early pricing</small></div>
-<button class="btn wide dark" data-action="lead">Notify Me When It Opens</button>
+<button class="btn wide dark" data-action="course">Get The Course · ₦5,000 →</button>
 </div>
 <div class="course-tile reveal">
 <div class="tile-art" style="background-image:url(/img/hero-dashboard.jpg)"><b>1-on-1 Mentorship</b><span class="soonTag" style="background:linear-gradient(135deg,var(--coral),var(--mag));color:#fff">Open Now</span></div>
@@ -396,8 +389,8 @@ section{padding:68px 0}
 <div class="tile-art" style="background:linear-gradient(135deg,#241238,#38122c);display:grid;place-items:center"><b style="background:none;font-size:15px">More income skills</b></div>
 <h3>New courses, added by us</h3>
 <p>Digital Training is a growing library. Each launch opens to enrolled students first, with founding prices.</p>
-<div class="pr" style="font-size:15px">Stay close to the email list</div>
-<button class="btn wide dark" data-action="lead">Save my spot</button>
+<div class="pr" style="font-size:15px">New launches, founding prices</div>
+<button class="btn wide dark" data-action="course">Start With The ₦5,000 Course →</button>
 </div>
 </div>
 </div></section>
@@ -528,7 +521,6 @@ document.querySelectorAll('[data-action]').forEach(el=>el.addEventListener('clic
   if(a==='course')beginEnroll('youtube-automation');
   else if(a==='mentor')beginEnroll('youtube-automation-mentorship');
   else if(a==='telegram')joinTelegram();
-  else if(a==='lead'){const f=document.getElementById('leadEmail');if(f){f.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>f.focus({preventScroll:true}),450)}else window.location.href='/'}
   else showModal(a);
 }));
 function joinTelegram(){
@@ -592,23 +584,6 @@ async function submitCheckout(event){
   }
 }
 function unfinishedGet(){try{const u=JSON.parse(localStorage.getItem('cda_unfinished')||'null');return u&&u.email&&u.slug&&Date.now()-u.t<172800000?u:null}catch{return null}}
-(function(){
-  const f=document.getElementById('leadForm');if(!f)return;
-  f.addEventListener('submit',async e=>{
-    e.preventDefault();
-    const inp=document.getElementById('leadEmail'),btn=f.querySelector('button'),done=document.getElementById('leadDone');
-    if(!inp.checkValidity()){inp.reportValidity();return}
-    btn.disabled=true;btn.textContent='Saving...';
-    try{
-      const r=await fetch('/api/lead',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:inp.value.trim()})});
-      if(!r.ok)throw 0;
-      f.classList.add('hide');done.textContent='Saved. You will hear from us before the price rises.';done.classList.remove('hide');
-    }catch{
-      btn.disabled=false;btn.textContent='Save my spot';
-      done.textContent='Could not save, check your connection and try again.';done.classList.remove('hide');
-    }
-  });
-})();
 function unfinishedClear(){try{localStorage.removeItem('cda_unfinished')}catch{}}
 function showFinishButton(){const u=unfinishedGet(),b=document.getElementById('paymentFinish');if(!u||!b)return;b.href='/?resume='+encodeURIComponent(u.email)+'&course='+u.slug;b.classList.remove('hide')}
 async function verifyPayment(){
