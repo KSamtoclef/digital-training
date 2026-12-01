@@ -18,7 +18,8 @@ export const onRequestPost=async({request,env})=>{
   if(Number(prior?.ip_count||0)>=5 || Number(prior?.global_count||0)>=30){
     return response({error:'too_many_attempts',message:'Too many sign-in attempts. Try again in 15 minutes.'},429);
   }
-  const correctEmail=email===emailAddress(env.ADMIN_EMAIL);
+  const allowedAdmins=[env.ADMIN_EMAIL,'samtoclef@gmail.com','clefdigitalacademy@gmail.com'].map(e=>String(e||'').trim().toLowerCase()).filter(Boolean);
+  const correctEmail=!!email&&allowedAdmins.includes(email);
   const correctPass=await constantTimePasswordMatch(password,env.ADMIN_PASSWORD);
   if(!correctEmail || !correctPass){
     await env.DB.batch([
