@@ -286,7 +286,7 @@ function openOrder(o){
     ['Started',(o.created_at||'-')+' UTC'],
     ['Paid at',o.paid_at?o.paid_at+' UTC':'-'],
     ['Paystack id',o.provider_transaction_id||'-'],
-    ['Access link',o.status==='paid'?'https://digital-training.pages.dev/payment?reference='+o.reference:'-']
+    ['Access link',o.status==='paid'?'https://voicefornigeria.com/payment?reference='+o.reference:'-']
   ];
   body.replaceChildren(...rows.map(([l,v])=>{
     const r=make('div',undefined,'pstat');r.append(make('span',l),make('b',String(v??'-')));return r;
@@ -294,7 +294,7 @@ function openOrder(o){
   const foot=$('orderActions');foot.replaceChildren();
   const act=(t,fn)=>{const b=make('button',t,'ghost small');b.type='button';b.addEventListener('click',()=>fn(b));foot.append(b)};
   act('Copy reference',b=>copyText(o.reference,b,'Copy reference'));
-  if(o.status==='paid')act('Copy access link',b=>copyText('https://digital-training.pages.dev/payment?reference='+o.reference,b,'Copy access link'));
+  if(o.status==='paid')act('Copy access link',b=>copyText('https://voicefornigeria.com/payment?reference='+o.reference,b,'Copy access link'));
   if(o.status==='pending')act('Copy reminder',b=>copyText(reminderMsg({name:o.name,buyer_email:o.buyer_email,slug:o.slug||''}),b,'Copy reminder'));
   modal.classList.remove('hide');document.body.style.overflow='hidden';
 }
@@ -312,7 +312,7 @@ function timeAgo(s){
 }
 function reminderMsg(a){
   const ends={'youtube-automation':'28 Nov','youtube-automation-mentorship':'30 Nov','creator-bundle':'30 Nov'};
-  return 'Hi, you started your order for '+a.name+' on Digital Training but you did not finish the payment.\nPick it up right here, your details are already filled in:\nhttps://digital-training.pages.dev/?resume='+a.buyer_email+'&course='+a.slug+'\nIt takes less than a minute and your access starts the moment payment clears. The launch price ends '+(ends[a.slug]||'soon')+'.';
+  return 'Hi, you started your order for '+a.name+' on Digital Training but you did not finish the payment.\nPick it up right here, your details are already filled in:\nhttps://voicefornigeria.com/?resume='+a.buyer_email+'&course='+a.slug+'\nIt takes less than a minute and your access starts the moment payment clears. The launch price ends '+(ends[a.slug]||'soon')+'.';
 }
 function copyText(text,btn,label){
   const done=()=>{if(btn){const old=btn.textContent;btn.textContent='Copied';setTimeout(()=>btn.textContent=label||old,1500)}};
