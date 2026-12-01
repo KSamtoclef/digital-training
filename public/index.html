@@ -218,6 +218,12 @@ section{padding:68px 0}
 .miniProof img{width:112px;height:80px;object-fit:cover;border-radius:10px;border:1px solid var(--goldline);cursor:zoom-in;display:block;box-shadow:0 10px 24px #00000059}
 .miniProof:nth-child(1) img{transform:rotate(-3deg)}.miniProof:nth-child(2) img{transform:rotate(2deg)}.miniProof:nth-child(3) img{transform:rotate(-2deg)}
 .stackProofNote{text-align:center;color:#9db3a8;font-size:12.5px;font-weight:700;margin:0 0 14px}
+.dtMarquee{overflow:hidden;border-top:1px solid var(--goldline);border-bottom:1px solid var(--goldline);background:linear-gradient(90deg,#132a1f,#0b1a14);padding:11px 0;margin:6px 0 24px;border-radius:12px}
+.dtMarquee .mq{display:flex;gap:34px;white-space:nowrap;animation:mqMove 26s linear infinite;width:max-content}
+.dtMarquee .mq span{color:#ffe08a;font-weight:800;font-size:13.5px;letter-spacing:.05em}
+.dtMarquee .mq span::before{content:"\25C6";color:#2ee6a8;margin-right:10px;font-size:10px;vertical-align:2px}
+@keyframes mqMove{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.dtMarquee .mq{animation:none}}
 
 
 .dialog .microcopy{color:#6b7f72}
@@ -305,6 +311,10 @@ section{padding:68px 0}
 <h2>This Is How We Make Money.</h2>
 <p>Our own channels, our real payouts, the exact system behind them. This is the work we do, and it is what the course teaches.</p>
 </div>
+<div class="dtMarquee"><div class="mq" id="mqRow">
+<span>US$23,693 in one month</span><span>US$14,594 paid by one video</span><span>5.9M views in 28 days</span><span>US$0 to US$8,271 in two months</span><span>359M views across the network</span><span>US$17.8k in 28 days</span><span>Six straight months of payouts</span><span>From zero to US$3,864</span>
+<span>US$23,693 in one month</span><span>US$14,594 paid by one video</span><span>5.9M views in 28 days</span><span>US$0 to US$8,271 in two months</span><span>359M views across the network</span><span>US$17.8k in 28 days</span><span>Six straight months of payouts</span><span>From zero to US$3,864</span>
+</div></div>
 <div class="proof-stats reveal">
 <div><b>US$23,693</b><span>our best single month</span></div>
 <div><b>US$14,594</b><span>paid by one video</span></div>
@@ -882,7 +892,7 @@ if(m&&m.classList.contains('show')){if(t<40000){setTimeout(()=>tryShow(t+4000),4
 const p=document.getElementById('popBack');
 p.hidden=false;mark();
 }
-setTimeout(()=>tryShow(0),7000);
+setTimeout(()=>tryShow(0),60000);
 })();
 </script>
 </body></html>
