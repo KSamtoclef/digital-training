@@ -209,6 +209,16 @@ section{padding:68px 0}
 .popCount{margin:0 0 16px}
 .popCard small{display:block;margin-top:10px;font-size:11px;color:#8aa796;line-height:1.6}
 @media(prefers-reduced-motion:reduce){.popCard{animation:none}}
+.proof img,.stripCard img{cursor:zoom-in}
+.lightbox{position:fixed;inset:0;background:#000000e6;display:grid;place-items:center;justify-items:center;z-index:80;padding:24px;cursor:zoom-out}
+.lightbox[hidden]{display:none}
+.lightbox img{max-width:94vw;max-height:80vh;border-radius:14px;border:1px solid var(--goldline);box-shadow:0 40px 120px #000000cc}
+.lbCap{color:#ffe08a;font-weight:800;font-size:15px;margin-top:12px;text-align:center}
+.stackProofs{display:flex;gap:12px;justify-content:center;margin:18px 0 6px}
+.miniProof img{width:112px;height:80px;object-fit:cover;border-radius:10px;border:1px solid var(--goldline);cursor:zoom-in;display:block;box-shadow:0 10px 24px #00000059}
+.miniProof:nth-child(1) img{transform:rotate(-3deg)}.miniProof:nth-child(2) img{transform:rotate(2deg)}.miniProof:nth-child(3) img{transform:rotate(-2deg)}
+.stackProofNote{text-align:center;color:#9db3a8;font-size:12.5px;font-weight:700;margin:0 0 14px}
+
 
 .dialog .microcopy{color:#6b7f72}
 .dashboard-card{background:#fffdf5;color:#14251d;border:1px solid #ffd23f55;border-radius:18px;box-shadow:0 22px 60px #0000007a;padding:30px;max-width:660px;margin:26px auto}
@@ -388,6 +398,12 @@ section{padding:68px 0}
 <li>7 day full refund, one email is enough</li>
 </ul>
 <div style="font-size:15px"><span class="strike">₦25,000</span> <b style="font-size:22px;color:var(--gold)">₦5,000</b><b class="saveTag">SAVE ₦20,000 until Thursday</b></div>
+<div class="stackProofs">
+<div class="miniProof" data-full="/testimonials/proof-11.jpg" data-cap="US$23,693 in one month"><img src="/testimonials/proof-11-480.webp" alt="US$23,693 payout receipt" loading="lazy"></div>
+<div class="miniProof" data-full="/testimonials/proof-6.jpg" data-cap="One video, US$14,594"><img src="/testimonials/proof-6-480.webp" alt="US$14,594 single video payout" loading="lazy"></div>
+<div class="miniProof" data-full="/testimonials/proof-12.jpg" data-cap="US$17.8k in 28 days"><img src="/testimonials/proof-12-480.webp" alt="US$17.8k payout in 28 days" loading="lazy"></div>
+</div>
+<p class="stackProofNote">Real payouts, channels running this exact system. Tap any receipt to see it full size.</p>
 <button class="btn lime" data-action="course">Yes, Get Me The Course · ₦5,000 →</button>
 </div></div>
 <div class="ctaBand" style="padding:66px 0"><div class="container">
@@ -708,15 +724,15 @@ async function loadTestimonials(){
       const img=picEl(p.image,(p.caption||'Revenue proof')+', '+(p.label||'YouTube channel analytics'),'wall');
       const cap=el('div');cap.className='cap';
       cap.append(el('b',p.caption||'Revenue proof'),el('small',p.label||p.name||''));
-      card.append(fire,img,cap);wall.append(card);
+      card.dataset.full=p.image;card.dataset.cap=(p.caption||'')+(p.label?' · '+p.label:'');card.append(fire,img,cap);wall.append(card);
     }
     wall.hidden=false;document.getElementById('proofsNote').hidden=false;
   }
   const stripWrap=document.getElementById('heroStripWrap');
   if(stripWrap&&proofs.length){
     const strip=document.getElementById('heroStrip');strip.replaceChildren();
-    for(const p of proofs.slice(0,3)){
-      const c=el('div');c.className='stripCard';
+    for(const p of proofs.slice(0,4)){
+      const c=el('div');c.className='stripCard';c.dataset.full=p.image;c.dataset.cap=p.caption||'';
       const img=picEl(p.image,(p.caption||'Monthly earnings proof'),'strip');
       c.append(img);
       if(p.caption){const b=el('span',p.caption);c.append(b)}
@@ -828,6 +844,18 @@ if(page==='payment')verifyPayment();
 if(page==='learning')populateLearning();
 if(page==='home'){const rq=new URLSearchParams(location.search);const rem=rq.get('resume');if(rem&&/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(rem)){document.getElementById('buyerEmail').value=rem;beginEnroll(rq.get('course')==='youtube-automation-mentorship'?'youtube-automation-mentorship':'youtube-automation')}}
 if(page==='home')loadTestimonials();
+</script>
+<div class="lightbox" id="lightbox" hidden><img id="lightboxImg" alt="Revenue receipt"><span class="lbCap" id="lbCap"></span></div>
+<script>
+(function(){
+const lb=document.getElementById('lightbox'),im=document.getElementById('lightboxImg'),cap=document.getElementById('lbCap');
+document.addEventListener('click',e=>{
+const c=e.target.closest('.proof,.stripCard,.miniProof');
+if(!c||!c.dataset.full)return;
+im.src=c.dataset.full;cap.textContent=c.dataset.cap||'';lb.hidden=false;
+});
+lb.addEventListener('click',()=>{lb.hidden=true});
+})();
 </script>
 <div class="popBack" id="popBack" hidden><div class="popCard">
 <button class="popX" id="popX" aria-label="Close">×</button>
