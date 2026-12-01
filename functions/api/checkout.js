@@ -32,7 +32,7 @@ export const onRequestPost = async ({ request, env }) => {
     const st=Date.parse(s2.bf_start||'');const en=Date.parse(s2.bf_end||'');
     if(bp>=1000&&!isNaN(st)&&!isNaN(en)&&Date.now()>=st&&Date.now()<=en)amountKobo=bp;
   }catch{}
-  const ref='cda-'+randomToken(15);
+  const ref='dtg-'+randomToken(15);
   try {
     await env.DB.prepare(
       "INSERT INTO orders(reference,product_id,buyer_email,amount_kobo,currency,status) VALUES(?,?,?,?,?,'pending')"

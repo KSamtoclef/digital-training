@@ -9,7 +9,7 @@ export const onRequestPost=async({request,env})=>{
   let input;try{input=await request.json()}catch{return response({error:'invalid_json'},400)}
   const email=emailAddress(input?.email);
   const ref=String(input?.reference||'').trim().toLowerCase();
-  if(!email||!/^cda-[a-f0-9]{30}$/.test(ref))return response({error:'no_match'},404);
+  if(!email||!/^(?:cda|dtg)-[a-f0-9]{30}$/.test(ref))return response({error:'no_match'},404);
   const order=await env.DB.prepare('SELECT reference,buyer_email,product_id,status FROM orders WHERE reference=?').bind(ref).first();
   if(!order||order.buyer_email!==email)return response({error:'no_match'},404);
   let result;

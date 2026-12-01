@@ -55,7 +55,7 @@ export const onRequestPost=async({request,env,waitUntil})=>{
   catch{return response({error:'invalid_json'},400)}
   if(event?.event!=='charge.success')return response({ok:true,ignored:true});
   const ref=event?.data?.reference;
-  if(typeof ref!=='string'||!/^cda-[a-f0-9]{30}$/.test(ref))return response({ok:true,ignored:true});
+  if(typeof ref!=='string'||!/^(?:cda|dtg)-[a-f0-9]{30}$/.test(ref))return response({ok:true,ignored:true});
   // We do not acknowledge payment until the order is durably verified.
   // For temporary provider/database failures return 503 so Paystack can retry.
   try {
