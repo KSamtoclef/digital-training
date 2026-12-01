@@ -216,6 +216,14 @@ section{padding:68px 0}
 .btn.lime::after{content:"";position:absolute;top:0;left:-70%;width:45%;height:100%;background:linear-gradient(100deg,transparent,#ffffff70,transparent);transform:skewX(-20deg);animation:shine 2.8s infinite;pointer-events:none}
 .count{animation:pulseRed 1.8s infinite}
 @media(prefers-reduced-motion:reduce){.btn.lime,.count{animation:none}.btn.lime::after{animation:none}}
+.saveTag{display:inline-block;background:linear-gradient(135deg,#2ee6a8,#12b66a);color:#04231a;font-weight:900;font-size:11.5px;letter-spacing:.04em;padding:5px 10px;border-radius:999px;margin-left:8px;vertical-align:middle}
+.heroCtas .btn.lime{min-height:56px;font-size:16.5px;padding:16px 26px}
+.offerStack{border:1px solid var(--goldline);background:linear-gradient(160deg,#0e211b,#0a1811);border-radius:20px;padding:26px 24px;margin:26px auto 0;max-width:760px;box-shadow:0 20px 50px #00000059}
+.offerStack h3{margin:0 0 14px;font-size:20px;color:#fff}
+.offerStack ul{list-style:none;padding:0;margin:0 0 16px}
+.offerStack li{padding:8px 0 8px 30px;position:relative;font-size:14.5px;color:#d9e8dd;font-weight:600;border-bottom:1px dashed #2ee6a824}
+.offerStack li::before{content:"\2713";position:absolute;left:2px;top:7px;color:var(--gold);font-weight:900}
+.offerStack .btn{margin-top:14px;width:100%;justify-content:center}
 </style></head><body>
 <div class="ticker"><span class="tmove">🔥 ₦5,000 BLACK FRIDAY PRICE ENDS THURSDAY 11:59PM LAGOS · REAL PAYOUT RECEIPTS FROM OUR OWN CHANNELS · INSTANT ACCESS AFTER PAYMENT · 🔥 ₦5,000 BLACK FRIDAY PRICE ENDS THURSDAY · REAL RECEIPTS, NOT STOCK IMAGES · INSTANT ACCESS AFTER PAYMENT · </span></div>
 <div class="notice" id="notice">FOUNDING LAUNCH PREVIEW · Final enrollment details are being confirmed</div>
@@ -241,14 +249,14 @@ section{padding:68px 0}
 <div>
 <span class="chip red">🔥 BLACK FRIDAY · ₦5,000 UNTIL THURSDAY</span>
 <h1>We Run Faceless YouTube Channels. <span class="money">We Teach You How.</span></h1>
-<p class="sub">No face. No camera. No guessing. Niche, content, monetization and scaling, taught from the channels we run ourselves.</p>
+<p class="sub">For hustlers building a faceless YouTube income stream. Niche, content, monetization and scaling, taught from the channels we run ourselves. No face. No camera. No guessing.</p>
 <div class="heroCtas">
 <button class="btn lime" data-action="course">Pay ₦5,000 · Start Today →</button>
-<button class="btn red" data-action="mentor">Mentorship Deal · ₦100,000 <span style="margin:0 2px">→</span> ₦25,000</button>
+<button class="btn" data-action="mentor" style="background:#12261c;border:1px solid var(--coral);color:#ffd9d2;font-size:13.5px;min-height:48px">Or mentorship: ₦100,000 → ₦25,000</button>
 </div>
 <div class="heroTrust"><span>6 modules</span><span>Beginner → advanced</span><span>Lifetime access</span><span>Instant delivery</span><span>Pay by transfer, OPay, USSD or card</span><span>7 day refund</span></div>
-<p style="font-size:12.5px;color:var(--muted);margin:12px 0 0">This is how we make money on YouTube. The course hands you the same system, step by step.</p>
-<div class="deadlineLine"><span class="count" id="courseChip">🔥 BLACK FRIDAY ₦25,000 <span style="margin:0 2px">→</span> ₦5,000 · ends in <span data-deadline="course"></span></span></div>
+<p style="font-size:13px;color:var(--muted);margin:12px 0 0">One ₦5,000 payment gives you the full 6 module system that runs our channels, live in your inbox one minute after you pay. Not the right fit? Full refund within 7 days.</p>
+<div class="deadlineLine"><span class="count" id="courseChip">🔥 BLACK FRIDAY ₦25,000 <span style="margin:0 2px">→</span> ₦5,000 · ends in <span data-deadline="course"></span><b class="saveTag">SAVE ₦20,000</b></span></div>
 </div>
 <div class="heroRight">
 <div class="floatCard f1"><small>Course access</small><b>Instant after payment</b></div>
@@ -357,10 +365,22 @@ section{padding:68px 0}
 <details><summary>What else is coming on this academy?</summary><p>AI faceless content courses and more income skills, added by us over the next months. Course buyers keep lifetime access to what they buy, and new programs open to enrolled students first.</p></details>
 </div></section>
 
+<div class="container"><div class="offerStack reveal">
+<h3>Everything ₦5,000 unlocks today</h3>
+<ul>
+<li>The complete 6 module faceless YouTube system</li>
+<li>Instant access the moment Paystack confirms your payment</li>
+<li>Lifetime updates as our channels and system grow</li>
+<li>Our private Telegram channel with live examples</li>
+<li>7 day full refund, one email is enough</li>
+</ul>
+<div style="font-size:15px"><span class="strike">₦25,000</span> <b style="font-size:22px;color:var(--gold)">₦5,000</b><b class="saveTag">SAVE ₦20,000 until Thursday</b></div>
+<button class="btn lime" data-action="course">Yes, Get Me The Course · ₦5,000 →</button>
+</div></div>
 <div class="ctaBand" style="padding:66px 0"><div class="container">
 <h2>₦5,000 today. <span style="background:linear-gradient(90deg,var(--gold),#fff);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent">₦25,000 after Thursday.</span> Same course.</h2>
 <p>This system pays us every single month. It can do the same for your channel.</p>
-<div style="margin-bottom:20px"><span class="count" style="font-size:15px">🔥 Black Friday price ₦5,000 ends in <span data-deadline="course"></span></span></div>
+<div style="margin-bottom:20px"><span class="count" style="font-size:15px">🔥 Black Friday price ₦5,000 ends in <span data-deadline="course"></span></span><b class="saveTag">SAVE ₦20,000</b></div>
 <button class="btn lime" data-action="course">Pay ₦5,000 and Start Today →</button>
 </div></div>
 
@@ -465,7 +485,7 @@ section{padding:68px 0}
 </div></footer>
 
 <div class="sticky" id="sticky"><div class="sticky-row">
-<p>Black Friday ends Thursday 3 Dec<br><span style="color:#ffb4a6;font-weight:700"><span style="opacity:.6;text-decoration:line-through">₦25,000</span> ₦5,000 · <span data-deadline="course"></span></span></p>
+<p>Black Friday ends Thursday 3 Dec · Save ₦20,000<br><span style="color:#ffb4a6;font-weight:700"><span style="opacity:.6;text-decoration:line-through">₦25,000</span> ₦5,000 · <span data-deadline="course"></span></span></p>
 <button class="btn lime" data-action="course">Pay ₦5,000 Now →</button>
 </div></div>
 
@@ -479,6 +499,7 @@ section{padding:68px 0}
 <div class="deadlineLine fdCourse" style="margin:12px 0 0"><span class="count" style="font-size:12.5px">⏳ This price ends in <span data-deadline="course"></span></span></div>
 <div class="deadlineLine fdMentor hide" style="margin:12px 0 0"><span class="count" style="font-size:12.5px">⏳ This price ends in <span data-deadline="mentor"></span></span></div>
 <button class="btn wide" id="payButton" type="submit" style="margin-top:14px">Continue to Paystack for ₦5,000</button>
+<div class="microcopy" style="text-align:center;margin-top:8px">7 day full refund if the course is not for you.</div>
 <div class="err" id="checkoutError"></div>
 <div class="microcopy" id="payHint" style="text-align:center;margin-top:10px;display:none">Paystack accepts bank transfer, OPay/PalmPay, USSD and card. For card, enable online transactions before paying.</div>
 <div class="modalProof hide" id="modalProof"></div>
