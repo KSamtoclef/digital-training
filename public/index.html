@@ -209,7 +209,14 @@ section{padding:68px 0}
 .dashitem .btn{padding:10px 14px;font-size:13.5px;white-space:nowrap}
 @media(max-width:1000px){.hero-grid{grid-template-columns:1fr;gap:36px}.moneyRow{grid-template-columns:repeat(2,1fr)}.learn-grid{grid-template-columns:1fr}.mentor-grid{grid-template-columns:1fr}.proof-wall{grid-template-columns:repeat(2,1fr)}.quotes{grid-template-columns:repeat(2,1fr)}.catalog{grid-template-columns:1fr}}
 @media(max-width:720px){.menu{display:block}.links{position:absolute;display:none;background:#0d1f18;border:1px solid var(--goldline);box-shadow:0 18px 44px #000000a6;padding:16px;top:calc(100% + 6px);right:16px;left:16px;flex-direction:column;gap:14px;border-radius:14px;z-index:45}.links.open{display:flex}.navCta{display:none}.hero{padding-top:36px}.mentorGrid{grid-template-columns:1fr}.foot{grid-template-columns:1fr 1fr}.floatCard.f1{left:2px}.floatCard.f2{right:2px}.proof-wall{grid-template-columns:1fr}.quotes{grid-template-columns:1fr}.sticky p{font-size:12px}}
-@media(max-width:560px){.count{font-size:12px;line-height:1.5;padding:9px 12px}.moneyRow{grid-template-columns:1fr}.ctaBand{padding:50px 0}.proof img{height:230px}}</style></head><body>
+@media(max-width:560px){.count{font-size:12px;line-height:1.5;padding:9px 12px}.moneyRow{grid-template-columns:1fr}.ctaBand{padding:50px 0}.proof img{height:230px}}@keyframes shine{0%{left:-70%}55%{left:140%}100%{left:140%}}
+@keyframes pulseGold{0%,100%{box-shadow:0 12px 30px #ffaa0029,0 0 0 0 #ffd23f59}50%{box-shadow:0 16px 38px #ffaa0059,0 0 22px 2px #ffd23f23}}
+@keyframes pulseRed{0%,100%{box-shadow:0 10px 26px #ff523040}50%{box-shadow:0 12px 34px #ff523073}}
+.btn.lime{position:relative;overflow:hidden;animation:pulseGold 2.2s infinite}
+.btn.lime::after{content:"";position:absolute;top:0;left:-70%;width:45%;height:100%;background:linear-gradient(100deg,transparent,#ffffff70,transparent);transform:skewX(-20deg);animation:shine 2.8s infinite;pointer-events:none}
+.count{animation:pulseRed 1.8s infinite}
+@media(prefers-reduced-motion:reduce){.btn.lime,.count{animation:none}.btn.lime::after{animation:none}}
+</style></head><body>
 <div class="ticker"><span class="tmove">🔥 ₦5,000 BLACK FRIDAY PRICE ENDS THURSDAY 11:59PM LAGOS · REAL PAYOUT RECEIPTS FROM OUR OWN CHANNELS · INSTANT ACCESS AFTER PAYMENT · 🔥 ₦5,000 BLACK FRIDAY PRICE ENDS THURSDAY · REAL RECEIPTS, NOT STOCK IMAGES · INSTANT ACCESS AFTER PAYMENT · </span></div>
 <div class="notice" id="notice">FOUNDING LAUNCH PREVIEW · Final enrollment details are being confirmed</div>
 
@@ -236,10 +243,10 @@ section{padding:68px 0}
 <h1>We Run Faceless YouTube Channels. <span class="money">We Teach You How.</span></h1>
 <p class="sub">No face. No camera. No guessing. Niche, content, monetization and scaling, taught from the channels we run ourselves.</p>
 <div class="heroCtas">
-<button class="btn lime" data-action="course">Get The Course · ₦5,000 →</button>
+<button class="btn lime" data-action="course">Pay ₦5,000 · Start Today →</button>
 <button class="btn red" data-action="mentor">Mentorship Deal · ₦100,000 <span style="margin:0 2px">→</span> ₦25,000</button>
 </div>
-<div class="heroTrust"><span>6 modules</span><span>Beginner → advanced</span><span>Lifetime access</span><span>Instant delivery</span><span>Pay by transfer, OPay, USSD or card</span></div>
+<div class="heroTrust"><span>6 modules</span><span>Beginner → advanced</span><span>Lifetime access</span><span>Instant delivery</span><span>Pay by transfer, OPay, USSD or card</span><span>7 day refund</span></div>
 <p style="font-size:12.5px;color:var(--muted);margin:12px 0 0">This is how we make money on YouTube. The course hands you the same system, step by step.</p>
 <div class="deadlineLine"><span class="count" id="courseChip">🔥 BLACK FRIDAY ₦25,000 <span style="margin:0 2px">→</span> ₦5,000 · ends in <span data-deadline="course"></span></span></div>
 </div>
@@ -277,7 +284,7 @@ section{padding:68px 0}
 <div class="quotes" id="quoteGrid"></div>
 <div class="wall-cta reveal">
 <h3>Every number above came from the system the course hands you.</h3>
-<button class="btn lime" data-action="course">Get the system for ₦5,000 →</button>
+<button class="btn lime" data-action="course">Get the Course Now · ₦5,000 →</button>
 <p>The Black Friday price ₦5,000 ends Thursday 3 Dec, 11:59pm Lagos time. After that the course moves to ₦25,000.</p>
 </div>
 </div></section>
@@ -307,7 +314,7 @@ section{padding:68px 0}
 <div class="module"><div class="mod-head" onclick="toggleModule(this)">5 · Monetization and payouts<i>+</i></div><div class="mod-body">YPP approval, AdSense setup, avoiding strikes, receiving USD earnings.</div></div>
 <div class="module"><div class="mod-head" onclick="toggleModule(this)">6 · Scale to multiple channels<i>+</i></div><div class="mod-body">Systems, delegation and the playbook for compounding beyond one channel.</div></div>
 </div>
-<button class="btn wide lime" style="margin-top:16px" data-action="course">Unlock Everything for ₦5,000 →</button>
+<button class="btn wide lime" style="margin-top:16px" data-action="course">Unlock Everything · ₦5,000 Now →</button>
 </div>
 </div>
 </div></section>
@@ -351,10 +358,10 @@ section{padding:68px 0}
 </div></section>
 
 <div class="ctaBand" style="padding:66px 0"><div class="container">
-<h2>One payment. Lifetime access. <span style="background:linear-gradient(90deg,var(--gold),#fff);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent">₦5,000.</span></h2>
+<h2>₦5,000 today. <span style="background:linear-gradient(90deg,var(--gold),#fff);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent">₦25,000 after Thursday.</span> Same course.</h2>
 <p>This system pays us every single month. It can do the same for your channel.</p>
 <div style="margin-bottom:20px"><span class="count" style="font-size:15px">🔥 Black Friday price ₦5,000 ends in <span data-deadline="course"></span></span></div>
-<button class="btn lime" data-action="course">Get the Course Now →</button>
+<button class="btn lime" data-action="course">Pay ₦5,000 and Start Today →</button>
 </div></div>
 
 </div>
@@ -458,8 +465,8 @@ section{padding:68px 0}
 </div></footer>
 
 <div class="sticky" id="sticky"><div class="sticky-row">
-<p>Faceless YouTube Automation<br><span style="color:#ffb4a6;font-weight:700"><span style="opacity:.6;text-decoration:line-through">₦25,000</span> ₦5,000 · <span data-deadline="course"></span> left</span></p>
-<button class="btn" data-action="course">Buy Now →</button>
+<p>Black Friday ends Thursday 3 Dec<br><span style="color:#ffb4a6;font-weight:700"><span style="opacity:.6;text-decoration:line-through">₦25,000</span> ₦5,000 · <span data-deadline="course"></span></span></p>
+<button class="btn lime" data-action="course">Pay ₦5,000 Now →</button>
 </div></div>
 
 <div class="modal" id="modal"><div class="dialog">
@@ -492,7 +499,7 @@ const DEADLINES={course:'2026-12-03T23:59:59+01:00',mentor:'2026-12-03T23:59:59+
 function fmtLeft(ms){
   if(ms<=0)return 'closed';
   const s=Math.floor(ms/1000),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);
-  return d>0?d+'d '+String(h).padStart(2,'0')+'h':String(h).padStart(2,'0')+'h '+String(m).padStart(2,'0')+'m '+String(s%60).padStart(2,'0')+'s';
+  return (d>0?d+'d ':'')+String(h).padStart(2,'0')+'h '+String(m).padStart(2,'0')+'m '+String(s%60).padStart(2,'0')+'s';
 }
 function tickDeadlines(){
   for(const el of document.querySelectorAll('[data-deadline]')){
