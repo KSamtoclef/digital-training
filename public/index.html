@@ -197,6 +197,19 @@ section{padding:68px 0}
 .dialog input{width:100%;background:#fff;border:1.5px solid #26404a22;border-radius:13px;padding:13px 14px;font:inherit;color:#14251d}
 .err{color:#c1121f;font-weight:800;font-size:13px;margin-top:8px}
 .modalProof{margin-top:10px;font-size:12.5px;color:#0f8a5f;font-weight:800}
+.popBack{position:fixed;inset:0;background:#000000a6;display:grid;place-items:center;z-index:70;padding:20px;backdrop-filter:blur(3px)}
+.popBack[hidden]{display:none}
+.popCard{position:relative;background:linear-gradient(160deg,#0f241c,#081209);border:1px solid var(--goldline);border-radius:22px;max-width:390px;width:100%;padding:26px 22px;text-align:center;box-shadow:0 30px 80px #000000b3;animation:popIn .35s ease}
+@keyframes popIn{from{transform:scale(.86);opacity:0}to{transform:scale(1);opacity:1}}
+.popX{position:absolute;top:10px;right:12px;background:#ffffff14;border:0;color:#cfe3d5;font-size:20px;width:32px;height:32px;border-radius:10px;cursor:pointer;line-height:1}
+.popTag{display:inline-block;font-weight:900;font-size:11px;letter-spacing:.14em;color:#04231a;background:linear-gradient(135deg,#ffe08a,var(--gold));padding:6px 12px;border-radius:999px;margin-bottom:12px}
+.popCard h3{margin:0 0 4px;font-size:31px;color:#fff}
+.popCard h3 s{color:#8aa796;font-weight:600;font-size:21px;margin-right:6px}
+.popCard>p{margin:0 0 14px;font-size:13.5px;color:#cfe3d5}
+.popCount{margin:0 0 16px}
+.popCard small{display:block;margin-top:10px;font-size:11px;color:#8aa796;line-height:1.6}
+@media(prefers-reduced-motion:reduce){.popCard{animation:none}}
+
 .dialog .microcopy{color:#6b7f72}
 .dashboard-card{background:#fffdf5;color:#14251d;border:1px solid #ffd23f55;border-radius:18px;box-shadow:0 22px 60px #0000007a;padding:30px;max-width:660px;margin:26px auto}
 .dashboard-card h2{color:#14251d}
@@ -815,5 +828,34 @@ if(page==='payment')verifyPayment();
 if(page==='learning')populateLearning();
 if(page==='home'){const rq=new URLSearchParams(location.search);const rem=rq.get('resume');if(rem&&/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(rem)){document.getElementById('buyerEmail').value=rem;beginEnroll(rq.get('course')==='youtube-automation-mentorship'?'youtube-automation-mentorship':'youtube-automation')}}
 if(page==='home')loadTestimonials();
+</script>
+<div class="popBack" id="popBack" hidden><div class="popCard">
+<button class="popX" id="popX" aria-label="Close">×</button>
+<span class="popTag">🔥 BLACK FRIDAY</span>
+<h3><s>₦25,000</s> ₦5,000</h3>
+<p>The full faceless YouTube system we run on our own channels. Price jumps to ₦25,000 after Thursday.</p>
+<div class="popCount"><span class="count">⏳ Ends in <span data-deadline="course"></span></span><b class="saveTag">SAVE ₦20,000</b></div>
+<button class="btn lime wide" id="popGo" data-action="course">Pay ₦5,000 and Start Today →</button>
+<small>Instant access after payment · Pay by transfer, OPay, USSD or card · 7 day full refund</small>
+</div></div>
+<script>
+(function(){
+const K='dt_pop_done';
+const seen=()=>{try{return sessionStorage.getItem(K)==='1'}catch(e){return false}};
+const mark=()=>{try{sessionStorage.setItem(K,'1')}catch(e){}};
+const hide=()=>{document.getElementById('popBack').hidden=true};
+document.addEventListener('click',e=>{if(e.target.closest('[data-action="course"],[data-action="mentor"]'))mark()},true);
+document.getElementById('popX').addEventListener('click',hide);
+document.getElementById('popGo').addEventListener('click',hide);
+function tryShow(t){
+if(seen())return;
+const m=document.getElementById('modal');
+if(m&&m.classList.contains('show')){mark();return}
+if(t<40000){setTimeout(()=>tryShow(t+4000),4000);return}
+const p=document.getElementById('popBack');
+p.hidden=false;mark();
+}
+setTimeout(()=>tryShow(0),7000);
+})();
 </script>
 </body></html>
