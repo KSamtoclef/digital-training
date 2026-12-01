@@ -402,7 +402,7 @@ section{padding:68px 0}
 <h3>Everything ₦5,000 unlocks today</h3>
 <ul>
 <li>The complete 6 module faceless YouTube system</li>
-<li>Instant access the moment Paystack confirms your payment</li>
+<li>Instant access the moment your payment confirms</li>
 <li>Lifetime updates as our channels and system grow</li>
 <li>Our private Telegram channel with live examples</li>
 <li>7 day full refund, one email is enough</li>
@@ -485,7 +485,7 @@ section{padding:68px 0}
 <ul><li>Small cohort, personal attention</li><li>Starts the day you're accepted</li><li>Secure Paystack checkout</li></ul>
 <div style="text-align:center;margin-bottom:12px"><span class="count">⏳ This price ends in <span data-deadline="mentor"></span></span></div>
 <button class="btn red wide" data-action="mentor" style="background:var(--g1)">Reserve My Seat For ₦25,000 →</button>
-<div class="microcopy">Pay securely with Paystack. We connect on Telegram right after payment.</div>
+<div class="microcopy">Secure payment. We connect on Telegram right after.</div>
 </div>
 </div></section>
 </div>
@@ -537,10 +537,10 @@ section{padding:68px 0}
 <input id="buyerEmail" type="email" maxlength="254" required autocomplete="email" placeholder="you@example.com">
 <div class="deadlineLine fdCourse" style="margin:12px 0 0"><span class="count" style="font-size:12.5px">⏳ This price ends in <span data-deadline="course"></span></span></div>
 <div class="deadlineLine fdMentor hide" style="margin:12px 0 0"><span class="count" style="font-size:12.5px">⏳ This price ends in <span data-deadline="mentor"></span></span></div>
-<button class="btn wide" id="payButton" type="submit" style="margin-top:14px">Continue to Paystack for ₦5,000</button>
+<button class="btn wide" id="payButton" type="submit" style="margin-top:14px">Pay ₦5,000 for the Course</button>
 <div class="microcopy" style="text-align:center;margin-top:8px">7 day full refund if the course is not for you.</div>
 <div class="err" id="checkoutError"></div>
-<div class="microcopy" id="payHint" style="text-align:center;margin-top:10px;display:none">Paystack accepts bank transfer, OPay/PalmPay, USSD and card. For card, enable online transactions before paying.</div>
+<div class="microcopy" id="payHint" style="text-align:center;margin-top:10px;display:none">We accept bank transfer, OPay/PalmPay, USSD and card. For card, enable online transactions before paying.</div>
 <div class="modalProof hide" id="modalProof"></div>
 </form>
 <button class="btn ghost" id="modalBack" onclick="closeModal()" style="display:none">Maybe later</button>
@@ -621,7 +621,7 @@ async function beginEnroll(slug){
   const info=prices[slug];
   document.getElementById('modalTitle').textContent=qa?'QA Test Enrollment':info.label;
   document.getElementById('modalText').textContent=qa?'This is a test transaction for the approved QA email only. No real money will be charged.':info.note;
-  document.getElementById('payButton').textContent='Continue to Paystack for ₦'+info.naira.toLocaleString();
+  document.getElementById('payButton').textContent='Pay ₦'+info.naira.toLocaleString()+' for '+(checkoutSlug==='youtube-automation-mentorship'?'1-on-1 Mentorship':'the Course');
   document.getElementById('checkoutForm').style.display='block';
   document.getElementById('payHint').style.display='block';
   document.querySelector('.fdCourse').classList.toggle('hide',slug==='youtube-automation-mentorship');
@@ -638,7 +638,7 @@ async function submitCheckout(event){
   const button=document.getElementById('payButton');
   const error=document.getElementById('checkoutError');
   const info=prices[checkoutSlug];
-  button.disabled=true;button.textContent='Connecting to Paystack…';error.textContent='';
+  button.disabled=true;button.textContent='Processing your payment…';error.textContent='';
   try{
     const r=await fetch('/api/checkout',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({slug:checkoutSlug,email:document.getElementById('buyerEmail').value})});
     const data=await r.json();
@@ -648,7 +648,7 @@ async function submitCheckout(event){
     window.location.assign(data.checkout_url);
   }catch(e){
     error.textContent=e.message||'Unable to start checkout. Try again.';
-    button.disabled=false;button.textContent='Continue to Paystack for ₦'+info.naira.toLocaleString();
+    button.disabled=false;button.textContent='Pay ₦'+info.naira.toLocaleString()+' for '+(checkoutSlug==='youtube-automation-mentorship'?'1-on-1 Mentorship':'the Course');
   }
 }
 function unfinishedGet(){try{const u=JSON.parse(localStorage.getItem('cda_unfinished')||'null');return u&&u.email&&u.slug&&Date.now()-u.t<172800000?u:null}catch{return null}}
