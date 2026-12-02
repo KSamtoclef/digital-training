@@ -700,7 +700,7 @@ async function verifyPayment(){
   if(!title)return;
   const loader=document.getElementById('accessLoader'),cta=document.getElementById('paymentAccess');
   const ref=new URLSearchParams(location.search).get('reference')||'';
-  if(!/^cda-[a-f0-9]{30}$/.test(ref)){title.textContent='Transaction reference missing';desc.textContent='Open your Paystack confirmation email, or contact support if you were charged.';showFinishButton();return}
+  if(!/^(?:cda|dtg)-[a-f0-9]{30}$/.test(ref)){title.textContent='Transaction reference missing';desc.textContent='Open your Paystack confirmation email, or contact support if you were charged.';showFinishButton();return}
   title.textContent='Verifying payment…';desc.textContent='We are checking your transaction directly with Paystack.';
   loader.style.display='block';cta.classList.add('hide');
   try{
