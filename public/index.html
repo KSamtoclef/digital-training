@@ -918,3 +918,5 @@ done.textContent='Could not save, check your connection and try again.';done.cla
 })();
 </script>
 </body></html>
+/* contents_viewed: fires once per session on the landing page */
+try{if(page==='home'&&!sessionStorage.getItem('oaiq_cv1')){sessionStorage.setItem('oaiq_cv1','1');oaiqEvent('contents_viewed',{type:'contents',currency:'NGN',amount:500000,contents:[{id:'youtube-automation',name:'Faceless YouTube Automation Course',content_type:'course',quantity:1,amount:500000,currency:'NGN'}]})}}catch{}
