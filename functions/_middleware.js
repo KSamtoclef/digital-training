@@ -1,7 +1,7 @@
-// Canonical host: old digital-training.pages.dev links forward to voicefornigeria.com.
+// www.voicefornigeria.com forwards to apex. digital-training.pages.dev serves the site directly (user asked both hosts to work, no auto redirect).
 export const onRequest = async (context) => {
   const url = new URL(context.request.url);
-  if (url.hostname === 'digital-training.pages.dev' || url.hostname === 'www.voicefornigeria.com') {
+  if (url.hostname === 'www.voicefornigeria.com') {
     url.hostname = 'voicefornigeria.com';
     url.protocol = 'https:';
     const method = context.request.method.toUpperCase();
