@@ -349,8 +349,9 @@ section{padding:68px 0}
 <h2>See the work behind the training.</h2>
 <p>Examples of past channel performance. These are not promises of student earnings.</p>
 </div>
-<details class="proof-details"><summary>View channel screenshots</summary><div class="proof-wall" id="proofWall" hidden></div>
-<p id="proofsNote" hidden style="color:var(--muted);font-size:13px;margin-top:6px">Historical channel results. Tap to enlarge. Earnings are not guaranteed.</p></details>
+<div class="proof-wall" id="featuredProofs"></div>
+<p id="proofsNote" hidden style="color:var(--muted);font-size:14px;margin:14px 0 8px">Historical channel results. Tap any screenshot to enlarge. Individual earnings are not guaranteed.</p>
+<details class="proof-details" id="moreProofs" hidden><summary id="moreProofsLabel">View more channel screenshots</summary><div class="proof-wall" id="proofWall"></div></details>
 <div class="quotes" id="quoteGrid"></div>
 </div></section>
 
@@ -718,17 +719,26 @@ async function loadTestimonials(){
   const items=(Array.isArray(t?.items)?t.items:[]).filter(i=>i&&(i.image||i.quote));
   if(!items.length)return;
   const wall=document.getElementById('proofWall');wall.replaceChildren();
+  const featured=document.getElementById('featuredProofs');featured.replaceChildren();
+  const more=document.getElementById('moreProofs');more.hidden=true;
   const proofs=items.filter(i=>i.image);
   if(proofs.length){
+    // Feature a monthly result, a single-video result and a channel growth example.
+    const preferred=['proof-11.jpg','proof-6.jpg','proof-12.jpg'];
+    const chosen=preferred.map(name=>proofs.find(p=>p.image.split('/').pop()===name)).filter(Boolean);
+    for(const p of proofs){if(chosen.length>=3)break;if(!chosen.includes(p))chosen.push(p)}
     for(const p of proofs){
       const card=el('div');card.className='proof reveal';
       const fire=el('span','CHANNEL EXAMPLE');fire.className='fire';
       const img=picEl(p.image,(p.caption||'Revenue proof')+', '+(p.label||'YouTube channel analytics'),'wall');
       const cap=el('div');cap.className='cap';
       cap.append(el('b',p.caption||'Revenue proof'),el('small',p.label||p.name||''));
-      card.dataset.full=p.image;card.dataset.cap=(p.caption||'')+(p.label?' · '+p.label:'');card.append(fire,img,cap);wall.append(card);
+      card.dataset.full=p.image;card.dataset.cap=(p.caption||'')+(p.label?' · '+p.label:'');card.append(fire,img,cap);
+      if(chosen.includes(p)){card.dataset.featureOrder=String(chosen.indexOf(p));featured.append(card)}else{wall.append(card)}
     }
-    wall.hidden=false;document.getElementById('proofsNote').hidden=false;
+    Array.from(featured.children).sort((a,b)=>Number(a.dataset.featureOrder)-Number(b.dataset.featureOrder)).forEach(card=>featured.append(card));
+    if(wall.children.length){more.hidden=false;document.getElementById('moreProofsLabel').textContent='View '+wall.children.length+' more channel screenshots'}
+    document.getElementById('proofsNote').hidden=false;
   }
   const stripWrap=document.getElementById('heroStripWrap');
   if(stripWrap&&proofs.length){
