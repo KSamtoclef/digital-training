@@ -278,11 +278,13 @@ function openOrder(o){
   body.replaceChildren(...rows.map(([l,v])=>{
     const r=make('div',undefined,'pstat');r.append(make('span',l),make('b',String(v??'-')));return r;
   }));
+  const gateway=make('div',undefined,'pstat');gateway.append(make('span','Paystack status'),make('b','Checking…'));body.append(gateway);
+  api('/api/admin/payment-detail?reference='+encodeURIComponent(o.reference)).then(d=>{gateway.lastChild.textContent=[d.status,d.channel,d.reason].filter(Boolean).join(' · ')||'Unavailable'}).catch(()=>{gateway.lastChild.textContent='Unable to verify'});
   const foot=$('orderActions');foot.replaceChildren();
   const act=(t,fn)=>{const b=make('button',t,'ghost small');b.type='button';b.addEventListener('click',()=>fn(b));foot.append(b)};
   act('Copy reference',b=>copyText(o.reference,b,'Copy reference'));
   if(o.status==='paid')act('Copy access link',b=>copyText('https://voicefornigeria.com/payment?reference='+o.reference,b,'Copy access link'));
-  if(o.status==='pending')act('Copy reminder',b=>copyText(reminderMsg({name:o.name,buyer_email:o.buyer_email,slug:o.slug||''}),b,'Copy reminder'));
+  if(o.status==='pending'){act('Copy reminder',b=>copyText(reminderMsg(o),b,'Copy reminder'));act('Copy payment link',b=>copyText('https://voicefornigeria.com/#resume='+encodeURIComponent(o.reference),b,'Copy payment link'))}
   modal.classList.remove('hide');document.body.style.overflow='hidden';
 }
 function closeOrder(){const m=$('orderModal');if(m){m.classList.add('hide');document.body.style.overflow=''}}
@@ -299,7 +301,7 @@ function timeAgo(s){
 }
 function lagosTime(s){const t=Date.parse(String(s||'').replace(' ','T')+'Z');return isNaN(t)?'—':new Intl.DateTimeFormat('en-NG',{timeZone:'Africa/Lagos',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}).format(new Date(t))+' WAT'}
 function reminderMsg(a){
-  return 'Hi, you started your order for '+a.name+' on Digital Training but did not finish the payment.\nComplete your enrollment here:\nhttps://voicefornigeria.com/?resume='+encodeURIComponent(a.buyer_email)+'&course='+encodeURIComponent(a.slug)+'\nYour access starts after payment is confirmed.';
+  return 'Hi, you started enrollment for '+a.name+' on Digital Training. If you still want to join, check and continue your payment here:\nhttps://voicefornigeria.com/#resume='+encodeURIComponent(a.reference)+'\nIf you have already paid, please do not pay again. Need help? https://t.me/clefdigital';
 }
 function copyText(text,btn,label){
   const done=()=>{if(btn){const old=btn.textContent;btn.textContent='Copied';setTimeout(()=>btn.textContent=label||old,1500)}};

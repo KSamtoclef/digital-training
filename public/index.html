@@ -310,6 +310,7 @@ html{scroll-padding-top:84px}body{overflow-x:hidden;padding-bottom:calc(84px + e
 <div class="offer-clock" data-course-offer><s>₦25,000</s><b>Save ₦20,000</b><span class="deadline-date">Ends Sat, 5 Dec · 11:59pm WAT</span><span data-deadline="course" aria-label="Time remaining"></span></div>
 <div class="heroCtas">
 <button class="btn lime" id="heroEnroll" data-action="course">Get the Course</button>
+<button class="btn ghost hide" id="resumeEnrollment" type="button" style="margin-top:8px" onclick="openResume()">Continue unfinished payment</button>
 </div>
 <p class="hero-benefits">6 modules · Instant and lifetime access</p>
 <p class="hero-payment">Bank transfer, OPay, USSD or card</p>
@@ -492,6 +493,7 @@ html{scroll-padding-top:84px}body{overflow-x:hidden;padding-bottom:calc(84px + e
 <a class="btn ghost wide hide" id="paymentTelegram" href="#" rel="noopener" style="margin-top:10px">Join Our Telegram Channel →</a>
 <a class="btn wide hide" id="paymentFinish" href="#" style="margin-top:10px">Finish My Payment →</a>
 <button class="btn ghost wide" id="paymentRetry" style="margin-top:10px" onclick="verifyPayment()">Check Again</button>
+<a class="modalTg" href="https://t.me/clefdigital" target="_blank" rel="noopener noreferrer">Payment problem? Contact support</a>
 </div></div></section>
 </div>
 
@@ -519,13 +521,14 @@ html{scroll-padding-top:84px}body{overflow-x:hidden;padding-bottom:calc(84px + e
 <form id="checkoutForm" style="display:none" onsubmit="submitCheckout(event)">
 <label for="buyerEmail">Your email address</label>
 <input id="buyerEmail" type="email" maxlength="254" required autocomplete="email" placeholder="you@example.com">
+<label id="checkoutReminderLabel" class="hide" style="align-items:center;gap:8px;font-size:12px;font-weight:400;margin-top:10px"><input id="checkoutReminder" type="checkbox" style="width:16px;height:16px;margin:0;padding:0;vertical-align:middle"> Email me one reminder if I don’t finish.</label>
 <div class="deadlineLine fdCourse" style="display:none"></div>
 <div class="deadlineLine fdMentor hide" style="display:none"></div>
 <button class="btn wide" id="payButton" type="submit" style="margin-top:14px">Pay ₦5,000 for the Course</button>
 <div class="microcopy" style="text-align:center;margin-top:8px"><a href="/terms" style="text-decoration:underline">Purchase terms</a> · Secure payment</div>
 <div class="err" id="checkoutError"></div>
-<div class="microcopy" id="payHint" style="text-align:center;margin-top:8px;display:none">Transfer · OPay · USSD · Card</div>
-<a class="modalTg" href="https://t.me/clefdigital" target="_blank" rel="noopener">Need help? Contact us</a>
+<div class="microcopy" id="payHint" style="text-align:center;margin-top:8px;display:none">Using OPay or another banking app? Select Bank Transfer on Paystack, then transfer the exact amount to the account shown. Card and USSD are also available where supported.</div>
+<a class="modalTg" href="https://t.me/clefdigital" target="_blank" rel="noopener noreferrer">Payment problem? Get help on Telegram</a>
 </form>
 <button class="btn ghost" id="modalBack" onclick="closeModal()" style="display:none">Maybe later</button>
 </div></div>
@@ -601,6 +604,7 @@ async function refreshStatus(){
 async function loadCommunity(){
   try{const r=await fetch('/api/community',{cache:'no-store'});cfg.community=r.ok?await r.json():null}catch{}
   if(cfg.community){
+    document.getElementById('checkoutReminderLabel').classList.toggle('hide',!cfg.community.checkout_reminders_enabled);
     // Course offer cutoff is fixed to match the server checkout rule.
     if(!isNaN(Date.parse(cfg.community.mentor_deadline||''))&&cfg.community.mentor_deadline)DEADLINES.mentor=cfg.community.mentor_deadline;
     tickDeadlines();
@@ -611,8 +615,10 @@ async function loadCommunity(){
 }
 const prices={'youtube-automation':{naira:5000,label:'Get course access',note:'₦5,000 once. Access is sent to your email.'},'youtube-automation-mentorship':{naira:25000,label:'Get personal mentorship',note:'₦25,000 once. Contact us to schedule your session.'}};
 let checkoutSlug='youtube-automation';
+let resumeReference='';
 applyBF();
 async function beginEnroll(slug){
+  resumeReference='';
   applyBF();
   checkoutSlug=slug;
   const qa=new URLSearchParams(location.search).get('qa')==='1'&&cfg.status?.test_checkout_available;
@@ -638,22 +644,31 @@ async function submitCheckout(event){
   button.disabled=true;button.textContent='Opening secure checkout…';error.textContent='';
   const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),25000);
   try{
-    const r=await fetch('/api/checkout',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({slug,email,expected_amount_kobo:info.naira*100}),signal:controller.signal});
+    if(resumeReference){
+      const r=await fetch('/api/resume-payment',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({reference:resumeReference,email}),signal:controller.signal});
+      const d=await r.json();
+      if(d.status==='paid'){window.location.assign('/payment?reference='+encodeURIComponent(d.reference));return}
+      if(d.status==='resume'){window.location.assign(d.checkout_url);return}
+      if(d.status==='retry'&&prices[d.slug]){resumeReference='';beginEnroll(d.slug);error.textContent='Your previous payment was not completed. Review the amount and try again.';return}
+      throw Error(d.message||(d.status==='processing'?'Your existing payment may still be processing. Check again before paying twice.':'Please contact support to check your previous payment.'));
+    }
+    const r=await fetch('/api/checkout',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({slug,email,expected_amount_kobo:info.naira*100,reminder_opt_in:document.getElementById('checkoutReminder').checked}),signal:controller.signal});
     const data=await r.json();
     if(r.status===409&&data.error==='price_changed'&&slug==='youtube-automation'&&Number.isSafeInteger(data.amount_kobo)&&data.amount_kobo>0){serverCoursePrice=data.amount_kobo/100;applyBF();document.getElementById('modalText').textContent=info.note;throw Error(data.message)}
     if(!r.ok||!/^https:\/\/checkout\.paystack\.com\//.test(data.checkout_url||''))throw Error(data.message||'Checkout is currently unavailable.');
     const paidAmount=Number(data.amount_kobo)||info.naira*100;
     oaiqEvent('checkout_started',{type:'contents',amount:paidAmount,currency:'NGN',contents:[{id:slug,name:info.label,quantity:1,amount:paidAmount,currency:'NGN'}]});
-    try{localStorage.setItem('cda_unfinished',JSON.stringify({email,slug,t:Date.now()}))}catch{}
+    try{localStorage.setItem('cda_unfinished',JSON.stringify({email,slug,reference:data.reference,t:Date.now()}))}catch{}
     window.location.assign(data.checkout_url);
   }catch(e){
     error.textContent=e.name==='AbortError'?'Checkout timed out. Check your connection and try again.':(e.message||'Unable to start checkout. Try again.');
     button.disabled=false;button.textContent='Pay ₦'+info.naira.toLocaleString()+' for '+(checkoutSlug==='youtube-automation-mentorship'?'1-on-1 Mentorship':'the Course');
-  }finally{clearTimeout(timer)}
+  }finally{clearTimeout(timer);button.disabled=false;if(resumeReference)button.textContent='Check & continue payment';else button.textContent='Pay ₦'+prices[checkoutSlug].naira.toLocaleString()+' for '+(checkoutSlug==='youtube-automation-mentorship'?'1-on-1 Mentorship':'the Course')}
 }
 function unfinishedGet(){try{const u=JSON.parse(localStorage.getItem('cda_unfinished')||'null');return u&&u.email&&u.slug&&Date.now()-u.t<172800000?u:null}catch{return null}}
 function unfinishedClear(){try{localStorage.removeItem('cda_unfinished')}catch{}}
-function showFinishButton(){const u=unfinishedGet(),b=document.getElementById('paymentFinish');if(!u||!b)return;b.href='/?resume='+encodeURIComponent(u.email)+'&course='+u.slug;b.classList.remove('hide')}
+function openResume(ref){const u=unfinishedGet();ref=ref||u?.reference;if(!/^(?:dtg|cda)-[a-f0-9]{30}$/.test(ref||''))return;beginEnroll(u?.slug&&prices[u.slug]?u.slug:'youtube-automation');resumeReference=ref;document.getElementById('modalTitle').textContent='Continue your payment';document.getElementById('modalText').textContent='Enter the email used at checkout. We’ll check your payment first.';document.getElementById('buyerEmail').value=u?.reference===ref?u.email:'';document.getElementById('payButton').textContent='Check & continue payment'}
+function showFinishButton(){const ref=new URLSearchParams(location.search).get('reference')||unfinishedGet()?.reference,b=document.getElementById('paymentFinish');if(!b||!/^(?:dtg|cda)-[a-f0-9]{30}$/.test(ref||''))return;b.href='/#resume='+encodeURIComponent(ref);b.classList.remove('hide')}
 async function verifyPayment(){
   const title=document.getElementById('paymentTitle'),desc=document.getElementById('paymentDescription');
   if(!title)return;
@@ -862,7 +877,7 @@ function observeReveals(){
 })();
 if(page==='payment')verifyPayment();
 if(page==='learning')populateLearning();
-if(page==='home'){const rq=new URLSearchParams(location.search);const rem=rq.get('resume');if(rem&&/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(rem)){document.getElementById('buyerEmail').value=rem;beginEnroll(rq.get('course')==='youtube-automation-mentorship'?'youtube-automation-mentorship':'youtube-automation')}}
+if(page==='home'){const u=unfinishedGet();if(u?.reference)document.getElementById('resumeEnrollment').classList.remove('hide');const ref=new URLSearchParams(location.hash.slice(1)).get('resume');if(ref){history.replaceState(null,'',location.pathname+location.search);openResume(ref)}}
 if(page==='home'){
   if('IntersectionObserver'in window){const observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){observer.disconnect();loadTestimonials()}},{rootMargin:'500px'});observer.observe(document.getElementById('results'))}
   else loadTestimonials();
