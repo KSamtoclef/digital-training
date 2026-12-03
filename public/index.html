@@ -304,7 +304,7 @@ html{scroll-padding-top:84px}body{overflow-x:hidden;padding-bottom:calc(84px + e
 <div>
 <p class="opening-label">FACELESS YOUTUBE COURSE</p>
 <h1>Learn how to earn on YouTube <span class="money">without showing your face.</span></h1>
-<p class="sub">Start this December. Learn to create original videos, grow your audience and work towards monetization.</p>
+<p class="sub">Start from zero or grow an existing channel. Learn the faceless YouTube method step by step, from creating videos to working towards monetization.</p>
 <p class="hero-price">₦5,000 <small>one-time payment</small></p>
 <div class="heroCtas">
 <button class="btn lime" id="heroEnroll" data-action="course">Get the Course</button>
@@ -334,11 +334,11 @@ html{scroll-padding-top:84px}body{overflow-x:hidden;padding-bottom:calc(84px + e
 	</div></div>
 <section id="results"><div class="container">
 <div class="sec-head reveal">
-<h2>Real channel examples</h2>
-<p>Past channel performance, not guaranteed student earnings.</p>
+<h2>Our YouTube earnings</h2>
+<p>Actual past results from our own channels. Learn the methods behind them.</p>
 </div>
 <div class="proof-wall" id="featuredProofs"></div>
-<p id="proofsNote" hidden style="color:var(--muted);font-size:14px;margin:14px 0 8px">Tap any screenshot to enlarge.</p>
+<p id="proofsNote" hidden style="color:var(--muted);font-size:14px;margin:14px 0 8px">Tap to enlarge. Historical results are not a guarantee of your earnings.</p>
 <details class="proof-details" id="moreProofs" hidden><summary id="moreProofsLabel">View more channel screenshots</summary><div class="proof-wall" id="proofWall"></div></details>
 <div class="quotes" id="quoteGrid"></div>
 <div class="results-action"><button class="btn lime" data-action="course">Get the Course · ₦5,000</button></div>
@@ -346,7 +346,7 @@ html{scroll-padding-top:84px}body{overflow-x:hidden;padding-bottom:calc(84px + e
 
 <section class="learn" id="learn"><div class="container">
 <div class="sec-head reveal">
-<h2 style="font-size:clamp(24px,3vw,34px)">What you will learn</h2>
+<h2 style="font-size:clamp(24px,3vw,34px)">From beginner to channel growth</h2>
 </div>
 <div class="perks reveal">
 <div class="perk"><small class="module-number">01</small><b>How YouTube earns</b><span>Views, ad revenue and RPM.</span></div>
@@ -729,7 +729,7 @@ async function loadTestimonials(){
     for(const p of proofs){if(chosen.length>=3)break;if(!chosen.includes(p))chosen.push(p)}
     for(const p of proofs){
       const card=el('div');card.className='proof reveal';
-      const fire=el('span','CHANNEL EXAMPLE');fire.className='fire';
+      const fire=el('span','OUR CHANNEL RESULTS');fire.className='fire';
       const img=picEl(p.image,(p.caption||'Revenue proof')+', '+(p.label||'YouTube channel analytics'),'wall');
       const cap=el('div');cap.className='cap';
       cap.append(el('b',p.caption||'Revenue proof'),el('small',p.label||p.name||''));
