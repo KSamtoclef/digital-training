@@ -406,8 +406,8 @@ function renderMedia(){
     const row=make('div',undefined,'mrow');
     const img=document.createElement('img');img.src=/^https?:/i.test(item.image)||String(item.image||'').startsWith('/')?item.image:'/'+item.image;img.alt='';img.loading='lazy';
     const cols=make('div',undefined,'cols');
-    const url=make('input',undefined,'f');url.type='url';url.placeholder='Image link (https://… or /img/…)';url.value=item.image;
-    const cap=make('input',undefined,'f');cap.placeholder='Caption (keep free of income claims)';cap.value=item.caption||'';cap.maxLength=160;
+    const url=make('input',undefined,'f');url.type='url';url.placeholder='Image link (https://… or testimonials/proof-1.jpg)';url.value=item.image;
+    const cap=make('input',undefined,'f');cap.placeholder='Caption (e.g. US$3.9k in 28 days)';cap.value=item.caption||'';cap.maxLength=160;
     const lab=make('input',undefined,'f');lab.placeholder='Stats line (optional)';lab.value=item.label||'';lab.maxLength=160;
     cols.append(url,cap,lab);
     const del=make('button','✕','mdel');del.type='button';del.addEventListener('click',()=>{data.media.splice(data.media.indexOf(item),1);renderMedia()});
