@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id);
 const naira=k=>'₦'+(Number(k||0)/100).toLocaleString('en-NG',{maximumFractionDigits:0});
 const make=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n};
 const data={overview:null,products:[],media:[],view:'overview'};
-let authenticated=false,loading=false;
+let authenticated=false,loading=false,settingsLoaded=false;
 
 async function api(path,opts={}){
   const resp=await fetch(path,{credentials:'same-origin',cache:'no-store',...opts});
@@ -36,7 +36,7 @@ async function bootstrap(){
     if(err.status===401||err.status===403){showLogin()}
     else if(authenticated){$('mainNotice').textContent='Could not refresh: '+err.message;$('mainNotice').classList.remove('hide')}
     else{showLogin();msg('loginMessage',err.message,true)}
-  }finally{loading=false;loadCommunity();loadMedia()}
+  }finally{loading=false}
 }
 
 $('loginForm').addEventListener('submit',async event=>{
@@ -71,9 +71,8 @@ function setTab(name){
     const on=view.dataset.section===name;
     view.classList.toggle('hide',!on);
   }
-  if(authenticated&&name!=='overview'){
-    api('/api/admin/overview').then(o=>{data.overview=o;renderOverview();renderOrders()}).catch(()=>{});
-  }
+  if(authenticated&&name==='orders')api('/api/admin/overview').then(o=>{data.overview=o;renderOrders()}).catch(()=>{});
+  if(authenticated&&name==='settings'&&!settingsLoaded){settingsLoaded=true;Promise.all([loadCommunity(),loadMedia()])}
   window.scrollTo({top:0,behavior:'auto'});
 }
 
@@ -100,7 +99,7 @@ function paintTiles(items){
 }
 function renderOverview(){
   paintTiles([
-    {l:'Revenue',v:'-'},{l:'Paid',v:'-'},{l:'Visitors',v:'-'},{l:'Online',v:'-'}
+    {l:'Revenue',v:'—'},{l:'Paid orders',v:'—'},{l:'Visitors',v:'—'},{l:'Checkout attempts',v:'—'},{l:'Paid / visitors',v:'—'},{l:'Online',v:'—'}
   ]);
   loadStats(statsRange);
 }
@@ -110,12 +109,15 @@ function drawFunnelFallback(){
     {l:'Revenue today',v:naira(f.revenue_kobo||0),hl:true},
     {l:'Paid today',v:String(f.paid||0)},
     {l:'Visitors today',v:String(f.visitors||0)},
+    {l:'Checkout attempts',v:String(f.started||0)},
+    {l:'Paid / visitors',v:f.visitors?pct(f.paid,f.visitors)+'%':'—'},
     {l:'Online',v:String(f.online||0)}
   ]);
   if(!card)return;
   $('funnelTitle').textContent='Checkout today';
   card.querySelector('.online b').textContent=String(f.online||0);
-  const rows=[['Started',f.started],['Unpaid',f.pending],['Conversion',pct(f.paid,f.started)+'%']];
+  const rows=[['Checkout attempts',f.started],['Pending',f.pending],['Checkout completion',f.started?pct(f.paid,f.started)+'%':'—']];
+  $('funnelInsight').textContent='Detailed period data is unavailable. Showing today’s overview.';
   card.querySelector('.fn-rows').replaceChildren(...rows.map(([l,v])=>{
     const c=make('div',undefined,'cell');c.append(make('span',l,'l'),make('b',String(v||0)));return c;
   }));
@@ -123,12 +125,15 @@ function drawFunnelFallback(){
 }
 const RANGES={today:'Today',yesterday:'Yesterday','7d':'Last 7 days',all:'All time'};
 let statsRange='today',statsCache={};
+let statsRequest=0;
 function loadStats(range,refresh){
   statsRange=range;
+  const request=++statsRequest;
   document.querySelectorAll('#rangeChips .chip-btn').forEach(b=>b.classList.toggle('on',b.dataset.range===range));
   if(refresh)delete statsCache[range];
   if(statsCache[range]){renderStats(statsCache[range]);return}
-  api('/api/admin/stats?range='+encodeURIComponent(range)).then(d=>{statsCache[range]=d;renderStats(d)}).catch(()=>{if(range===statsRange)drawFunnelFallback()});
+  $('statsUpdated').textContent='Refreshing metrics…';
+  api('/api/admin/stats?range='+encodeURIComponent(range)).then(d=>{statsCache[range]=d;if(request===statsRequest)renderStats(d)}).catch(()=>{if(request===statsRequest){$('statsUpdated').textContent='Unable to refresh';drawFunnelFallback()}});
 }
 function pct(a,b){return b?Math.round(a/b*1000)/10:0}
 function delta(cur,prev,fmt){
@@ -143,19 +148,24 @@ function renderStats(d){
   if(!card)return;
   const pr=d.prev;
   const short={today:'today',yesterday:'yesterday','7d':'7 days',all:'all time'}[d.range]||'today';
+  $('statsUpdated').textContent='Updated '+new Intl.DateTimeFormat('en-NG',{timeZone:'Africa/Lagos',hour:'2-digit',minute:'2-digit'}).format(new Date())+' WAT';
   const dl=(cur,prev,fmt)=>(prev===null||prev===undefined)?'':delta(cur,prev,fmt);
   paintTiles([
     {l:'Revenue '+short,v:naira(t.revenue_kobo||0),hl:true,d:dl(t.revenue_kobo||0,pr?pr.revenue_kobo:null,n=>naira(n))},
-    {l:'Paid '+short,v:String(t.paid||0),d:dl(t.paid,pr?pr.paid:null,n=>String(n))},
+    {l:'Paid orders '+short,v:String(t.paid||0),d:dl(t.paid,pr?pr.paid:null,n=>String(n))},
     {l:'Visitors '+short,v:String(t.visitors||0),d:dl(t.visitors,pr?pr.visitors:null,n=>String(n))},
-    {l:'Online',v:String(t.online||0)}
+    {l:'Checkout attempts',v:String(t.started||0)},
+    {l:'Paid / visitors',v:t.visitors?pct(t.paid,t.visitors)+'%':'—'},
+    {l:'Online now',v:String(t.online||0)}
   ]);
   $('funnelTitle').textContent='Checkout '+short;
   card.querySelector('.online b').textContent=String(t.online||0);
   const rows=[];
-  rows.push(['Started',t.started,dl(t.started,pr?pr.started:null,n=>String(n))]);
-  rows.push(['Unpaid',t.abandoned||0,'']);
-  rows.push(['Conversion',pct(t.paid,t.started)+'%','']);
+  rows.push(['Checkout attempts',t.started||0,dl(t.started,pr?pr.started:null,n=>String(n))]);
+  rows.push(['Abandoned checkouts',t.abandoned||0,'']);
+  rows.push(['Checkout completion',t.started?pct(t.paid,t.started)+'%':'—','']);
+  rows.push(['Attempts / visitors',t.visitors?pct(t.started,t.visitors)+'%':'—','']);
+  $('funnelInsight').textContent=!t.visitors?'No visitor data for this period.':!t.started?'Visitors are arriving. Review the offer and enrollment button to encourage checkout activity.':!t.paid?'Check unfinished orders and the payment experience. No paid orders are recorded in this period.':'Compare the visitor and checkout ratios across periods to identify where people drop off. These are aggregate counts, not individual visitor tracking.';
   if(t.aov_kobo)rows.push(['Avg order',naira(t.aov_kobo),'']);
   if(t.new_buyers)rows.push(['New buyers',t.new_buyers,'']);
   if(t.repeat_buyers)rows.push(['Repeat',t.repeat_buyers,'']);
@@ -179,7 +189,7 @@ function renderStats(d){
     hw.classList.toggle('hide',!hrs.length);
     if(he)he.style.display=hrs.length?'none':'';
     if(hrs.length){
-      const hv=Math.max(...hrs.map(x=>x.visitors||0),1),hp=Math.max(...hrs.map(x=>x.views||0),1);
+      const hv=Math.max(...hrs.map(x=>Math.max(x.visitors||0,x.views||0)),1),hp=hv;
       const cells=[];
       for(let i=0;i<24;i++){
         const x=hrs.find(y=>Number(y.h)===i)||{visitors:0,views:0};
@@ -193,14 +203,14 @@ function renderStats(d){
     }
   }
   if(days.length){
-    const max=Math.max(...days.map(x=>x.visitors||0),1);
-    const maxP=Math.max(...days.map(x=>x.paid||0),1);
+    const max=Math.max(...days.map(x=>Math.max(x.visitors||0,x.paid||0)),1);
+    const maxP=max;
     const step=Math.max(1,Math.ceil(days.length/8));
     $('bars').replaceChildren(...days.map((x,idx)=>{
       const bar=make('div',undefined,'bar');
       const bt=make('div',undefined,'bt');
-      const iv=make('i');iv.className='v';iv.style.height=Math.max(2,Math.round((x.visitors||0)/max*100))+'%';iv.title=x.d+': '+x.visitors+' visitors';
-      const ip=make('i');ip.className='p';ip.style.height=Math.max(2,Math.round((x.paid||0)/maxP*100))+'%';ip.title=x.d+': '+x.paid+' paid';
+      const iv=make('i');iv.className='v';iv.style.height=Math.round((x.visitors||0)/max*100)+'%';iv.title=x.d+': '+x.visitors+' visitors';
+      const ip=make('i');ip.className='p';ip.style.height=Math.round((x.paid||0)/maxP*100)+'%';ip.title=x.d+': '+x.paid+' paid';
       bt.append(iv,ip);
       const sm=make('small',idx%step?'':x.d.slice(5));
       bar.append(bt,sm);
@@ -225,6 +235,7 @@ function renderStats(d){
   if(!(d.pages||[]).length)gs.append(make('div','No traffic data.','empty'));
 }
 document.addEventListener('click',e=>{const b=e.target.closest('#rangeChips .chip-btn');if(b)loadStats(b.dataset.range,true)});
+$('refreshStats').addEventListener('click',()=>loadStats(statsRange,true));
 
 function renderProducts(){
   const root=$('productCards');root.replaceChildren();
@@ -263,13 +274,14 @@ function renderOrders(){
   const tbody=$('orderRows');tbody.replaceChildren();
   if(!orders.length){
     const tr=make('tr'),cell=make('td');cell.colSpan=4;
-    cell.append(make('div',term?'No match.':'Nothing here yet.','empty'));tr.append(cell);tbody.append(tr);return;
+    cell.append(make('div',term?'No match.':'Nothing here yet.','empty'));tr.append(cell);tbody.append(tr);renderAbandoned();return;
   }
   for(const o of orders){
-    const tr=make('tr');tr.className='oclick';
+    const tr=make('tr');tr.className='oclick';tr.tabIndex=0;
     tr.append(td(o.buyer_email,undefined,(o.created_at||'')+' UTC'),td(o.name),td(naira(o.amount_kobo)));
     const st=make('td');st.append(chip(o.status));tr.append(st);
     tr.addEventListener('click',()=>openOrder(o));
+    tr.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openOrder(o)}});
     tbody.append(tr);
   }
   renderAbandoned();
@@ -357,12 +369,12 @@ $('orderSearch').addEventListener('input',renderOrders);
 setInterval(()=>{
   if(!authenticated||document.hidden)return;
   if(data.view==='overview')loadStats(statsRange,true);
-  else api('/api/admin/overview').then(o=>{data.overview=o;if(data.view==='orders')renderOrders()}).catch(()=>{});
+  else if(data.view==='orders')api('/api/admin/overview').then(o=>{data.overview=o;if(data.view==='orders')renderOrders()}).catch(()=>{});
 },60000);
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden||!authenticated)return;
   if(data.view==='overview')loadStats(statsRange,true);
-  else api('/api/admin/overview').then(o=>{data.overview=o;if(data.view==='orders')renderOrders()}).catch(()=>{});
+  else if(data.view==='orders')api('/api/admin/overview').then(o=>{data.overview=o;if(data.view==='orders')renderOrders()}).catch(()=>{});
 });
 
 /* Community links */

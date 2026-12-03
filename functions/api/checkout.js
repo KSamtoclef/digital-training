@@ -39,6 +39,7 @@ export const onRequestPost = async ({ request, env }) => {
     ).bind(ref,item.id,email,amountKobo,item.currency).run();
     const pay=await paystack(env,'/transaction/initialize',{
       method:'POST',
+      signal:AbortSignal.timeout(18000),
       body:JSON.stringify({
         email,
         amount:amountKobo,
@@ -54,6 +55,6 @@ export const onRequestPost = async ({ request, env }) => {
     return response({checkout_url:pay.authorization_url,reference:ref});
   }catch(e){
     await env.DB.prepare("UPDATE orders SET status='failed' WHERE reference=? AND status='pending'").bind(ref).run().catch(()=>{});
-    return response({error:'checkout_unavailable',message:'Please try again later.'},503);
+    return response({error:'checkout_unavailable',message:'Could not open the payment page. Please check your connection and try again.'},503);
   }
 };

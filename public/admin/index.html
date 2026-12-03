@@ -10,13 +10,13 @@
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="/"><span class="mark">✦</span><span>DT <b>Admin</b></span></a>
+  <a class="brand" href="/"><span class="mark">DT</span><span>Digital Training <b>Admin</b></span></a>
   <button id="logoutBtn" class="signout hide" type="button">Sign out</button>
 </header>
 
 <section id="loginPage" class="login">
   <div class="login-card">
-    <h1>Admin sign in</h1>
+    <span class="eyebrow">DIGITAL TRAINING</span><h1>Welcome back</h1><p class="muted">Sign in to manage your training business.</p>
     <form id="loginForm">
       <label for="email">Email</label>
       <input id="email" class="f" type="email" autocomplete="username" placeholder="you@email.com" maxlength="254" required>
@@ -33,17 +33,19 @@
     <div id="mainNotice" class="alert hide" role="alert"></div>
 
     <section class="view" data-section="overview">
-      <h1>Overview</h1>
-      <div class="tiles" id="metrics"></div>
-      <div class="card" id="funnelCard">
-        <div class="rowhead"><h2 id="funnelTitle">Today's journey</h2><span class="online">● <b>0</b> online now</span></div>
-        <div class="chips" id="rangeChips">
+      <div class="dashboard-head"><div><span class="eyebrow">BUSINESS OVERVIEW</span><h1>Performance dashboard</h1><p class="muted">Track traffic, checkout activity and sales in Lagos time.</p></div><button id="refreshStats" class="ghost small" type="button">Refresh data</button></div>
+      <div class="rangebar"><div class="chips" id="rangeChips">
           <button class="chip-btn on" type="button" data-range="today">Today</button>
           <button class="chip-btn" type="button" data-range="yesterday">Yesterday</button>
           <button class="chip-btn" type="button" data-range="7d">7 days</button>
           <button class="chip-btn" type="button" data-range="all">All time</button>
-        </div>
+        </div><span id="statsUpdated" class="muted" role="status">Loading metrics…</span></div>
+      <div class="tiles" id="metrics"></div>
+      <div class="card" id="funnelCard">
+        <div class="rowhead"><h2 id="funnelTitle">Today's journey</h2><span class="online">● <b>0</b> online now</span></div>
+        <p class="muted">See how visitors and checkout activity relate to completed orders.</p>
         <div class="fn-rows"></div>
+        <p id="funnelInsight" class="insight" role="status"></p>
       </div>
       <div class="card hide" id="statsCard">
         <div id="hourSection" class="hide">
@@ -65,13 +67,13 @@
     </section>
 
     <section class="view hide" data-section="products">
-      <div class="rowhead"><h1>Products</h1><button id="newProduct" type="button" class="go small">＋ Add</button></div>
+      <div class="rowhead dashboard-head"><div><span class="eyebrow">CATALOG</span><h1>Products</h1><p class="muted">Manage course pricing, access and visibility.</p></div><button id="newProduct" type="button" class="go small">Add product</button></div>
       <div id="productToast" class="alert ok hide" role="status"></div>
       <div id="productCards" class="plist"></div>
     </section>
 
     <section class="view hide" data-section="orders">
-      <div class="rowhead"><h1>Orders</h1>
+      <div class="dashboard-head"><div><span class="eyebrow">SALES OPERATIONS</span><h1>Orders</h1><p class="muted">Search payments and review unfinished checkouts.</p></div></div><div class="rowhead order-filters">
         <input id="orderSearch" class="f slim grow" type="search" placeholder="Email or reference" aria-label="Search orders">
         <select id="orderFilter" class="f slim" aria-label="Filter orders">
           <option value="all">All</option><option value="paid">Paid</option><option value="pending">Pending</option><option value="failed">Failed</option><option value="refunded">Refunded</option>
@@ -85,9 +87,9 @@
     </section>
 
     <section class="view hide" data-section="settings">
-      <h1>Links</h1>
+      <div class="dashboard-head"><div><span class="eyebrow">CONFIGURATION</span><h1>Website settings</h1><p class="muted">Manage support details, offer dates and proof images.</p></div></div>
       <div class="card">
-        <form id="communityForm">
+        <h2>Contact and offer settings</h2><form id="communityForm">
           <label for="telegramChannel">Telegram channel link</label>
           <input id="telegramChannel" class="f" type="url" placeholder="https://t.me/yourchannel">
           <label for="telegramPersonal">Telegram personal link</label>
@@ -121,7 +123,7 @@
     <button class="tab active" type="button" data-nav="overview"><span class="i">▦</span>Overview</button>
     <button class="tab" type="button" data-nav="products"><span class="i">▣</span>Products</button>
     <button class="tab" type="button" data-nav="orders"><span class="i">▤</span>Orders</button>
-    <button class="tab" type="button" data-nav="settings"><span class="i">🔗</span>Links</button>
+    <button class="tab" type="button" data-nav="settings"><span class="i">⚙</span>Settings</button>
   </nav>
 </div>
 
