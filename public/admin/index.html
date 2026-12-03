@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0b2635">
 <meta name="robots" content="noindex,nofollow">
 <title>Digital Training Admin</title>
-<link rel="stylesheet" href="/admin/admin.css?v=compact2">
+<link rel="stylesheet" href="/admin/admin.css?v=activity3">
 </head>
 <body>
 <header class="top">
@@ -57,21 +57,21 @@
         <div class="bars" id="bars"></div>
         </div>
       </div>
-      <div class="card breakdown"><div class="rowhead"><h2>Sales by product</h2></div>
+      <div class="card breakdown"><div class="rowhead"><h2>Product activity</h2></div>
         <div id="prodStats"></div>
       </div>
       </div>
-      <details class="card recent" id="recentOrders"><summary>Recent orders <span id="recentOrderCount"></span></summary><div class="rowhead order-filters">
+      <details class="card recent" id="recentOrders"><summary>Checkout activity <span id="recentOrderCount"></span></summary><div class="rowhead order-filters">
         <input id="orderSearch" class="f slim grow" type="search" placeholder="Email or reference" aria-label="Search orders">
         <select id="orderFilter" class="f slim" aria-label="Filter orders">
           <option value="all">All</option><option value="paid">Paid</option><option value="pending">Pending</option><option value="failed">Failed</option><option value="refunded">Refunded</option>
         </select>
       </div>
-      <div class="card" id="abandonedCard" style="display:none;margin:0 0 14px">
-        <h2 style="margin:0 0 4px;font-size:16px">Abandoned checkouts</h2>
+      <details class="recovery" id="abandonedCard" style="display:none">
+        <summary>Unfinished checkouts <span id="abandonedCount"></span></summary>
         <div id="abandonedRows"></div>
-      </div>
-      <div class="tbl-wrap"><table><thead><tr><th>Customer</th><th>Product</th><th>Amount</th><th>Status</th></tr></thead><tbody id="orderRows"></tbody></table></div>
+      </details>
+      <div class="activity-list" id="orderRows"></div>
       </details>
     </section>
 
@@ -114,6 +114,6 @@
     <div class="foot" id="orderActions"></div>
   </div>
 </div>
-<script src="/admin/admin.js?v=compact2" defer></script>
+<script src="/admin/admin.js?v=activity3" defer></script>
 </body>
 </html>

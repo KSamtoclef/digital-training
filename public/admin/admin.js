@@ -97,7 +97,7 @@ function paintTiles(items){
 }
 function renderOverview(){
   paintTiles([
-    {l:'Revenue',v:'—',hl:true},{l:'Paid orders',v:'—'},{l:'Visitors',v:'—'},{l:'Checkout attempts',v:'—'},{l:'Purchase rate',v:'—'},{l:'Checkout completion',v:'—'},{l:'Abandoned',v:'—'},{l:'Page views',v:'—'}
+    {l:'Revenue',v:'—',hl:true},{l:'Paid orders',v:'—'},{l:'Visitors',v:'—'},{l:'Checkout attempts',v:'—'},{l:'Paid / visitors',v:'—'},{l:'Checkout completion',v:'—'},{l:'Abandoned',v:'—'},{l:'Page views',v:'—'}
   ]);
   loadStats(statsRange);
 }
@@ -108,8 +108,8 @@ function drawFunnelFallback(){
     {l:'Paid today',v:String(f.paid||0)},
     {l:'Visitors today',v:String(f.visitors||0)},
     {l:'Checkout attempts',v:String(f.started||0)},
-    {l:'Purchase rate',v:f.visitors?pct(f.paid,f.visitors)+'%':'—'},
-    {l:'Checkout completion',v:f.started?pct(f.paid,f.started)+'%':'—'},
+    {l:'Paid / visitors',v:f.visitors?pct(f.paid,f.visitors)+'%':'—'},
+    {l:'Checkout completion',v:f.started?pct(f.cohort_paid??f.paid,f.started)+'%':'—'},
     {l:'Pending',v:String(f.pending||0)},
     {l:'Page views',v:'—'}
   ]);
@@ -148,8 +148,8 @@ function renderStats(d){
     {l:'Paid orders',v:String(t.paid||0)},
     {l:'Visitors',v:String(t.visitors||0)},
     {l:'Checkout attempts',v:String(t.started||0)},
-    {l:'Purchase rate',v:t.visitors?pct(t.paid,t.visitors)+'%':'—'},
-    {l:'Checkout completion',v:t.started?pct(t.paid,t.started)+'%':'—'},
+    {l:'Paid / visitors',v:t.visitors?pct(t.paid,t.visitors)+'%':'—'},
+    {l:'Checkout completion',v:t.started?pct(t.cohort_paid??t.paid,t.started)+'%':'—'},
     {l:'Abandoned',v:String(t.abandoned||0)},
     {l:'Page views',v:String(t.views||0)}
   ]);
@@ -197,11 +197,16 @@ function renderStats(d){
   const ps=$('prodStats');
   ps.replaceChildren();
   for(const x of (d.products||[]).slice(0,4)){
-    const r=make('div',undefined,'pstat');
-    r.append(make('span',x.name),make('b',x.paid+' sold · '+naira(x.revenue_kobo)));
+    const r=make('div',undefined,'product-activity');
+    r.append(make('b',x.name,'activity-product-name'));
+    const values=make('div',undefined,'activity-metrics');
+    for(const [label,value] of [['People started',x.people_started??x.started??0],['Paid orders',x.paid||0],['Revenue',naira(x.revenue_kobo||0)]]){
+      const cell=make('div',undefined,'activity-metric');cell.append(make('span',label),make('b',String(value)));values.append(cell);
+    }
+    r.append(values);
     ps.append(r);
   }
-  if(!(d.products||[]).length)ps.append(make('div','No sales in this period.','empty'));
+  if(!(d.products||[]).length)ps.append(make('div','No products in this period.','empty'));
 }
 document.addEventListener('click',e=>{const b=e.target.closest('#rangeChips .chip-btn');if(b)loadStats(b.dataset.range,true)});
 $('refreshStats').addEventListener('click',()=>loadStats(statsRange,true));
@@ -243,16 +248,14 @@ function renderOrders(){
   if(term)orders=orders.filter(x=>String(x.buyer_email||'').toLowerCase().includes(term)||String(x.reference||'').toLowerCase().includes(term)||String(x.name||'').toLowerCase().includes(term));
   const tbody=$('orderRows');tbody.replaceChildren();
   if(!orders.length){
-    const tr=make('tr'),cell=make('td');cell.colSpan=4;
-    cell.append(make('div',term?'No match.':'Nothing here yet.','empty'));tr.append(cell);tbody.append(tr);renderAbandoned();return;
+    tbody.append(make('div',term?'No match.':'Nothing here yet.','empty'));renderAbandoned();return;
   }
   for(const o of orders){
-    const tr=make('tr');tr.className='oclick';tr.tabIndex=0;
-    tr.append(td(o.buyer_email,undefined,(o.created_at||'')+' UTC'),td(o.name),td(naira(o.amount_kobo)));
-    const st=make('td');st.append(chip(o.status));tr.append(st);
-    tr.addEventListener('click',()=>openOrder(o));
-    tr.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openOrder(o)}});
-    tbody.append(tr);
+    const row=make('button',undefined,'activity-row');row.type='button';
+    const icon=make('span',o.status==='paid'?'✓':o.status==='pending'?'◷':'!', 'activity-icon '+o.status);icon.setAttribute('aria-hidden','true');
+    const main=make('span',undefined,'activity-main');main.append(make('b',o.name),make('span',o.buyer_email,'activity-customer'),make('small',(o.status==='paid'?'Paid ':'Started ')+lagosTime(o.status==='paid'?(o.paid_at||o.created_at):o.created_at)));
+    const side=make('span',undefined,'activity-side');side.append(make('b',naira(o.amount_kobo)),chip(o.status));
+    row.append(icon,main,side);row.addEventListener('click',()=>openOrder(o));tbody.append(row);
   }
   renderAbandoned();
 }
@@ -292,9 +295,9 @@ function timeAgo(s){
   if(h<24)return h+' hr ago';
   return Math.floor(h/24)+' d ago';
 }
+function lagosTime(s){const t=Date.parse(String(s||'').replace(' ','T')+'Z');return isNaN(t)?'—':new Intl.DateTimeFormat('en-NG',{timeZone:'Africa/Lagos',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}).format(new Date(t))+' WAT'}
 function reminderMsg(a){
-  const ends={'youtube-automation':'28 Nov','youtube-automation-mentorship':'30 Nov','creator-bundle':'30 Nov'};
-  return 'Hi, you started your order for '+a.name+' on Digital Training but you did not finish the payment.\nPick it up right here, your details are already filled in:\nhttps://voicefornigeria.com/?resume='+a.buyer_email+'&course='+a.slug+'\nIt takes less than a minute and your access starts the moment payment clears. The launch price ends '+(ends[a.slug]||'soon')+'.';
+  return 'Hi, you started your order for '+a.name+' on Digital Training but did not finish the payment.\nComplete your enrollment here:\nhttps://voicefornigeria.com/?resume='+encodeURIComponent(a.buyer_email)+'&course='+encodeURIComponent(a.slug)+'\nYour access starts after payment is confirmed.';
 }
 function copyText(text,btn,label){
   const done=()=>{if(btn){const old=btn.textContent;btn.textContent='Copied';setTimeout(()=>btn.textContent=label||old,1500)}};
@@ -312,6 +315,7 @@ function renderAbandoned(){
   const card=$('abandonedCard');
   if(!card)return;
   const list=data.overview?.abandoned||[];
+  $('abandonedCount').textContent=String(list.length);
   card.style.display=list.length?'':'none';
   const box=$('abandonedRows');
   box.replaceChildren();
