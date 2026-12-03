@@ -1,4 +1,4 @@
-import {response,sameOrigin} from '../../../lib/academy.js';
+import {response,sameOrigin,effectiveCoursePrice} from '../../../lib/academy.js';
 import {getAdmin} from '../../../lib/admin-auth.js';
 const allowedTypes=['course','ebook','mentorship'];
 const allowedStatuses=['draft','published','paused'];
@@ -17,7 +17,7 @@ export const onRequestGet=async({request,env})=>{
     "(SELECT MAX(o.paid_at) FROM orders o WHERE o.product_id=p.id AND o.status='paid') AS last_sold "+
     "FROM products p ORDER BY p.created_at DESC LIMIT 60"
   ).all();
-  return response({products:rows.results||[]});
+  return response({products:(rows.results||[]).map(p=>({...p,price_kobo:effectiveCoursePrice(p)}))});
 };
 export const onRequestPost=async({request,env})=>{
   if(!sameOrigin(request,env))return response({error:'invalid_origin'},403);

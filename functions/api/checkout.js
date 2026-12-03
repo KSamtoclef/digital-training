@@ -1,4 +1,4 @@
-import { response,emailAddress,sameOrigin,ready,paystack,siteOrigin,randomToken,deliveryUrlFor,mentorshipTarget } from '../../lib/academy.js';
+import { response,emailAddress,sameOrigin,ready,paystack,siteOrigin,randomToken,deliveryUrlFor,mentorshipTarget,effectiveCoursePrice,COURSE_OFFER_END } from '../../lib/academy.js';
 
 export const onRequestPost = async ({ request, env }) => {
   if(!sameOrigin(request,env)) return response({error:'invalid_origin'},403);
@@ -24,14 +24,19 @@ export const onRequestPost = async ({ request, env }) => {
   if(!deliverable){
     return response({error:'delivery_not_ready',message:'Access for this product is not yet ready.'},503);
   }
-  let amountKobo=item.price_kobo;
+  let amountKobo=effectiveCoursePrice(item);
   try{
     const sr=await env.DB.prepare("SELECT key,value FROM site_settings WHERE key IN ('bf_start','bf_end','bf_price_kobo')").all();
     const s2={};for(const r of (sr.results||[]))s2[r.key]=String(r.value||'').trim();
     const bp=Number(s2.bf_price_kobo||0);
     const st=Date.parse(s2.bf_start||'');const en=Date.parse(s2.bf_end||'');
-    if(bp>=1000&&!isNaN(st)&&!isNaN(en)&&Date.now()>=st&&Date.now()<=en)amountKobo=bp;
+    if(item.slug!=='youtube-automation'&&bp>=1000&&!isNaN(st)&&!isNaN(en)&&Date.now()>=st&&Date.now()<=en)amountKobo=bp;
   }catch{}
+  // Never initialize a transaction at a price different from the one the buyer saw.
+  const expected=body.expected_amount_kobo;
+  if((expected!==undefined&&Number(expected)!==amountKobo)||(item.slug==='youtube-automation'&&Date.now()>=COURSE_OFFER_END&&expected===undefined)){
+    return response({error:'price_changed',amount_kobo:amountKobo,message:'The course price has changed. Review the updated amount before continuing.'},409);
+  }
   const ref='dtg-'+randomToken(15);
   try {
     await env.DB.prepare(
@@ -52,7 +57,7 @@ export const onRequestPost = async ({ request, env }) => {
     if(!/^https:\/\/checkout\.paystack\.com\//.test(pay?.authorization_url||'')){
       throw Error('bad_checkout_url');
     }
-    return response({checkout_url:pay.authorization_url,reference:ref});
+    return response({checkout_url:pay.authorization_url,reference:ref,amount_kobo:amountKobo});
   }catch(e){
     await env.DB.prepare("UPDATE orders SET status='failed' WHERE reference=? AND status='pending'").bind(ref).run().catch(()=>{});
     return response({error:'checkout_unavailable',message:'Could not open the payment page. Please check your connection and try again.'},503);

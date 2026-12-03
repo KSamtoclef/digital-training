@@ -1,6 +1,7 @@
 /**
  * Public catalog endpoint. Never includes resource_url or private course links.
  */
+import {effectiveCoursePrice} from '../../lib/academy.js';
 export const onRequestGet = async ({ env }) => {
   if (!env.DB) return json({ error: 'catalog_unavailable' }, 503);
   try {
@@ -13,10 +14,10 @@ export const onRequestGet = async ({ env }) => {
         name: p.name,
         description: p.description,
         type: p.type,
-        price: { amount_kobo: p.price_kobo, currency: p.currency },
+        price: { amount_kobo: effectiveCoursePrice(p), currency: p.currency },
         deliverable: Boolean(p.deliverable)
       }))
-    }, 200, 'public, max-age=60');
+    }, 200, 'no-store');
   } catch {
     return json({ error: 'catalog_unavailable' }, 503);
   }
