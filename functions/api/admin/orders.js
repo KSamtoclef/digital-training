@@ -1,0 +1,36 @@
+import {response} from '../../../lib/academy.js';
+import {getAdmin} from '../../../lib/admin-auth.js';
+
+// Paid orders are filtered by payment date; other orders by checkout creation date.
+export const onRequestGet=async({request,env})=>{
+  if(!(await getAdmin(request,env)))return response({error:'forbidden'},403);
+  if(!env.DB)return response({error:'admin_unavailable'},503);
+  const p=new URL(request.url).searchParams;
+  const range=p.get('range')||'today',status=p.get('status')||'all';
+  if(!['today','yesterday','7d','all'].includes(range)||!['all','paid','pending','failed','refunded'].includes(status))return response({error:'invalid_filter'},400);
+  const product=(p.get('product')||'').trim(),search=(p.get('q')||'').trim().slice(0,254);
+  if(product&&!/^[a-z0-9-]{3,80}$/.test(product))return response({error:'invalid_product'},400);
+  const page=Math.max(1,Math.min(100000,Math.trunc(Number(p.get('page'))||1))),limit=25;
+  const date=(n)=>new Date(Date.now()+3600000-n*86400000).toISOString().slice(0,10);
+  const start=(n)=>new Date(Date.parse(date(n)+'T00:00:00+01:00')).toISOString().slice(0,19).replace('T',' ');
+  const activity="CASE WHEN o.status='paid' THEN COALESCE(o.paid_at,o.created_at) ELSE o.created_at END";
+  const conditions=[],args=[];
+  if(range!=='all'){
+    const from=range==='today'?start(0):range==='yesterday'?start(1):start(6);
+    const to=range==='yesterday'?start(0):start(-1);
+    conditions.push(`(${activity})>=? AND (${activity})<?`);args.push(from,to);
+  }
+  if(status!=='all'){conditions.push('o.status=?');args.push(status)}
+  if(product){conditions.push('p.slug=?');args.push(product)}
+  if(search){conditions.push("(instr(lower(o.buyer_email),lower(?))>0 OR instr(lower(o.reference),lower(?))>0 OR instr(lower(p.name),lower(?))>0)");args.push(search,search,search)}
+  const where=conditions.length?' WHERE '+conditions.join(' AND '):'';
+  const join=' FROM orders o JOIN products p ON p.id=o.product_id';
+  try{
+    const countQuery=env.DB.prepare("SELECT COUNT(*) AS total,COALESCE(SUM(CASE WHEN o.status='paid' THEN o.amount_kobo ELSE 0 END),0) AS revenue_kobo"+join+where);
+    const [count,rows]=await Promise.all([
+      (args.length?countQuery.bind(...args):countQuery).first(),
+      env.DB.prepare("SELECT o.reference,o.buyer_email,o.amount_kobo,o.status,o.created_at,o.paid_at,o.provider_transaction_id,p.name,p.slug"+join+where+` ORDER BY (${activity}) DESC,o.reference DESC LIMIT ? OFFSET ?`).bind(...args,limit,(page-1)*limit).all()
+    ]);
+    return response({orders:rows.results||[],total:Number(count?.total||0),revenue_kobo:Number(count?.revenue_kobo||0),page,limit});
+  }catch{return response({error:'orders_unavailable'},503)}
+};

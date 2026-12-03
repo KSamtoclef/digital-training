@@ -29,7 +29,7 @@ async function bootstrap(){
     const [overview,prod]=await Promise.all([api('/api/admin/overview'),api('/api/admin/products')]);
     data.overview=overview;data.products=prod.products||[];
     showConsole();
-    renderOverview();renderProducts();renderOrders();
+    renderOverview();renderProducts();
     setTab(data.view);
   }catch(err){
     if(err.status===401||err.status===403){showLogin()}
@@ -62,7 +62,7 @@ $('logoutBtn').addEventListener('click',async()=>{
 
 document.querySelectorAll('[data-nav]').forEach(button=>button.addEventListener('click',()=>setTab(button.dataset.nav)));
 function setTab(name){
-  if(!['overview','products'].includes(name))name='overview';
+  if(!['overview','activity','products'].includes(name))name='overview';
   data.view=name;
   for(const button of document.querySelectorAll('[data-nav]'))
     button.classList.toggle('active',button.dataset.nav===name);
@@ -70,7 +70,7 @@ function setTab(name){
     const on=view.dataset.section===name;
     view.classList.toggle('hide',!on);
   }
-  if(authenticated&&name==='overview'&&$('recentOrders').open)refreshOrders();
+  if(authenticated&&name==='activity')refreshOrders();
   window.scrollTo({top:0,behavior:'auto'});
 }
 
@@ -212,6 +212,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('#rangeChips .chi
 $('refreshStats').addEventListener('click',()=>loadStats(statsRange,true));
 
 function renderProducts(){
+  const filter=$('productFilter'),selected=filter.value;filter.replaceChildren();const all=make('option','All products');all.value='';filter.append(all);
+  for(const p of data.products){const option=make('option',p.name);option.value=p.slug;filter.append(option)}
+  if(data.products.some(p=>p.slug===selected))filter.value=selected;
   const root=$('productCards');root.replaceChildren();
   if(!data.products.length){root.append(make('div','No products yet. Add one.','empty'));return}
   for(const p of data.products){
@@ -239,16 +242,16 @@ function renderProducts(){
   }
 }
 
-function renderOrders(){
-  const all=data.overview?.recent_orders||[];
-  $('recentOrderCount').textContent=String(all.length);
-  const selected=$('orderFilter').value;
-  const term=($('orderSearch')?.value||'').trim().toLowerCase();
-  let orders=selected==='all'?all:all.filter(x=>x.status===selected);
-  if(term)orders=orders.filter(x=>String(x.buyer_email||'').toLowerCase().includes(term)||String(x.reference||'').toLowerCase().includes(term)||String(x.name||'').toLowerCase().includes(term));
+let activityRange='today',activityStatus='all',activityPage=1,activityRequest=0,activityTimer;
+function renderOrders(result){
+  const orders=result.orders||[];
+  const pages=Math.max(1,Math.ceil(result.total/result.limit));
+  $('orderResults').textContent=result.total+' order'+(result.total===1?'':'s')+(['all','paid'].includes(activityStatus)?' · '+naira(result.revenue_kobo)+' paid':'');
+  $('orderPage').textContent='Page '+result.page+' of '+pages;
+  $('previousOrders').disabled=result.page<=1;$('nextOrders').disabled=result.page>=pages;
   const tbody=$('orderRows');tbody.replaceChildren();
   if(!orders.length){
-    tbody.append(make('div',term?'No match.':'Nothing here yet.','empty'));renderAbandoned();return;
+    tbody.append(make('div','No matching orders.','empty'));return;
   }
   for(const o of orders){
     const row=make('button',undefined,'activity-row');row.type='button';
@@ -257,7 +260,6 @@ function renderOrders(){
     const side=make('span',undefined,'activity-side');side.append(make('b',naira(o.amount_kobo)),chip(o.status));
     row.append(icon,main,side);row.addEventListener('click',()=>openOrder(o));tbody.append(row);
   }
-  renderAbandoned();
 }
 function openOrder(o){
   const modal=$('orderModal'),body=$('orderModalBody');
@@ -268,8 +270,8 @@ function openOrder(o){
     ['Product',o.name],
     ['Amount',naira(o.amount_kobo)],
     ['Status',String(o.status||'').toUpperCase()],
-    ['Started',(o.created_at||'-')+' UTC'],
-    ['Paid at',o.paid_at?o.paid_at+' UTC':'-'],
+    ['Started',lagosTime(o.created_at)],
+    ['Paid at',o.paid_at?lagosTime(o.paid_at):'—'],
     ['Paystack id',o.provider_transaction_id||'-'],
     ['Access link',o.status==='paid'?'https://voicefornigeria.com/payment?reference='+o.reference:'-']
   ];
@@ -311,48 +313,48 @@ function shortName(n){
   if(n.includes('Automation'))return 'Automation';
   return n.split(':')[0].split(' ')[0];
 }
-function renderAbandoned(){
-  const card=$('abandonedCard');
-  if(!card)return;
-  const list=data.overview?.abandoned||[];
-  $('abandonedCount').textContent=String(list.length);
-  card.style.display=list.length?'':'none';
-  const box=$('abandonedRows');
-  box.replaceChildren();
-  for(const a of list){
-    const line=document.createElement('div');
-    line.style.cssText='display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #ececec';
-    const info=document.createElement('div');
-    info.style.cssText='flex:1;min-width:0';
-    const b=document.createElement('b');
-    b.textContent=a.buyer_email;
-    b.style.cssText='display:block;font-size:13px;word-break:break-all';
-    const small=document.createElement('div');
-    small.style.cssText='font-size:12px;color:#667';
-    small.textContent=shortName(a.name)+' \u00b7 '+naira(a.amount_kobo)+' \u00b7 '+timeAgo(a.created_at);
-    info.append(b,small);
-    const btn=document.createElement('button');
-    btn.className='btn';btn.type='button';btn.textContent='Copy reminder';
-    btn.onclick=()=>copyText(reminderMsg(a),btn,'Copy reminder');
-    line.append(info,btn);
-    box.append(line);
-  }
+function refreshOrders(){
+  const request=++activityRequest;
+  const params=new URLSearchParams({range:activityRange,status:activityStatus,page:String(activityPage),product:$('productFilter').value,q:$('orderSearch').value.trim()});
+  $('orderResults').textContent='Loading…';$('previousOrders').disabled=true;$('nextOrders').disabled=true;
+  api('/api/admin/orders?'+params.toString()).then(result=>{
+    if(request!==activityRequest)return;
+    const pages=Math.max(1,Math.ceil(result.total/result.limit));
+    if(activityPage>pages){activityPage=pages;refreshOrders();return}
+    renderOrders(result);
+  }).catch(err=>{
+    if(request!==activityRequest)return;
+    $('orderResults').textContent='Unable to load orders';
+    $('orderRows').replaceChildren(make('div','Refresh to try again.','empty'));
+    if(err.status===401||err.status===403)showLogin();
+  });
 }
-$('orderFilter').addEventListener('change',renderOrders);
-$('orderSearch').addEventListener('input',renderOrders);
-function refreshOrders(){api('/api/admin/overview').then(o=>{data.overview=o;renderOrders()}).catch(()=>{})}
-$('recentOrders').addEventListener('toggle',()=>{if(authenticated&&$('recentOrders').open)refreshOrders()});
+function changeActivity(){activityPage=1;$('orderRows').replaceChildren();refreshOrders()}
+$('activityRanges').addEventListener('click',e=>{
+  const b=e.target.closest('[data-activity-range]');if(!b)return;
+  activityRange=b.dataset.activityRange;
+  document.querySelectorAll('[data-activity-range]').forEach(x=>x.classList.toggle('on',x===b));changeActivity();
+});
+$('orderStatusChips').addEventListener('click',e=>{
+  const b=e.target.closest('[data-order-status]');if(!b)return;
+  activityStatus=b.dataset.orderStatus;
+  document.querySelectorAll('[data-order-status]').forEach(x=>x.classList.toggle('on',x===b));changeActivity();
+});
+$('productFilter').addEventListener('change',changeActivity);
+$('orderSearch').addEventListener('input',()=>{clearTimeout(activityTimer);activityTimer=setTimeout(changeActivity,250)});
+$('refreshActivity').addEventListener('click',refreshOrders);
+$('previousOrders').addEventListener('click',()=>{if(activityPage>1){activityPage--;refreshOrders()}});
+$('nextOrders').addEventListener('click',()=>{activityPage++;refreshOrders()});
 setInterval(()=>{
   if(!authenticated||document.hidden)return;
   if(data.view==='overview')loadStats(statsRange,true);
-  if(data.view==='overview'&&$('recentOrders').open)refreshOrders();
+  else if(data.view==='activity')refreshOrders();
 },60000);
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden||!authenticated)return;
   if(data.view==='overview')loadStats(statsRange,true);
-  if(data.view==='overview'&&$('recentOrders').open)refreshOrders();
+  else if(data.view==='activity')refreshOrders();
 });
-
 /* Product editor */
 function openEditor(item){
   $('productModal').classList.remove('hide');
