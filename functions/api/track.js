@@ -7,6 +7,8 @@ export const onRequestPost = async ({ request, env }) => {
   let body; try { body = await request.json(); } catch { return response({ error: 'invalid_json' }, 400); }
   const path = String(body?.p || '').slice(0, 80);
   if (!path.startsWith('/')) return response({ error: 'invalid_path' }, 400);
+  const kind = body?.kind || 'view';
+  if (!['view','course_click','checkout_open','checkout_submit','checkout_redirect','checkout_error','preview_view'].includes(kind)) return response({error:'invalid_event'},400);
   const ua = String(request.headers.get('user-agent') || '');
   const ip = String(request.headers.get('cf-connecting-ip') || '0');
   const day = new Date().toISOString().slice(0, 10);
@@ -14,7 +16,7 @@ export const onRequestPost = async ({ request, env }) => {
   const bot = BOT.test(ua) ? 1 : 0;
   try {
     await env.DB.prepare('INSERT INTO events(day,kind,slug,ip_hash,bot) VALUES(?,?,?,?,?)')
-      .bind(day, 'view', path, ip_hash, bot).run();
+      .bind(day, kind, path, ip_hash, bot).run();
     if (Math.random() < 0.005)
       await env.DB.prepare("DELETE FROM events WHERE day < date('now','-60 days')").run();
   } catch {}

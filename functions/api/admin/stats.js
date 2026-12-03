@@ -39,6 +39,7 @@ export const onRequestGet=async({request,env})=>{
       ps?q("SELECT COUNT(*) AS paid,COALESCE(SUM(amount_kobo),0) AS revenue_kobo FROM orders WHERE status='paid' AND COALESCE(paid_at,created_at)>=? AND COALESCE(paid_at,created_at)<?").bind(ps,pe).first():Promise.resolve(null)
     ]);
     const buyerEmails=await q("SELECT COUNT(DISTINCT buyer_email) AS b FROM orders WHERE status='paid' AND COALESCE(paid_at,created_at)>=? AND COALESCE(paid_at,created_at)<?").bind(s,e).first();
+    const steps=await q("SELECT kind,COUNT(*) AS n FROM events WHERE bot=0 AND kind IN ('course_click','checkout_open','checkout_submit','checkout_redirect','checkout_error','preview_view') AND ts>=? AND ts<? GROUP BY kind").bind(s,e).all();
     const paidBuyers=buyerEmails?.b||0,newBuyers=nb?.n||0;
     const dailyVis={};for(const r of (dVis.results||[]))dailyVis[r.d]={visitors:r.visitors,views:r.views};
     const dailyOrd={};for(const r of (dOrders.results||[]))dailyOrd[r.d]={started:r.started};
@@ -55,7 +56,7 @@ export const onRequestGet=async({request,env})=>{
         new_buyers:newBuyers,repeat_buyers:Math.max(paidBuyers-newBuyers,0),
         abandoned:ab?.n||0,applications:apps?.n||0
       },
-      products:prods.results||[],pages:pages.results||[],daily:days,
+      products:prods.results||[],pages:pages.results||[],daily:days,checkout_steps:Object.fromEntries((steps.results||[]).map(x=>[x.kind,x.n])),
       hourly:(hourly&&hourly.results)||[],
       prev:prevEv||prevOrd?{
         visitors:prevEv?.visitors||0,started:prevOrd?.started||0,

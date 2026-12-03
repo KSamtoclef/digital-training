@@ -305,24 +305,26 @@ html{scroll-padding-top:84px}body{overflow-x:hidden;padding-bottom:calc(84px + e
 <div>
 <p class="opening-label">FACELESS YOUTUBE COURSE</p>
 <h1>Learn how to earn on YouTube <span class="money">without showing your face.</span></h1>
-<p class="sub">Start from zero or grow an existing channel. Learn the faceless YouTube method step by step, from creating videos to working towards monetization.</p>
+<p class="sub">Learn to build a faceless YouTube channel, create original videos with AI tools and work towards monetization—even if you are starting from zero.</p>
 <p class="hero-price"><span data-course-price>₦5,000</span> <small>one-time payment</small></p>
 <div class="offer-clock" data-course-offer><s>₦25,000</s><b>Save ₦20,000</b><span class="deadline-date">Ends Sat, 5 Dec · 11:59pm WAT</span><span data-deadline="course" aria-label="Time remaining"></span></div>
 <div class="heroCtas">
-<button class="btn lime" id="heroEnroll" data-action="course">Get the Course</button>
+<button class="btn lime" id="heroEnroll" data-action="course">Get the Course · <span data-course-price>₦5,000</span></button>
 <button class="btn ghost hide" id="resumeEnrollment" type="button" style="margin-top:8px" onclick="openResume()">Continue unfinished payment</button>
 </div>
 <p class="hero-benefits">6 modules · Instant and lifetime access</p>
 <p class="hero-payment">Bank transfer, OPay, USSD or card</p>
+<p style="margin:12px 0 0;font-size:14px"><a href="#results" style="color:var(--gold);font-weight:700">See our channel results ↓</a> <span style="color:var(--muted)"> · </span><a href="#sample-lesson" style="color:var(--gold);font-weight:700">Preview a lesson</a></p>
 </div>
 <div class="heroRight">
 <div class="floatCard f1"><small>Course access</small><b>Instant after payment</b></div>
 <div class="heroMedia" style="padding:24px;border-radius:16px">
-<p style="font-size:13px;color:var(--gold);font-weight:800;letter-spacing:.08em;margin:0 0 10px">CHOOSE YOUR STARTING POINT</p>
-<h2 style="font-size:25px;line-height:1.2;margin-bottom:12px">One course. Two starting points.</h2>
-<div style="padding:12px 0;border-bottom:1px solid var(--line)"><b>New to YouTube?</b><p style="color:#bcd0c2;margin:4px 0 0">Learn channel setup and create your first faceless videos.</p></div>
-<div style="padding:12px 0"><b>Already creating?</b><p style="color:#bcd0c2;margin:4px 0 0">Improve your content, growth and monetization strategy.</p></div>
-<a href="#learn" style="display:inline-block;margin-top:10px;color:var(--gold);font-weight:800;text-decoration:underline">See the six modules</a>
+<p style="font-size:13px;color:var(--gold);font-weight:800;letter-spacing:.08em;margin:0 0 10px">YOUR FIRST 7 DAYS</p>
+<h2 style="font-size:25px;line-height:1.2;margin-bottom:12px">From idea to first upload</h2>
+<div style="padding:9px 0;border-bottom:1px solid var(--line)"><b>Day 1–2</b> <span style="color:#bcd0c2">Choose a niche and set up your channel.</span></div>
+<div style="padding:9px 0;border-bottom:1px solid var(--line)"><b>Day 3–5</b> <span style="color:#bcd0c2">Script, record and edit your first video.</span></div>
+<div style="padding:9px 0"><b>Day 6–7</b> <span style="color:#bcd0c2">Publish and learn what to improve.</span></div>
+<small style="color:var(--muted)">Suggested learning plan. Progress depends on your pace.</small>
 </div>
 <div class="floatCard f2"><small>Taught by</small><b>Working channel owners</b></div>
 <div class="stripWrap hide" id="heroStripWrap">
@@ -355,6 +357,7 @@ html{scroll-padding-top:84px}body{overflow-x:hidden;padding-bottom:calc(84px + e
 <div class="perk"><small class="module-number">05</small><b>Monetization</b><span>Eligibility, AdSense and payouts.</span></div>
 <div class="perk"><small class="module-number">06</small><b>Scaling</b><span>Repeatable content workflow.</span></div>
 </div>
+<details class="proof-details" id="sample-lesson" style="margin:16px 0"><summary>Free preview: plan your first faceless video</summary><div style="padding:12px 4px;line-height:1.65"><p style="margin:0 0 8px;color:var(--muted)">Try this sample exercise before enrolling.</p><ol style="padding-left:22px;margin:0"><li>Choose a topic and identify one question your audience wants answered.</li><li>Write a short original script: opening hook, three useful points, conclusion.</li><li>Record a voiceover, use visuals you have permission to use, and edit them to match your script.</li><li>Create a clear title and thumbnail, then publish and review audience retention.</li></ol></div></details>
 <div class="value-preview" id="preview">
 <h3>Work towards your first $1,000</h3>
 <div class="example"><b>Illustrative revenue calculations</b><div class="example-grid"><div class="example-stat"><b>200,000 views</b><span>At $5 RPM = $1,000</span></div><div class="example-stat"><b>500,000 views</b><span>At $2 RPM = $1,000</span></div></div><small>Examples only, not expected results. YouTube eligibility and actual RPM vary.</small></div>
@@ -519,15 +522,16 @@ html{scroll-padding-top:84px}body{overflow-x:hidden;padding-bottom:calc(84px + e
 <h3 id="modalTitle">Enrollment</h3>
 <p id="modalText">Purchases are being finalised.</p>
 <form id="checkoutForm" style="display:none" onsubmit="submitCheckout(event)">
-<label for="buyerEmail">Your email address</label>
+<label for="buyerEmail">Email for your course access</label>
 <input id="buyerEmail" type="email" maxlength="254" required autocomplete="email" placeholder="you@example.com">
 <label id="checkoutReminderLabel" class="hide" style="align-items:center;gap:8px;font-size:12px;font-weight:400;margin-top:10px"><input id="checkoutReminder" type="checkbox" style="width:16px;height:16px;margin:0;padding:0;vertical-align:middle"> Email me one reminder if I don’t finish.</label>
 <div class="deadlineLine fdCourse" style="display:none"></div>
 <div class="deadlineLine fdMentor hide" style="display:none"></div>
-<button class="btn wide" id="payButton" type="submit" style="margin-top:14px">Pay ₦5,000 for the Course</button>
+<div class="microcopy" style="margin-top:12px"><b>Pay with bank transfer, OPay, USSD or card.</b><br>On Paystack, choose your preferred payment method.</div>
+<button class="btn wide" id="payButton" type="submit" style="margin-top:14px">Continue to secure payment</button>
 <div class="microcopy" style="text-align:center;margin-top:8px"><a href="/terms" style="text-decoration:underline">Purchase terms</a> · Secure payment</div>
 <div class="err" id="checkoutError"></div>
-<div class="microcopy" id="payHint" style="text-align:center;margin-top:8px;display:none">Using OPay or another banking app? Select Bank Transfer on Paystack, then transfer the exact amount to the account shown. Card and USSD are also available where supported.</div>
+<div class="microcopy" id="payHint" style="text-align:center;margin-top:8px;display:none">Using OPay? Select Bank Transfer on Paystack and follow the instructions.</div>
 <a class="modalTg" href="https://t.me/clefdigital" target="_blank" rel="noopener noreferrer">Payment problem? Get help on Telegram</a>
 </form>
 <button class="btn ghost" id="modalBack" onclick="closeModal()" style="display:none">Maybe later</button>
@@ -537,6 +541,9 @@ html{scroll-padding-top:84px}body{overflow-x:hidden;padding-bottom:calc(84px + e
 <script>
 /* real-visit beacon: one per page per session; bots filtered server-side */
 (function(){try{const k='trk:'+location.pathname;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');navigator.sendBeacon('/api/track',JSON.stringify({p:location.pathname}))}catch{}})();
+function funnelEvent(kind){try{const body=JSON.stringify({kind,p:location.pathname});if(!navigator.sendBeacon('/api/track',body))fetch('/api/track',{method:'POST',body,keepalive:true}).catch(()=>{})}catch{}}
+document.getElementById('sample-lesson').addEventListener('toggle',e=>{if(e.target.open)funnelEvent('preview_view')});
+document.querySelector('a[href="#sample-lesson"]').addEventListener('click',()=>{document.getElementById('sample-lesson').open=true});
 const pathname=location.pathname.replace(/\/$/,'')||'/';
 const page=pathname==='/courses'?'courses':pathname==='/mentorship'?'mentorship':pathname==='/learning'?'learning':pathname==='/payment'?'payment':'home';
 document.querySelectorAll('[data-page]').forEach(el=>el.classList.toggle('active',el.dataset.page===page));
@@ -588,7 +595,7 @@ document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
 document.querySelectorAll('[data-action]').forEach(el=>el.addEventListener('click',()=>{
   const a=el.dataset.action;
-  if(a==='course')beginEnroll('youtube-automation');
+  if(a==='course'){funnelEvent('course_click');beginEnroll('youtube-automation');}
   else if(a==='mentor')beginEnroll('youtube-automation-mentorship');
   else if(a==='telegram')joinTelegram();
   else showModal(a);
@@ -634,6 +641,7 @@ async function beginEnroll(slug){
   document.getElementById('modalBack').style.display='none';
   document.getElementById('checkoutError').textContent='';
   document.getElementById('modal').classList.add('show');
+  if(slug==='youtube-automation')funnelEvent('checkout_open');
 }
 async function submitCheckout(event){
   event.preventDefault();
@@ -641,6 +649,7 @@ async function submitCheckout(event){
   const error=document.getElementById('checkoutError');
   const slug=checkoutSlug,email=document.getElementById('buyerEmail').value.trim(),info=prices[slug];
   if(button.disabled)return;
+  if(slug==='youtube-automation'&&!resumeReference)funnelEvent('checkout_submit');
   button.disabled=true;button.textContent='Opening secure checkout…';error.textContent='';
   const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),25000);
   try{
@@ -659,8 +668,10 @@ async function submitCheckout(event){
     const paidAmount=Number(data.amount_kobo)||info.naira*100;
     oaiqEvent('checkout_started',{type:'contents',amount:paidAmount,currency:'NGN',contents:[{id:slug,name:info.label,quantity:1,amount:paidAmount,currency:'NGN'}]});
     try{localStorage.setItem('cda_unfinished',JSON.stringify({email,slug,reference:data.reference,t:Date.now()}))}catch{}
+    if(slug==='youtube-automation')funnelEvent('checkout_redirect');
     window.location.assign(data.checkout_url);
   }catch(e){
+    if(slug==='youtube-automation')funnelEvent('checkout_error');
     error.textContent=e.name==='AbortError'?'Checkout timed out. Check your connection and try again.':(e.message||'Unable to start checkout. Try again.');
     button.disabled=false;button.textContent='Pay ₦'+info.naira.toLocaleString()+' for '+(checkoutSlug==='youtube-automation-mentorship'?'1-on-1 Mentorship':'the Course');
   }finally{clearTimeout(timer);button.disabled=false;if(resumeReference)button.textContent='Check & continue payment';else button.textContent='Pay ₦'+prices[checkoutSlug].naira.toLocaleString()+' for '+(checkoutSlug==='youtube-automation-mentorship'?'1-on-1 Mentorship':'the Course')}
