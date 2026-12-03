@@ -6,7 +6,7 @@ export const onRequestGet=async({request,env})=>{
   if(!(await getAdmin(request,env)))return response({error:'forbidden'},403);
   if(!env.DB)return response({error:'admin_unavailable'},503);
   const p=new URL(request.url).searchParams;
-  const range=p.get('range')||'today',status=p.get('status')||'all';
+  const range=p.get('range')||'today',status=p.get('status')||'all',reminder=p.get('reminder')||'all';
   if(!['today','yesterday','7d','all'].includes(range)||!['all','paid','pending','failed','refunded'].includes(status))return response({error:'invalid_filter'},400);
   const product=(p.get('product')||'').trim(),search=(p.get('q')||'').trim().slice(0,254);
   if(product&&!/^[a-z0-9-]{3,80}$/.test(product))return response({error:'invalid_product'},400);
@@ -15,6 +15,9 @@ export const onRequestGet=async({request,env})=>{
   const start=(n)=>new Date(Date.parse(date(n)+'T00:00:00+01:00')).toISOString().slice(0,19).replace('T',' ');
   const activity="CASE WHEN o.status='paid' THEN COALESCE(o.paid_at,o.created_at) ELSE o.created_at END";
   const conditions=[],args=[];
+  const reminderState="CASE WHEN e.status IS NOT NULL THEN e.status WHEN o.status<>'pending' THEN 'none' WHEN COALESCE(r.reminder_opt_in,0)=0 THEN 'not_requested' WHEN o.created_at<datetime('now','-24 hours') THEN 'expired' ELSE 'waiting' END";
+  if(!['all','sent','queued','failed','waiting','not_requested','expired'].includes(reminder))return response({error:'invalid_filter'},400);
+  if(reminder!=='all'){conditions.push(`(${reminderState})=?`);args.push(reminder)}
   if(range!=='all'){
     const from=range==='today'?start(0):range==='yesterday'?start(1):start(6);
     const to=range==='yesterday'?start(0):start(-1);
@@ -24,12 +27,12 @@ export const onRequestGet=async({request,env})=>{
   if(product){conditions.push('p.slug=?');args.push(product)}
   if(search){conditions.push("(instr(lower(o.buyer_email),lower(?))>0 OR instr(lower(o.reference),lower(?))>0 OR instr(lower(p.name),lower(?))>0)");args.push(search,search,search)}
   const where=conditions.length?' WHERE '+conditions.join(' AND '):'';
-  const join=' FROM orders o JOIN products p ON p.id=o.product_id';
+  const join=" FROM orders o JOIN products p ON p.id=o.product_id LEFT JOIN checkout_recovery r ON r.reference=o.reference LEFT JOIN email_outbox e ON e.id='reminder:'||o.reference";
   try{
     const countQuery=env.DB.prepare("SELECT COUNT(*) AS total,COALESCE(SUM(CASE WHEN o.status='paid' THEN o.amount_kobo ELSE 0 END),0) AS revenue_kobo"+join+where);
     const [count,rows]=await Promise.all([
       (args.length?countQuery.bind(...args):countQuery).first(),
-      env.DB.prepare("SELECT o.reference,o.buyer_email,o.amount_kobo,o.status,o.created_at,o.paid_at,o.provider_transaction_id,p.name,p.slug"+join+where+` ORDER BY (${activity}) DESC,o.reference DESC LIMIT ? OFFSET ?`).bind(...args,limit,(page-1)*limit).all()
+      env.DB.prepare(`SELECT o.reference,o.buyer_email,o.amount_kobo,o.status,o.created_at,o.paid_at,o.provider_transaction_id,p.name,p.slug,(${reminderState}) AS reminder_status,e.created_at AS reminder_attempt_at,e.delivered_at AS reminder_sent_at`+join+where+` ORDER BY (${activity}) DESC,o.reference DESC LIMIT ? OFFSET ?`).bind(...args,limit,(page-1)*limit).all()
     ]);
     return response({orders:rows.results||[],total:Number(count?.total||0),revenue_kobo:Number(count?.revenue_kobo||0),page,limit});
   }catch{return response({error:'orders_unavailable'},503)}

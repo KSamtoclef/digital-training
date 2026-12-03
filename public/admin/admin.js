@@ -243,6 +243,10 @@ function renderProducts(){
 }
 
 let activityRange='today',activityStatus='all',activityPage=1,activityRequest=0,activityTimer;
+function reminderLabel(o){
+  const labels={sent:'Email sent',queued:'Email queued',failed:'Email failed',waiting:'Not sent yet',not_requested:'No email opt-in',expired:'Reminder window ended'};
+  return labels[o.reminder_status]||'—';
+}
 function renderOrders(result){
   const orders=result.orders||[];
   const pages=Math.max(1,Math.ceil(result.total/result.limit));
@@ -257,6 +261,10 @@ function renderOrders(result){
     const row=make('button',undefined,'activity-row');row.type='button';
     const icon=make('span',o.status==='paid'?'✓':o.status==='pending'?'◷':'!', 'activity-icon '+o.status);icon.setAttribute('aria-hidden','true');
     const main=make('span',undefined,'activity-main');main.append(make('b',o.name),make('span',o.buyer_email,'activity-customer'),make('small',(o.status==='paid'?'Paid ':'Started ')+lagosTime(o.status==='paid'?(o.paid_at||o.created_at):o.created_at)));
+    if(o.reminder_status&&o.reminder_status!=='none'){
+      const at=o.reminder_sent_at||o.reminder_attempt_at;
+      main.append(make('small',reminderLabel(o)+(at?' · '+lagosTime(at):''),'reminder-tag '+o.reminder_status));
+    }
     const side=make('span',undefined,'activity-side');side.append(make('b',naira(o.amount_kobo)),chip(o.status));
     row.append(icon,main,side);row.addEventListener('click',()=>openOrder(o));tbody.append(row);
   }
@@ -272,6 +280,9 @@ function openOrder(o){
     ['Status',String(o.status||'').toUpperCase()],
     ['Started',lagosTime(o.created_at)],
     ['Paid at',o.paid_at?lagosTime(o.paid_at):'—'],
+    ['Reminder email',reminderLabel(o)],
+    ['Email sent at',o.reminder_sent_at?lagosTime(o.reminder_sent_at):'—'],
+    ['Email attempt',o.reminder_attempt_at?lagosTime(o.reminder_attempt_at):'—'],
     ['Paystack id',o.provider_transaction_id||'-'],
     ['Access link',o.status==='paid'?'https://voicefornigeria.com/payment?reference='+o.reference:'-']
   ];
@@ -317,7 +328,7 @@ function shortName(n){
 }
 function refreshOrders(){
   const request=++activityRequest;
-  const params=new URLSearchParams({range:activityRange,status:activityStatus,page:String(activityPage),product:$('productFilter').value,q:$('orderSearch').value.trim()});
+  const params=new URLSearchParams({range:activityRange,status:activityStatus,reminder:$('reminderFilter').value,page:String(activityPage),product:$('productFilter').value,q:$('orderSearch').value.trim()});
   $('orderResults').textContent='Loading…';$('previousOrders').disabled=true;$('nextOrders').disabled=true;
   api('/api/admin/orders?'+params.toString()).then(result=>{
     if(request!==activityRequest)return;
@@ -343,6 +354,7 @@ $('orderStatusChips').addEventListener('click',e=>{
   document.querySelectorAll('[data-order-status]').forEach(x=>x.classList.toggle('on',x===b));changeActivity();
 });
 $('productFilter').addEventListener('change',changeActivity);
+$('reminderFilter').addEventListener('change',changeActivity);
 $('orderSearch').addEventListener('input',()=>{clearTimeout(activityTimer);activityTimer=setTimeout(changeActivity,250)});
 $('refreshActivity').addEventListener('click',refreshOrders);
 $('previousOrders').addEventListener('click',()=>{if(activityPage>1){activityPage--;refreshOrders()}});
