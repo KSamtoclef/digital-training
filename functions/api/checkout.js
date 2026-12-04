@@ -30,7 +30,7 @@ export const onRequestPost = async ({ request, env }) => {
     const s2={};for(const r of (sr.results||[]))s2[r.key]=String(r.value||'').trim();
     const bp=Number(s2.bf_price_kobo||0);
     const st=Date.parse(s2.bf_start||'');const en=Date.parse(s2.bf_end||'');
-    if(item.slug!=='youtube-automation'&&bp>=1000&&!isNaN(st)&&!isNaN(en)&&Date.now()>=st&&Date.now()<=en)amountKobo=bp;
+    if(!['youtube-automation','youtube-automation-mentorship'].includes(item.slug)&&bp>=1000&&!isNaN(st)&&!isNaN(en)&&Date.now()>=st&&Date.now()<=en)amountKobo=bp;
   }catch{}
   // Never initialize a transaction at a price different from the one the buyer saw.
   const expected=body.expected_amount_kobo;
