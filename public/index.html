@@ -285,6 +285,7 @@ html{scroll-padding-top:84px}body{overflow-x:hidden;padding-bottom:calc(84px + e
 .offer-nudge{position:fixed;z-index:65;bottom:calc(92px + env(safe-area-inset-bottom,0px));right:16px;width:min(420px,calc(100vw - 32px));padding:20px;background:#11261c;border:1px solid #eab13e66;border-radius:18px;box-shadow:0 12px 45px #0009;color:#fff}.offer-nudge[hidden]{display:none}.offer-nudge h3{font-size:19px;margin:0 32px 12px 0;line-height:1.25}.offer-nudge .dismiss{position:absolute;right:10px;top:8px;border:0;background:transparent;color:#fff;font-size:28px;width:44px;height:44px;cursor:pointer}.offer-nudge .nudge-price{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px}.offer-nudge s{color:#a8bfb0;font-weight:700}.offer-nudge strong{font-size:29px;color:#ffda61}.offer-nudge .discount{background:#b83629;color:#fff;border-radius:20px;padding:5px 8px;font-size:12px;font-weight:800}.offer-nudge p{font-size:12px;color:#bbd0c0;margin:9px 0 0}.offer-nudge .btn{width:100%}
 /* Full sales content, with calm spacing and a clear reading order. */
 .page[data-page=home] section{padding:56px 0}.page[data-page=home] #results{border-top:1px solid #ffffff12}.page[data-page=home] #student-stories{border-top:1px solid #ffffff12}.page[data-page=home] .sec-head{margin-bottom:26px}.page[data-page=home] .sec-head h2{line-height:1.2}.page[data-page=home] .sec-head p{margin-top:8px;line-height:1.6}.page[data-page=home] .heroRight .heroMedia{transform:none;padding:20px!important}.page[data-page=home] .mentor-grid{gap:30px}.page[data-page=home] .ctaBand{padding:50px 0!important}.page[data-page=home] .proof-wall,.page[data-page=home] .quotes{gap:20px}.page[data-page=home] .proof{padding:16px;transform:none}.page[data-page=home] .proof .fire{display:none}.page[data-page=home] .quote{padding:20px}.page[data-page=home] .perks{gap:16px}.page[data-page=home] .perk{padding:18px;gap:6px}.page[data-page=home] .perk span{font-size:14px;line-height:1.55}.page[data-page=home] .perk b{font-size:17px}.page[data-page=home] .results-action{margin-top:24px}.page[data-page=home] .offerStack{margin:0 auto 40px}.page[data-page=home] .hero .hero-price{margin-top:24px}.page[data-page=home] .heroCtas{margin-top:18px}@media(max-width:720px){.page[data-page=home] .hero{padding:34px 0 30px}.page[data-page=home] .hero-grid{gap:32px}.page[data-page=home] section{padding:42px 0}.page[data-page=home] .proof-wall,.page[data-page=home] .quotes,.page[data-page=home] .perks{grid-template-columns:1fr;gap:16px}.page[data-page=home] .proof img{height:auto;max-height:340px;object-fit:contain}.page[data-page=home] .heroRight{padding:0}.page[data-page=home] .sec-head{margin-bottom:22px}.page[data-page=home] .hero .sub{margin-bottom:18px}.page[data-page=home] .perk{padding:16px 18px}.page[data-page=home] .hero .hero-price{margin-top:20px}.page[data-page=home] .offerStack{margin-bottom:32px}}
+.offer-nudge{bottom:calc(18px + env(safe-area-inset-bottom,0px));max-height:calc(100dvh - 36px);overflow:auto}.offer-nudge .exit-kicker{color:var(--gold);font-size:11px;font-weight:800;letter-spacing:.08em;margin:0 0 8px}.offer-nudge .exit-copy{font-size:15px;line-height:1.5;color:#d7e8dd;margin:0 0 12px}.offer-nudge .exit-later{display:block;width:100%;background:none;border:0;color:#c1d4c7;font:inherit;font-size:14px;padding:12px 6px 4px;cursor:pointer}.offer-nudge .exit-later:focus-visible{outline:2px solid var(--gold);outline-offset:2px}body:has(.offer-nudge:not([hidden])) .sticky{display:none}
 </style></head><body>
 <div class="notice" id="notice">FOUNDING LAUNCH PREVIEW · Final enrollment details are being confirmed</div>
 
@@ -499,7 +500,7 @@ html{scroll-padding-top:84px}body{overflow-x:hidden;padding-bottom:calc(84px + e
 <button class="btn lime" data-action="course">Get the Course</button>
 </div></div>
 
-<aside class="offer-nudge" id="offerNudge" aria-label="Course offer" hidden><button type="button" class="dismiss" id="dismissNudge" aria-label="Dismiss offer">×</button><h3>Ready to start your faceless channel?</h3><div class="nudge-price"><s>₦25,000</s><strong data-course-price>₦2,500</strong><span class="discount">90% OFF</span></div><button type="button" class="btn lime" id="nudgeBuy" data-action="course">Get the Course</button><p>One-time payment · Lifetime access · Offer ends Sunday</p></aside>
+<aside class="offer-nudge" id="offerNudge" aria-labelledby="exitOfferTitle" hidden><button type="button" class="dismiss" id="dismissNudge" aria-label="Dismiss offer">×</button><p class="exit-kicker">ONE LAST THING · WEEKEND OFFER</p><h3 id="exitOfferTitle">Your YouTube journey can start today.</h3><p class="exit-copy">Your first video starts with one decision. Learn the skills to build a faceless channel, with lifetime access for just ₦2,500 this weekend.</p><div class="nudge-price"><s>₦25,000</s><strong data-course-price>₦2,500</strong><span class="discount">90% OFF</span></div><button type="button" class="btn lime" id="nudgeBuy" data-action="course">Start Learning · <span data-course-price>₦2,500</span></button><p>Offer ends Sunday at 11:59 pm WAT.</p><button type="button" class="exit-later" id="nudgeLater">Not now</button></aside>
 
 <div class="modal" id="modal"><div class="dialog">
 <button class="close" onclick="closeModal()" aria-label="Close">×</button>
@@ -635,8 +636,22 @@ async function beginEnroll(slug){
   document.getElementById('modal').classList.add('show');
   if(slug==='youtube-automation')funnelEvent('checkout_open');
 }
-document.getElementById('dismissNudge').addEventListener('click',()=>{document.getElementById('offerNudge').hidden=true;try{sessionStorage.setItem('course_offer_seen','1')}catch{}});
-// The visible hero offer and sticky purchase button replace the timed overlay.
+function dismissExitOffer(){document.getElementById('offerNudge').hidden=true;try{sessionStorage.setItem('course_offer_seen','1')}catch{}}
+document.getElementById('dismissNudge').addEventListener('click',dismissExitOffer);
+document.getElementById('nudgeLater').addEventListener('click',dismissExitOffer);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.getElementById('offerNudge').hidden)dismissExitOffer()});
+if(page==='home'&&!new URLSearchParams(location.search).has('qa')){
+  const since=Date.now();let shown=false,furthest=window.scrollY,lastY=window.scrollY;
+  function showExitOffer(){
+    if(shown||Date.now()-since<8000||prices['youtube-automation'].naira!==2500||Date.now()>=Date.parse(DEADLINES.course)||document.getElementById('modal').classList.contains('show')||!document.getElementById('resumeEnrollment').classList.contains('hide')||document.getElementById('lightbox')?.hidden===false)return;
+    try{if(sessionStorage.getItem('course_offer_seen'))return;sessionStorage.setItem('course_offer_seen','1')}catch{}
+    shown=true;document.getElementById('offerNudge').hidden=false;
+  }
+  // Desktop: pointer leaves toward browser controls. No browser-history interception.
+  document.addEventListener('mouseout',e=>{if(!e.relatedTarget&&e.clientY<=0&&matchMedia('(pointer:fine)').matches)showExitOffer()});
+  // Touch devices: returning upward after reading a substantial portion of the page.
+  window.addEventListener('scroll',()=>{const y=window.scrollY;furthest=Math.max(furthest,y);if(matchMedia('(pointer:coarse)').matches&&furthest>window.innerHeight*1.5&&y<lastY&&furthest-y>window.innerHeight*.65&&y<window.innerHeight*.6)showExitOffer();lastY=y},{passive:true});
+}
 async function submitCheckout(event){
   event.preventDefault();
   const button=document.getElementById('payButton');
