@@ -283,8 +283,8 @@ html{scroll-padding-top:84px}body{overflow-x:hidden;padding-bottom:calc(84px + e
 .modal{backdrop-filter:none;background:#020805b8}.dialog{border-radius:18px;padding:24px;box-shadow:none}.dialog h3{font-size:22px;padding-right:26px}.dialog .microcopy{font-size:13px}.dialog .close{min-width:44px;min-height:44px}.dialog .btn{box-shadow:none}.dialog .modalTg{font-size:13px;font-weight:600}.dialog input{font-size:16px}.dialog .err:empty{display:none}.modal .dialog{max-height:calc(100dvh - 32px)}@media(max-width:560px){.dialog{padding:20px 18px}.dialog h3{font-size:20px}.dialog p{font-size:15px}.dialog .btn{font-size:15px}.dialog .modalTg{margin-top:9px}.dialog .microcopy{font-size:12px}}
 .offer-clock{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin:10px 0 0;font-size:13px;color:#d6e8db}.offer-clock b{color:var(--gold);font-variant-numeric:tabular-nums}.offer-clock s{color:#a8bfb0}.offer-clock [data-deadline]{font-weight:800;color:#fff}.offer-clock .deadline-date{color:#a8bfb0}.offer-clock[hidden],[data-course-offer][hidden],[data-mentor-offer][hidden]{display:none!important}
 .offer-nudge{position:fixed;z-index:65;bottom:calc(92px + env(safe-area-inset-bottom,0px));right:16px;width:min(420px,calc(100vw - 32px));padding:20px;background:#11261c;border:1px solid #eab13e66;border-radius:18px;box-shadow:0 12px 45px #0009;color:#fff}.offer-nudge[hidden]{display:none}.offer-nudge h3{font-size:19px;margin:0 32px 12px 0;line-height:1.25}.offer-nudge .dismiss{position:absolute;right:10px;top:8px;border:0;background:transparent;color:#fff;font-size:28px;width:44px;height:44px;cursor:pointer}.offer-nudge .nudge-price{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px}.offer-nudge s{color:#a8bfb0;font-weight:700}.offer-nudge strong{font-size:29px;color:#ffda61}.offer-nudge .discount{background:#b83629;color:#fff;border-radius:20px;padding:5px 8px;font-size:12px;font-weight:800}.offer-nudge p{font-size:12px;color:#bbd0c0;margin:9px 0 0}.offer-nudge .btn{width:100%}
-/* Keep the buying journey short and calm, especially on mobile. */
-.page[data-page=home] section{padding:30px 0}.page[data-page=home] #results{padding-top:0;padding-bottom:8px}.page[data-page=home] .heroRight .heroMedia{transform:none;padding:14px!important}.page[data-page=home] .mentor-grid{gap:16px}.page[data-page=home] .ctaBand{padding:30px 0!important}.page[data-page=home] .perks{gap:8px}.page[data-page=home] .perk{padding:12px;gap:4px}.page[data-page=home] .perk span{font-size:13px}.page[data-page=home] .perk b{font-size:15px}@media(max-width:720px){.page[data-page=home] .hero{padding:24px 0 18px}.page[data-page=home] .hero-grid{gap:18px}.page[data-page=home] .perks{grid-template-columns:repeat(2,minmax(0,1fr))}.page[data-page=home] .heroRight{padding:0}.page[data-page=home] .sec-head{margin-bottom:14px}.page[data-page=home] .hero .sub{margin-bottom:12px}}
+/* Full sales content, with calm spacing and a clear reading order. */
+.page[data-page=home] section{padding:56px 0}.page[data-page=home] #results{border-top:1px solid #ffffff12}.page[data-page=home] #student-stories{border-top:1px solid #ffffff12}.page[data-page=home] .sec-head{margin-bottom:26px}.page[data-page=home] .sec-head h2{line-height:1.2}.page[data-page=home] .sec-head p{margin-top:8px;line-height:1.6}.page[data-page=home] .heroRight .heroMedia{transform:none;padding:20px!important}.page[data-page=home] .mentor-grid{gap:30px}.page[data-page=home] .ctaBand{padding:50px 0!important}.page[data-page=home] .proof-wall,.page[data-page=home] .quotes{gap:20px}.page[data-page=home] .proof{padding:16px;transform:none}.page[data-page=home] .proof .fire{display:none}.page[data-page=home] .quote{padding:20px}.page[data-page=home] .perks{gap:16px}.page[data-page=home] .perk{padding:18px;gap:6px}.page[data-page=home] .perk span{font-size:14px;line-height:1.55}.page[data-page=home] .perk b{font-size:17px}.page[data-page=home] .results-action{margin-top:24px}.page[data-page=home] .offerStack{margin:0 auto 40px}.page[data-page=home] .hero .hero-price{margin-top:24px}.page[data-page=home] .heroCtas{margin-top:18px}@media(max-width:720px){.page[data-page=home] .hero{padding:34px 0 30px}.page[data-page=home] .hero-grid{gap:32px}.page[data-page=home] section{padding:42px 0}.page[data-page=home] .proof-wall,.page[data-page=home] .quotes,.page[data-page=home] .perks{grid-template-columns:1fr;gap:16px}.page[data-page=home] .proof img{height:auto;max-height:340px;object-fit:contain}.page[data-page=home] .heroRight{padding:0}.page[data-page=home] .sec-head{margin-bottom:22px}.page[data-page=home] .hero .sub{margin-bottom:18px}.page[data-page=home] .perk{padding:16px 18px}.page[data-page=home] .hero .hero-price{margin-top:20px}.page[data-page=home] .offerStack{margin-bottom:32px}}
 </style></head><body>
 <div class="notice" id="notice">FOUNDING LAUNCH PREVIEW · Final enrollment details are being confirmed</div>
 
@@ -315,7 +315,9 @@ html{scroll-padding-top:84px}body{overflow-x:hidden;padding-bottom:calc(84px + e
 <button class="btn lime" id="heroEnroll" data-action="course">Start Learning Now · <span data-course-price>₦2,500</span></button>
 <button class="btn ghost hide" id="resumeEnrollment" type="button" style="margin-top:8px" onclick="openResume()">Continue unfinished payment</button>
 </div>
-<p class="hero-benefits">Instant lifetime access · Pay via transfer, OPay or card.</p>
+<p class="hero-benefits">Pay once. Get instant lifetime access.</p>
+<p class="hero-payment">Bank transfer · OPay · Card · USSD</p>
+<p style="margin:16px 0 0;font-size:14px"><a href="#results" style="color:var(--gold);font-weight:700">See our results ↓</a> <span style="color:var(--muted)"> · </span><a href="#sample-lesson" style="color:var(--gold);font-weight:700">Free lesson preview</a></p>
 </div>
 <div class="heroRight">
 <div class="floatCard f1"><small>Course access</small><b>Instant after payment</b></div>
@@ -333,10 +335,13 @@ html{scroll-padding-top:84px}body{overflow-x:hidden;padding-bottom:calc(84px + e
 </div>
 	</div></div>
 <section id="results"><div class="container">
-<details class="proof-details"><summary>See more channel results and student stories</summary>
+<div class="sec-head"><h2>Here’s what our channels have earned.</h2><p>See the results. Learn the process behind them.</p></div>
 <div class="proof-wall" id="featuredProofs"></div>
 <p id="proofsNote" hidden style="color:var(--muted);font-size:14px;margin:14px 0 8px">Tap to enlarge. Historical results are not a guarantee of your earnings.</p>
 <details class="proof-details" id="moreProofs" hidden><summary id="moreProofsLabel">View more channel screenshots</summary><div class="proof-wall" id="proofWall"></div></details>
+<div class="results-action"><button class="btn lime" data-action="course">Get the Course · <span data-course-price>₦2,500</span></button></div>
+</div></section>
+<section id="student-stories"><div class="container">
 <div class="quotes" id="quoteGrid"></div>
 <div class="sec-head" style="margin-top:30px;margin-bottom:12px"><h2>Student stories</h2><p>How learners have applied our training.</p></div>
 <div class="quotes" style="margin-top:0">
@@ -344,7 +349,6 @@ html{scroll-padding-top:84px}body{overflow-x:hidden;padding-bottom:calc(84px + e
 <article class="quote"><b>Samuel Stephen</b><p>Our team describes Samuel's experience studying, posting videos and receiving mentorship for two months.</p><small>Mentorship learner</small></article>
 <article class="quote"><b>Frederick Adiola</b><p>Our team reports that Frederick has continued earning from YouTube after applying the training.</p><small>Course learner</small></article>
 </div><p style="color:var(--muted);font-size:13px;margin:12px 0 0">Stories summarized by the Digital Training team, not direct quotations or independently verified results. Individual outcomes vary.</p>
-</details>
 </div></section>
 
 <section class="learn" id="learn"><div class="container">
@@ -360,8 +364,11 @@ html{scroll-padding-top:84px}body{overflow-x:hidden;padding-bottom:calc(84px + e
 <div class="perk"><small class="module-number">06</small><b>Scaling</b><span>Repeatable content workflow.</span></div>
 </div>
 <details class="proof-details" id="sample-lesson" style="margin:16px 0"><summary>Free preview: plan your first faceless video</summary><div style="padding:12px 4px;line-height:1.65"><p style="margin:0 0 8px;color:var(--muted)">Try this sample exercise before enrolling.</p><ol style="padding-left:22px;margin:0"><li>Choose a topic and identify one question your audience wants answered.</li><li>Write a short original script: opening hook, three useful points, conclusion.</li><li>Record a voiceover, use visuals you have permission to use, and edit them to match your script.</li><li>Create a clear title and thumbnail, then publish and review audience retention.</li></ol></div></details>
+<div class="value-preview" id="preview"><h3>Start from zero.</h3><p style="margin:0;color:var(--muted)">Plan your channel, make your first video and learn how to grow and qualify for monetization.</p></div>
 <button class="btn lime section-cta" style="margin-top:20px" data-action="course">Get All 6 Modules for <span data-course-price>₦2,500</span></button>
 </div></section>
+
+<div class="container"><div class="offerStack reveal"><h3>Why only <span data-course-price>₦2,500</span>?</h3><p style="color:var(--muted);margin:0 0 16px">We want more people to have access to the knowledge. Personal mentorship is optional.</p><ul><li>Complete 6-module faceless YouTube system</li><li>Instant access after payment</li><li>Lifetime updates</li><li>Private Telegram channel with live examples</li></ul><div style="font-size:15px"><span class="strike" data-course-offer>₦25,000</span> <b style="font-size:22px;color:var(--gold)" data-course-price>₦2,500</b><b class="saveTag" data-course-offer>Save ₦22,500 until Sunday</b></div><button class="btn lime" data-action="course">Get the Course · <span data-course-price>₦2,500</span></button></div></div>
 
 <section class="mentor-sec"><div class="container mentor-grid">
 <div class="reveal">
@@ -370,7 +377,7 @@ html{scroll-padding-top:84px}body{overflow-x:hidden;padding-bottom:calc(84px + e
 <p style="color:#cfe4d6;margin:0 0 14px">Work one-on-one with our instructors and get practical channel feedback.</p>
 <button class="btn lime wide" data-action="mentor" style="max-width:420px">Get 1-on-1 Mentorship for <span data-mentor-price>₦10,000</span></button>
 </div>
-<div><p style="margin:0;color:var(--muted)">Channel setup, direct feedback and weekly check-ins. Contact us after payment to schedule your session.</p><p data-mentor-offer style="color:var(--gold);margin:6px 0 0">Weekend offer ends Sunday.</p></div>
+<div class="priceCard reveal"><div class="was">1-on-1 mentorship</div><div class="now"><span data-mentor-price>₦10,000</span> <small>one-time</small></div><p data-mentor-offer style="color:var(--gold);margin:10px 0 16px">Weekend offer ends Sunday.</p><ul><li>One-on-one conversations and channel guidance</li><li>Channel setup, audit and feedback</li><li>Direct Telegram access and weekly check-ins</li></ul><div class="microcopy">Contact the team on Telegram after payment to schedule your mentorship.</div></div>
 </div></section>
 
 <section><div class="container faq reveal">
