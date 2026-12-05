@@ -509,7 +509,7 @@ html{scroll-padding-top:84px}body{overflow-x:hidden;padding-bottom:calc(84px + e
 <form id="checkoutForm" style="display:none" onsubmit="submitCheckout(event)">
 <label for="buyerEmail">Email for your course access</label>
 <input id="buyerEmail" type="email" maxlength="254" required autocomplete="email" placeholder="you@example.com">
-<label id="checkoutReminderLabel" class="hide" style="align-items:center;gap:8px;font-size:12px;font-weight:400;margin-top:10px"><input id="checkoutReminder" type="checkbox" style="width:16px;height:16px;margin:0;padding:0;vertical-align:middle"> Email me one reminder if I don’t finish.</label>
+<p style="font-size:12px;font-weight:400;margin-top:10px">If you don't finish, we'll email a payment reminder and a final weekend offer reminder. Unsubscribe anytime. <button type="button" id="recoveryPreference" aria-pressed="false" onclick="this.setAttribute('aria-pressed',this.getAttribute('aria-pressed')==='true'?'false':'true');this.textContent=this.getAttribute('aria-pressed')==='true'?'Reminders off — undo':'No reminders'" style="border:0;background:none;color:inherit;text-decoration:underline;cursor:pointer;font:inherit">No reminders</button></p>
 <div class="deadlineLine fdCourse" style="display:none"></div>
 <div class="deadlineLine fdMentor hide" style="display:none"></div>
 <div class="microcopy" style="margin-top:12px"><b>Pay with bank transfer, OPay, USSD or card.</b><br>On Paystack, choose your preferred payment method.</div>
@@ -603,7 +603,6 @@ async function refreshStatus(){
 async function loadCommunity(){
   try{const r=await fetch('/api/community',{cache:'no-store'});cfg.community=r.ok?await r.json():null}catch{}
   if(cfg.community){
-    document.getElementById('checkoutReminderLabel').classList.toggle('hide',!cfg.community.checkout_reminders_enabled);
     // Course offer cutoff is fixed to match the server checkout rule.
     // Mentorship uses the same fixed weekend cutoff as checkout.
     tickDeadlines();
@@ -670,7 +669,7 @@ async function submitCheckout(event){
       if(d.status==='retry'&&prices[d.slug]){resumeReference='';beginEnroll(d.slug);error.textContent='Your previous payment was not completed. Review the amount and try again.';return}
       throw Error(d.message||(d.status==='processing'?'Your existing payment may still be processing. Check again before paying twice.':'Please contact support to check your previous payment.'));
     }
-    const r=await fetch('/api/checkout',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({slug,email,expected_amount_kobo:info.naira*100,reminder_opt_in:document.getElementById('checkoutReminder').checked}),signal:controller.signal});
+    const r=await fetch('/api/checkout',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({slug,email,expected_amount_kobo:info.naira*100,recovery_policy:'v2',recovery_opt_out:document.getElementById('recoveryPreference').getAttribute('aria-pressed')==='true'}),signal:controller.signal});
     const data=await r.json();
     if(r.status===409&&data.error==='price_changed'&&Number.isSafeInteger(data.amount_kobo)&&data.amount_kobo>0){if(slug==='youtube-automation')serverCoursePrice=data.amount_kobo/100;else serverMentorPrice=data.amount_kobo/100;applyBF();document.getElementById('modalText').textContent=info.note;throw Error(data.message)}
     if(!r.ok||!/^https:\/\/checkout\.paystack\.com\//.test(data.checkout_url||''))throw Error(data.message||'Checkout is currently unavailable.');

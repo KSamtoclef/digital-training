@@ -57,7 +57,8 @@ export const onRequestPost = async ({ request, env }) => {
     if(!/^https:\/\/checkout\.paystack\.com\//.test(pay?.authorization_url||'')){
       throw Error('bad_checkout_url');
     }
-    await env.DB.prepare('INSERT INTO checkout_recovery(reference,checkout_url,reminder_opt_in) VALUES(?,?,?)').bind(ref,pay.authorization_url,body.reminder_opt_in===true?1:0).run().catch(()=>{});
+    const v2=body.recovery_policy==='v2';
+    await env.DB.prepare('INSERT INTO checkout_recovery(reference,checkout_url,reminder_opt_in,policy_version,unsubscribe_token) VALUES(?,?,?,?,?)').bind(ref,pay.authorization_url,v2?(body.recovery_opt_out===true?0:1):(body.reminder_opt_in===true?1:0),v2?2:1,randomToken(24)).run().catch(()=>{});
     return response({checkout_url:pay.authorization_url,reference:ref,amount_kobo:amountKobo});
   }catch(e){
     await env.DB.prepare("UPDATE orders SET status='failed' WHERE reference=? AND status='pending'").bind(ref).run().catch(()=>{});

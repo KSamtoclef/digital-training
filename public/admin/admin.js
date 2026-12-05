@@ -141,6 +141,7 @@ function renderStats(d){
   const t=d.totals||{};
   const steps=d.checkout_steps||{};
   $('checkoutSteps').replaceChildren(...[['Course clicks','course_click'],['Checkout opened','checkout_open'],['Submitted','checkout_submit'],['Payment opened','checkout_redirect'],['Checkout errors','checkout_error'],['Preview opened','preview_view']].map(([label,key])=>{const node=make('div',undefined,'activity-metric');node.append(make('span',label),make('b',String(steps[key]||0)));return node}));
+  const recovery=d.recovery;$('recoveryStatus').textContent=recovery?(recovery.enabled?'Enabled · every 5 min':'Disabled'):'Unavailable';$('recoveryMetrics').replaceChildren(...(recovery?[['First scheduled',recovery.first],['Final eligible',recovery.final],['Queued',recovery.queued],['Sent',recovery.sent],['Failed',recovery.failed],['Recovered',recovery.recovered],['Recovered revenue','₦'+(recovery.revenue_kobo/100).toLocaleString('en-NG')]]:[]).map(([label,value])=>{const node=make('div',undefined,'activity-metric');node.append(make('span',label),make('b',String(value)));return node}));
   const pr=d.prev;
   const short={today:'today',yesterday:'yesterday','7d':'7 days',all:'all time'}[d.range]||'today';
   $('statsUpdated').textContent='Updated '+new Intl.DateTimeFormat('en-NG',{timeZone:'Africa/Lagos',hour:'2-digit',minute:'2-digit'}).format(new Date())+' WAT';

@@ -1,5 +1,7 @@
 import {response} from '../../../lib/academy.js';
 import {getAdmin} from '../../../lib/admin-auth.js';
+import {initialFilter,finalFilter,recoveryFrom,FINAL_START} from '../internal/checkout-reminders.js';
+import {COURSE_OFFER_END} from '../../../lib/academy.js';
 // Range aware business stats in Lagos time (WAT, UTC+1).
 // Cash receipts use paid_at; checkout conversion uses the original checkout cohort.
 export const onRequestGet=async({request,env})=>{
@@ -40,6 +42,14 @@ export const onRequestGet=async({request,env})=>{
     ]);
     const buyerEmails=await q("SELECT COUNT(DISTINCT buyer_email) AS b FROM orders WHERE status='paid' AND COALESCE(paid_at,created_at)>=? AND COALESCE(paid_at,created_at)<?").bind(s,e).first();
     const steps=await q("SELECT kind,COUNT(*) AS n FROM events WHERE bot=0 AND kind IN ('course_click','checkout_open','checkout_submit','checkout_redirect','checkout_error','preview_view') AND ts>=? AND ts<? GROUP BY kind").bind(s,e).all();
+    const recovery=await (async()=>{try{
+      const [first,final,mail,recovered]=await Promise.all([
+        q(`SELECT COUNT(*) AS n ${recoveryFrom} WHERE ${initialFilter}`).first(),
+        Date.now()<COURSE_OFFER_END?q(`SELECT COUNT(*) AS n ${recoveryFrom} WHERE ${finalFilter}`).first():{n:0},
+        q("SELECT SUM(status='sent') AS sent,SUM(status='failed') AS failed,SUM(status='queued') AS queued FROM email_outbox WHERE kind IN ('checkout_reminder','checkout_final')").first(),
+        q("SELECT COUNT(*) AS n,COALESCE(SUM(o.amount_kobo),0) AS revenue_kobo FROM orders o WHERE o.status='paid' AND EXISTS(SELECT 1 FROM email_outbox e JOIN orders x ON x.reference=e.related_reference WHERE e.kind IN ('checkout_reminder','checkout_final') AND e.status='sent' AND e.delivered_at<=o.paid_at AND e.delivered_at>=datetime(o.paid_at,'-3 days') AND lower(x.buyer_email)=lower(o.buyer_email) AND x.product_id=o.product_id)").first()
+      ]);return {first:first.n,final:final.n,sent:mail.sent||0,failed:mail.failed||0,queued:mail.queued||0,recovered:recovered.n,revenue_kobo:recovered.revenue_kobo,final_at:new Date(FINAL_START).toISOString(),enabled:env.RECOVERY_REMINDERS_ENABLED==='true'};
+    }catch{return null}})();
     const paidBuyers=buyerEmails?.b||0,newBuyers=nb?.n||0;
     const dailyVis={};for(const r of (dVis.results||[]))dailyVis[r.d]={visitors:r.visitors,views:r.views};
     const dailyOrd={};for(const r of (dOrders.results||[]))dailyOrd[r.d]={started:r.started};
@@ -48,7 +58,7 @@ export const onRequestGet=async({request,env})=>{
       .map(d=>({d,visitors:dailyVis[d]?.visitors||0,views:dailyVis[d]?.views||0,
         started:dailyOrd[d]?.started||0,paid:dailyPaid[d]?.paid||0,revenue_kobo:dailyPaid[d]?.revenue_kobo||0}));
     return response({
-      range,
+      range,recovery,
       totals:{
         visitors:ev?.visitors||0,views:ev?.views||0,online:online?.a||0,
         started:ord?.started||0,pending:ord?.pending||0,paid:receipts?.paid||0,cohort_paid:ord?.paid||0,failed:ord?.failed||0,
