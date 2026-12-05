@@ -289,6 +289,7 @@ html{scroll-padding-top:84px}body{overflow-x:hidden;padding-bottom:calc(84px + e
 /* A personal story, separate from channel revenue evidence. */
 #creator-journey{border-top:1px solid #ffffff12}#creator-journey .journey-shell{max-width:940px;margin:auto;padding:28px;border:1px solid #e6be533b;border-radius:24px;background:linear-gradient(145deg,#14271d,#0b1912);box-shadow:0 18px 55px #0003}#creator-journey .journey-kicker{display:inline-block;color:var(--gold);font-size:11px;font-weight:850;letter-spacing:.12em;text-transform:uppercase;margin-bottom:10px}#creator-journey h2{font-size:clamp(27px,4vw,42px);line-height:1.16;letter-spacing:-.035em;margin:0 0 12px}#creator-journey .journey-intro{max-width:660px;color:#c4d5ca;font-size:16px;line-height:1.6;margin:0 0 24px}#creator-journey .journey-photos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}#creator-journey figure{margin:0;min-width:0;overflow:hidden;background:#0b1812;border:1px solid #ffffff18;border-radius:13px}#creator-journey figure img{width:100%;aspect-ratio:4/5;display:block;object-fit:cover}#creator-journey figcaption{padding:10px 11px;color:#d5e3d9;font-size:12px;font-weight:650}#creator-journey .journey-video{margin:16px 0 0;padding:13px 15px;border:1px solid #ffffff1b;border-radius:12px;background:#0d1b14}#creator-journey .journey-video summary{cursor:pointer;color:var(--gold);font-weight:750;font-size:15px}#creator-journey video{display:block;width:min(100%,340px);max-height:380px;margin:18px auto 4px;object-fit:contain;border-radius:12px;background:#000}#creator-journey .journey-note{font-size:12px;color:#b1c5b7;margin:18px 0 0;line-height:1.6}#creator-journey .journey-action{display:flex;justify-content:flex-start;align-items:center;gap:12px;margin-top:20px}@media(max-width:720px){#creator-journey .journey-shell{padding:18px;border-radius:18px}#creator-journey .journey-photos{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#creator-journey .journey-intro{font-size:15px;margin-bottom:18px}#creator-journey figcaption{padding:8px 9px}#creator-journey .journey-action .btn{width:100%}}
 #creator-journey figure img{height:auto;aspect-ratio:4/5}#creator-journey{scroll-margin-top:76px}
+.dialog #modalText{margin:6px 0 16px;line-height:1.45}.dialog #checkoutForm label{margin:0 0 7px}.dialog #checkoutForm .reminder-note{font-size:12px;line-height:1.45;margin:9px 0 0}.dialog #checkoutForm .checkout-meta{font-size:12px;text-align:center;margin:12px 0 0;color:#556a5d}.dialog .checkout-links{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 16px;margin-top:12px;font-size:12px}.dialog .checkout-links .modalTg{display:inline;margin:0;font-size:12px;color:#176181}.dialog #payButton{margin-top:14px!important}.offer-nudge h3{margin-bottom:10px}
 </style></head><body>
 <div class="notice" id="notice">FOUNDING LAUNCH PREVIEW · Final enrollment details are being confirmed</div>
 
@@ -517,7 +518,7 @@ html{scroll-padding-top:84px}body{overflow-x:hidden;padding-bottom:calc(84px + e
 <button class="btn lime" data-action="course">Get the Course</button>
 </div></div>
 
-<aside class="offer-nudge" id="offerNudge" aria-labelledby="exitOfferTitle" hidden><button type="button" class="dismiss" id="dismissNudge" aria-label="Dismiss offer">×</button><p class="exit-kicker">ONE LAST THING · WEEKEND OFFER</p><h3 id="exitOfferTitle">Your YouTube journey can start today.</h3><p class="exit-copy">Your first video starts with one decision. Learn the skills to build a faceless channel, with lifetime access for just ₦2,500 this weekend.</p><div class="nudge-price"><s>₦25,000</s><strong data-course-price>₦2,500</strong><span class="discount">90% OFF</span></div><button type="button" class="btn lime" id="nudgeBuy" data-action="course">Start Learning · <span data-course-price>₦2,500</span></button><p>Offer ends Sunday at 11:59 pm WAT.</p><button type="button" class="exit-later" id="nudgeLater">Not now</button></aside>
+<aside class="offer-nudge" id="offerNudge" aria-labelledby="exitOfferTitle" hidden><button type="button" class="dismiss" id="dismissNudge" aria-label="Dismiss offer">×</button><p class="exit-kicker">WEEKEND OFFER</p><h3 id="exitOfferTitle">Ready to start your YouTube journey?</h3><div class="nudge-price"><s>₦25,000</s><strong data-course-price>₦2,500</strong><span class="discount">90% OFF</span></div><button type="button" class="btn lime" id="nudgeBuy" data-action="course">Get the Course</button><p>Lifetime access · Ends Sunday, 11:59 pm WAT</p><button type="button" class="exit-later" id="nudgeLater">Not now</button></aside>
 
 <div class="modal" id="modal"><div class="dialog">
 <button class="close" onclick="closeModal()" aria-label="Close">×</button>
@@ -526,15 +527,13 @@ html{scroll-padding-top:84px}body{overflow-x:hidden;padding-bottom:calc(84px + e
 <form id="checkoutForm" style="display:none" onsubmit="submitCheckout(event)">
 <label for="buyerEmail">Email for your course access</label>
 <input id="buyerEmail" type="email" maxlength="254" required autocomplete="email" placeholder="you@example.com">
-<p style="font-size:12px;font-weight:400;margin-top:10px">If you don't finish, we'll email a payment reminder and a final weekend offer reminder. Unsubscribe anytime. <button type="button" id="recoveryPreference" aria-pressed="false" onclick="this.setAttribute('aria-pressed',this.getAttribute('aria-pressed')==='true'?'false':'true');this.textContent=this.getAttribute('aria-pressed')==='true'?'Reminders off — undo':'No reminders'" style="border:0;background:none;color:inherit;text-decoration:underline;cursor:pointer;font:inherit">No reminders</button></p>
+<p class="reminder-note">Unfinished checkout? We'll email payment and offer reminders. Unsubscribe anytime. <button type="button" id="recoveryPreference" aria-pressed="false" onclick="this.setAttribute('aria-pressed',this.getAttribute('aria-pressed')==='true'?'false':'true');this.textContent=this.getAttribute('aria-pressed')==='true'?'Reminders off — undo':'No reminders'" style="border:0;background:none;color:inherit;text-decoration:underline;cursor:pointer;font:inherit">No reminders</button></p>
 <div class="deadlineLine fdCourse" style="display:none"></div>
 <div class="deadlineLine fdMentor hide" style="display:none"></div>
-<div class="microcopy" style="margin-top:12px"><b>Pay with bank transfer, OPay, USSD or card.</b><br>On Paystack, choose your preferred payment method.</div>
 <button class="btn wide" id="payButton" type="submit" style="margin-top:14px">Continue to secure payment</button>
-<div class="microcopy" style="text-align:center;margin-top:8px"><a href="/terms" style="text-decoration:underline">Purchase terms</a> · Secure payment</div>
 <div class="err" id="checkoutError"></div>
-<div class="microcopy" id="payHint" style="text-align:center;margin-top:8px;display:none">Using OPay? Select Bank Transfer on Paystack and follow the instructions.</div>
-<a class="modalTg" href="https://t.me/clefdigital" target="_blank" rel="noopener noreferrer">Payment problem? Get help on Telegram</a>
+<div class="checkout-meta" id="payHint" style="display:none">Bank transfer · OPay · USSD · Card</div>
+<div class="checkout-links"><a href="/terms" style="text-decoration:underline">Purchase terms</a><a class="modalTg" href="https://t.me/clefdigital" target="_blank" rel="noopener noreferrer">Payment help</a></div>
 </form>
 <button class="btn ghost" id="modalBack" onclick="closeModal()" style="display:none">Maybe later</button>
 </div></div>
@@ -584,11 +583,11 @@ function applyBF(){
   for(const el of document.querySelectorAll('[data-mentor-price]'))if(el.textContent!==mentorPrice)el.textContent=mentorPrice;
   const mentorInfo=prices['youtube-automation-mentorship'];
   mentorInfo.naira=mentorEffective;mentorInfo.note=mentorPrice+' once. Contact us to schedule your session.';
-  const mb=document.getElementById('payButton');if(checkoutSlug==='youtube-automation-mentorship'&&document.getElementById('modal').classList.contains('show')&&!mb.disabled){document.getElementById('modalText').textContent=mentorInfo.note;mb.textContent='Pay '+mentorPrice+' for 1-on-1 Mentorship';}
+  const mb=document.getElementById('payButton');if(checkoutSlug==='youtube-automation-mentorship'&&document.getElementById('modal').classList.contains('show')&&!mb.disabled&&!resumeReference){document.getElementById('modalText').textContent=mentorInfo.note;mb.textContent='Pay '+mentorPrice;}
   const info=prices['youtube-automation'];
   if(info.naira!==effective){info.naira=effective;info.note=price+' once. Access is sent to your email.';
     const btn=document.getElementById('payButton');
-    if(checkoutSlug==='youtube-automation'&&document.getElementById('modal').classList.contains('show')&&!btn.disabled){document.getElementById('modalText').textContent=info.note;btn.textContent='Pay '+price+' for the Course'}
+    if(checkoutSlug==='youtube-automation'&&document.getElementById('modal').classList.contains('show')&&!btn.disabled&&!resumeReference){document.getElementById('modalText').textContent=info.note;btn.textContent='Pay '+price}
   }
 }
 const cfg={status:null,community:null};
@@ -596,7 +595,7 @@ const details={
 course:['Course Checkout Opening Soon','Purchases are being finalised. Please try again in a moment.'],
 telegram:['Telegram','This link is shared after payment.'],
 mentor:['Mentorship Seats Opening Soon','We start taking mentorship payments shortly. Please try again in a moment.'],
-contact:['Support','Email us with your Paystack reference for payment issues.']
+contact:['Payment help','Send your payment reference to support.']
 };
 function showModal(type){const t=details[type]||details.course;document.getElementById('modalTitle').textContent=t[0];document.getElementById('modalText').textContent=t[1];document.getElementById('modal').classList.add('show')}
 function closeModal(){document.getElementById('modal').classList.remove('show');document.getElementById('checkoutForm').style.display='none';document.getElementById('modalBack').style.display='inline-flex'}
@@ -642,7 +641,7 @@ async function beginEnroll(slug){
   const info=prices[slug];
   document.getElementById('modalTitle').textContent=qa?'QA Test Enrollment':info.label;
   document.getElementById('modalText').textContent=qa?'This is a test transaction for the approved QA email only. No real money will be charged.':info.note;
-  document.getElementById('payButton').textContent='Pay ₦'+info.naira.toLocaleString()+' for '+(checkoutSlug==='youtube-automation-mentorship'?'1-on-1 Mentorship':'the Course');
+  document.getElementById('payButton').textContent='Pay ₦'+info.naira.toLocaleString();
   document.getElementById('checkoutForm').style.display='block';
   document.getElementById('payHint').style.display='block';
   document.querySelector('.fdCourse').classList.toggle('hide',slug==='youtube-automation-mentorship');
@@ -698,8 +697,8 @@ async function submitCheckout(event){
   }catch(e){
     if(slug==='youtube-automation')funnelEvent('checkout_error');
     error.textContent=e.name==='AbortError'?'Checkout timed out. Check your connection and try again.':(e.message||'Unable to start checkout. Try again.');
-    button.disabled=false;button.textContent='Pay ₦'+info.naira.toLocaleString()+' for '+(checkoutSlug==='youtube-automation-mentorship'?'1-on-1 Mentorship':'the Course');
-  }finally{clearTimeout(timer);button.disabled=false;if(resumeReference)button.textContent='Check & continue payment';else button.textContent='Pay ₦'+prices[checkoutSlug].naira.toLocaleString()+' for '+(checkoutSlug==='youtube-automation-mentorship'?'1-on-1 Mentorship':'the Course')}
+    button.disabled=false;button.textContent='Pay ₦'+info.naira.toLocaleString();
+  }finally{clearTimeout(timer);button.disabled=false;if(resumeReference)button.textContent='Check & continue payment';else button.textContent='Pay ₦'+prices[checkoutSlug].naira.toLocaleString()}
 }
 function unfinishedGet(){try{const u=JSON.parse(localStorage.getItem('cda_unfinished')||'null');return u&&u.email&&u.slug&&Date.now()-u.t<172800000?u:null}catch{return null}}
 function unfinishedClear(){try{localStorage.removeItem('cda_unfinished')}catch{}}
@@ -851,8 +850,8 @@ async function populateLearning(){
   }catch{target.replaceChildren(el('h2','Learning area temporarily unavailable'),el('p','Please try again later.'))}
 }
 function showLearningSignIn(target){
-  const heading=el('h2','Access your purchased courses');
-  const text=el('p','Enter the email address used during checkout. We will send a secure sign-in link to that inbox.');
+  const heading=el('h2','Access your course');
+  const text=el('p','Enter your purchase email to get a sign-in link.');
   const form=el('form');form.innerHTML='<label for="loginEmail" style="display:block;font-weight:750;margin:15px 0 7px">Purchase email</label><input id="loginEmail" type="email" maxlength="254" required autocomplete="email" placeholder="you@example.com" style="padding:14px;border:1px solid #c9d9d2;border-radius:12px;width:100%;font:inherit"><button type="submit" class="btn" style="margin-top:15px;width:100%">Email me a secure sign-in link</button>';
   const msg=el('p');msg.setAttribute('role','status');
   form.onsubmit=async e=>{
@@ -863,9 +862,9 @@ function showLearningSignIn(target){
     btn.disabled=false;btn.textContent='Email me a secure sign-in link';
   };
   target.replaceChildren(heading,text,form,msg);
-  const rc=el('div');rc.style.cssText='margin-top:24px;border-top:1px solid #dfe9e4;padding-top:20px';
-  rc.append(el('b','Lost the access email? Recover with your receipt'));
-  rc.append(el('p','Paystack emails you a payment receipt. It shows a reference that starts with cda. Enter it with your purchase email to open your course now.'));
+  const rc=el('details');rc.style.cssText='margin-top:20px;border-top:1px solid #dfe9e4;padding-top:16px';
+  rc.append(el('summary','Recover with payment receipt'));
+  rc.append(el('p','Enter your purchase email and receipt reference.'));
   const rf=el('form');
   rf.innerHTML='<label for="recEmail" style="display:block;font-weight:750;margin:15px 0 7px">Purchase email</label><input id="recEmail" type="email" maxlength="254" required autocomplete="email" placeholder="you@example.com" style="padding:14px;border:1px solid #c9d9d2;border-radius:12px;width:100%;font:inherit"><label for="recRef" style="display:block;font-weight:750;margin:15px 0 7px">Payment reference</label><input id="recRef" type="text" maxlength="60" required autocomplete="off" spellcheck="false" placeholder="cda-..." style="padding:14px;border:1px solid #c9d9d2;border-radius:12px;width:100%;font:inherit;text-transform:lowercase"><button type="submit" class="btn ghost" style="margin-top:15px;width:100%">Recover access</button>';
   const rm=el('p');rm.setAttribute('role','status');
