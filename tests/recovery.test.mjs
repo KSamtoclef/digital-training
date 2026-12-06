@@ -8,7 +8,7 @@ import {COURSE_OFFER_END} from '../lib/academy.js';
 
 test('recovery lifecycle: verified pending only, opt-out, legacy limit, duplicate prevention and deadline',async()=>{
   const db=new DatabaseSync(':memory:');
-  for(const f of ['0001_initial.sql','0007_checkout_recovery.sql','0008_recovery_policy.sql'])db.exec(readFileSync(new URL('../migrations/'+f,import.meta.url),'utf8'));
+  for(const f of ['0001_initial.sql','0007_checkout_recovery.sql','0008_recovery_policy.sql','0009_payment_reconciliation.sql'])db.exec(readFileSync(new URL('../migrations/'+f,import.meta.url),'utf8'));
   const DB={prepare(sql){const st=db.prepare(sql);let args=[];const q={bind(...v){args=v;return q},async all(){return {results:st.all(...args)}},async first(){return st.get(...args)},async run(){return {meta:st.run(...args)}}};return q}};
   const add=(ref,version=2,opt=1,age=45)=>{db.prepare("INSERT INTO orders(reference,product_id,buyer_email,amount_kobo,status,created_at) VALUES(?,'youtube-automation-2026',?,250000,'pending',datetime('now',?))").run(ref,ref+'@example.com',`-${age} minutes`);db.prepare('INSERT INTO checkout_recovery(reference,checkout_url,reminder_opt_in,policy_version) VALUES(?,?,?,?)').run(ref,'https://checkout.paystack.com/test',opt,version)};
   add('pending');add('paid');add('optout');add('legacy',1);add('tooearly',2,1,10);add('declined',2,0);add('mailfail');

@@ -1,4 +1,4 @@
-import {response,paystack,siteOrigin,escapeHtml,sha256,effectiveCoursePrice,COURSE_OFFER_END,randomToken,dispatchPurchaseEmail} from '../../../lib/academy.js';
+import {response,paystack,siteOrigin,escapeHtml,sha256,effectiveCoursePrice,COURSE_OFFER_END,randomToken,dispatchPurchaseEmail,verifyAndFulfill} from '../../../lib/academy.js';
 export const FINAL_START=COURSE_OFFER_END-5*3600e3;
 const base=`o.status='pending' AND r.reminder_opt_in=1 AND NOT EXISTS(SELECT 1 FROM email_recovery_optouts u WHERE u.email=lower(o.buyer_email)) AND NOT EXISTS(SELECT 1 FROM orders x WHERE lower(x.buyer_email)=lower(o.buyer_email) AND x.product_id=o.product_id AND (x.status='paid' OR x.created_at>o.created_at OR (x.created_at=o.created_at AND x.reference>o.reference)))`;
 const prior=kind=>`EXISTS(SELECT 1 FROM email_outbox e JOIN orders x ON x.reference=e.related_reference WHERE e.kind='${kind}' AND lower(x.buyer_email)=lower(o.buyer_email) AND x.product_id=o.product_id AND e.created_at>=datetime('now','-3 days'))`;
@@ -21,11 +21,34 @@ export function reminderContent(product,link,now=Date.now(),unsubscribe='',final
 }
 
 // Called by the scheduled recovery worker. No customer data is returned.
+// Reconcile independently of browser callbacks, webhooks and marketing consent.
+// Rotate through the oldest unchecked orders, so abandoned orders cannot starve newer ones.
+export async function reconcilePendingPayments(env){
+  const {results=[]}=await env.DB.prepare("SELECT reference FROM orders WHERE status='pending' AND created_at<=datetime('now','-1 minute') ORDER BY COALESCE(reconcile_checked_at,'1970-01-01'),created_at LIMIT 40").all();
+  let paid=0,errors=0;
+  for(let i=0;i<results.length;i+=5){
+    await Promise.all(results.slice(i,i+5).map(async ({reference})=>{
+      try{
+        const result=await verifyAndFulfill(env,reference);
+        if(result.status==='paid'){
+          paid++;
+          await dispatchPurchaseEmail(env,reference);
+        }
+      }catch{errors++}
+      finally{
+        await env.DB.prepare("UPDATE orders SET reconcile_checked_at=datetime('now') WHERE reference=?").bind(reference).run();
+      }
+    }));
+  }
+  return {checked:results.length,paid,errors};
+}
+
 export const onRequestPost=async({request,env})=>{
   if(!env.RECOVERY_JOB_SECRET||!request.headers.get('authorization')||await sha256(request.headers.get('authorization'))!==await sha256('Bearer '+env.RECOVERY_JOB_SECRET))return response({error:'forbidden'},403);
+  const reconciliation=env.PAYSTACK_SECRET_KEY?await reconcilePendingPayments(env):{checked:0,paid:0,errors:0};
   // Retry purchase access emails separately from promotional consent and offer deadlines.
   if(env.RESEND_API_KEY&&env.EMAIL_FROM){
-    const {results=[]}=await env.DB.prepare("SELECT e.related_reference FROM email_outbox e JOIN orders o ON o.reference=e.related_reference WHERE e.kind='purchase_access' AND e.status IN ('queued','failed') AND o.status='paid' AND e.created_at>=datetime('now','-1 day') ORDER BY e.created_at LIMIT 10").all();
+    const {results=[]}=await env.DB.prepare("SELECT e.related_reference FROM email_outbox e JOIN orders o ON o.reference=e.related_reference WHERE e.kind='purchase_access' AND e.status IN ('queued','failed') AND o.status='paid' ORDER BY e.created_at LIMIT 25").all();
     await Promise.allSettled(results.map(x=>dispatchPurchaseEmail(env,x.related_reference)));
   }
   if(!env.RESEND_API_KEY||!env.EMAIL_FROM||env.RECOVERY_REMINDERS_ENABLED!=='true')return response({status:'sender_not_configured'},503);
@@ -58,5 +81,5 @@ export const onRequestPost=async({request,env})=>{
     }catch{}
   }
   }
-  return response({checked,sent,failed});
+  return response({checked,sent,failed,reconciliation});
 };
