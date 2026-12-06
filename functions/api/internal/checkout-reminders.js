@@ -1,4 +1,4 @@
-import {response,paystack,siteOrigin,escapeHtml,sha256,effectiveCoursePrice,COURSE_OFFER_END,randomToken} from '../../../lib/academy.js';
+import {response,paystack,siteOrigin,escapeHtml,sha256,effectiveCoursePrice,COURSE_OFFER_END,randomToken,dispatchPurchaseEmail} from '../../../lib/academy.js';
 export const FINAL_START=COURSE_OFFER_END-5*3600e3;
 const base=`o.status='pending' AND r.reminder_opt_in=1 AND NOT EXISTS(SELECT 1 FROM email_recovery_optouts u WHERE u.email=lower(o.buyer_email)) AND NOT EXISTS(SELECT 1 FROM orders x WHERE lower(x.buyer_email)=lower(o.buyer_email) AND x.product_id=o.product_id AND (x.status='paid' OR x.created_at>o.created_at OR (x.created_at=o.created_at AND x.reference>o.reference)))`;
 const prior=kind=>`EXISTS(SELECT 1 FROM email_outbox e JOIN orders x ON x.reference=e.related_reference WHERE e.kind='${kind}' AND lower(x.buyer_email)=lower(o.buyer_email) AND x.product_id=o.product_id AND e.created_at>=datetime('now','-3 days'))`;
@@ -23,6 +23,11 @@ export function reminderContent(product,link,now=Date.now(),unsubscribe='',final
 // Called by the scheduled recovery worker. No customer data is returned.
 export const onRequestPost=async({request,env})=>{
   if(!env.RECOVERY_JOB_SECRET||!request.headers.get('authorization')||await sha256(request.headers.get('authorization'))!==await sha256('Bearer '+env.RECOVERY_JOB_SECRET))return response({error:'forbidden'},403);
+  // Retry purchase access emails separately from promotional consent and offer deadlines.
+  if(env.RESEND_API_KEY&&env.EMAIL_FROM){
+    const {results=[]}=await env.DB.prepare("SELECT e.related_reference FROM email_outbox e JOIN orders o ON o.reference=e.related_reference WHERE e.kind='purchase_access' AND e.status IN ('queued','failed') AND o.status='paid' AND e.created_at>=datetime('now','-1 day') ORDER BY e.created_at LIMIT 10").all();
+    await Promise.allSettled(results.map(x=>dispatchPurchaseEmail(env,x.related_reference)));
+  }
   if(!env.RESEND_API_KEY||!env.EMAIL_FROM||env.RECOVERY_REMINDERS_ENABLED!=='true')return response({status:'sender_not_configured'},503);
   let sent=0,checked=0,failed=0;
   for(const final of [true,false]){
