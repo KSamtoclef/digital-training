@@ -14,6 +14,7 @@ export const onRequestGet = async ({ env }) => {
         name: p.name,
         description: p.description,
         type: p.type,
+        regular_price_kobo: p.price_kobo,
         price: { amount_kobo: effectiveCoursePrice(p), currency: p.currency },
         deliverable: Boolean(p.deliverable)
       }))

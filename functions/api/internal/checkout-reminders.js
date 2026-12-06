@@ -53,21 +53,26 @@ export const onRequestPost=async({request,env})=>{
     await Promise.allSettled(results.map(x=>dispatchPurchaseEmail(env,x.related_reference)));
   }
   if(!env.RESEND_API_KEY||!env.EMAIL_FROM||env.RECOVERY_REMINDERS_ENABLED!=='true')return response({status:'sender_not_configured'},503);
-  const leads=await processLeadFollowups(env);
+  let leads={sent:0};try{leads=await processLeadFollowups(env)}catch{leads={sent:0,error:true}}
   let sent=0,checked=0,failed=0;
-  for(const final of [true,false]){
+  for(const stage of ['final','initial','3h','12h','24h','48h']){
+    const final=stage==='final';
     if(final&&(Date.now()<FINAL_START||Date.now()>=COURSE_OFFER_END))continue;
-    const filter=final?finalFilter:initialFilter,kind=final?'checkout_final':'checkout_reminder';
+    const extra=!final&&stage!=='initial';
+    const kind=final?'checkout_final':extra?'checkout_followup_'+stage:'checkout_reminder';
+    const hours={'3h':3,'12h':12,'24h':24,'48h':48}[stage];
+    const previous={'3h':'checkout_reminder','12h':'checkout_followup_3h','24h':'checkout_followup_12h','48h':'checkout_followup_24h'}[stage];
+    const filter=final?finalFilter:extra?`${base} AND r.policy_version=3 AND o.created_at>=datetime('now','-3 days') AND o.created_at<=datetime('now','-${hours} hours') AND NOT ${prior(kind)} AND EXISTS(SELECT 1 FROM email_outbox e JOIN orders x ON x.reference=e.related_reference WHERE e.kind='${previous}' AND e.status='sent' AND e.delivered_at<=datetime('now','-2 hours') AND lower(x.buyer_email)=lower(o.buyer_email) AND x.product_id=o.product_id AND e.created_at>=datetime('now','-3 days'))`:initialFilter;
     const {results=[]}=await env.DB.prepare(`SELECT o.reference,o.buyer_email,o.product_id,p.name,p.slug,p.price_kobo,r.policy_version,r.unsubscribe_token ${recoveryFrom} WHERE ${filter} AND o.created_at<=datetime('now','-30 minutes') ORDER BY o.created_at LIMIT 25`).all();
     checked+=results.length;
     for(const o of results){
     try{
-      const {results:attempts=[]}=await env.DB.prepare("SELECT reference FROM orders WHERE lower(buyer_email)=lower(?) AND product_id=? AND status='pending' AND created_at>=datetime('now','-3 days')").bind(o.buyer_email,o.product_id).all();
+      const {results:attempts=[]}=await env.DB.prepare("SELECT reference FROM orders WHERE lower(buyer_email)=lower(?) AND product_id=? AND status='pending'").bind(o.buyer_email,o.product_id).all();
       let eligible=attempts.some(a=>a.reference===o.reference);
-      for(const a of attempts){const d=await paystack(env,'/transaction/verify/'+encodeURIComponent(a.reference),{signal:AbortSignal.timeout(8000)});if(!['abandoned','failed','ongoing'].includes(d.status)){eligible=false;break}}
+      for(const a of attempts){const d=await paystack(env,'/transaction/verify/'+encodeURIComponent(a.reference),{signal:AbortSignal.timeout(8000)});if(!['abandoned','failed'].includes(d.status)){eligible=false;break}}
       if(!eligible)continue;
       if(final&&Date.now()>=COURSE_OFFER_END)continue;
-      const id=final?'final:'+await sha256(o.buyer_email.toLowerCase()+':'+o.product_id+':'+COURSE_OFFER_END):'reminder:'+o.reference;
+      const id=final?'final:'+await sha256(o.buyer_email.toLowerCase()+':'+o.product_id+':'+COURSE_OFFER_END):extra?'followup:'+stage+':'+o.reference:'reminder:'+o.reference;
       await env.DB.prepare('UPDATE checkout_recovery SET unsubscribe_token=? WHERE reference=? AND unsubscribe_token IS NULL').bind(randomToken(24),o.reference).run();
       const token=await env.DB.prepare('SELECT unsubscribe_token FROM checkout_recovery WHERE reference=?').bind(o.reference).first();
       const unsubscribe=siteOrigin(env)+'/api/recovery-unsubscribe?token='+token.unsubscribe_token;
