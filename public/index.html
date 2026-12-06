@@ -432,7 +432,7 @@ html{scroll-padding-top:84px}body{overflow-x:hidden;padding-bottom:calc(84px + e
 <h2>Start building your channel today.</h2>
 <button class="btn lime" data-action="course">Pay <span data-course-price>₦2,500</span> and Start Today</button>
 <div class="tgLine" style="justify-content:center"><a class="tgPill" href="https://t.me/clefdigital" target="_blank" rel="noopener">Questions? Contact us on Telegram</a></div>
-<details style="max-width:540px;margin:14px auto 0"><summary style="color:var(--muted);cursor:pointer">Send me course information by email</summary><form class="leadForm" id="leadForm" style="margin:12px auto 0"><input id="leadEmail" type="email" maxlength="254" required autocomplete="email" aria-label="Your email" placeholder="Your email address"><button type="submit">Send me details</button></form></details>
+<details open style="max-width:540px;margin:14px auto 0"><summary style="color:var(--muted);cursor:pointer">Send me course information by email</summary><form class="leadForm" id="leadForm" style="margin:12px auto 0"><input id="leadEmail" type="email" maxlength="254" required autocomplete="email" aria-label="Your email" placeholder="Your email address"><button type="submit">Send me details</button></form><label style="display:block;font-size:13px;color:var(--muted);margin:8px 0"><input type="checkbox" id="leadConsent" form="leadForm" required> Send me course details and enrollment offers (up to six emails over two days). Unsubscribe anytime.</label></details>
 <p class="leadDone hide" id="leadDone"></p>
 </div></div>
 
@@ -960,7 +960,7 @@ const inp=document.getElementById('leadEmail'),btn=f.querySelector('button'),don
 if(!inp.checkValidity()){inp.reportValidity();return}
 btn.disabled=true;btn.textContent='Saving...';
 try{
-const r=await fetch('/api/lead',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:inp.value.trim()})});
+const r=await fetch('/api/lead',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:inp.value.trim(),consent:document.getElementById('leadConsent').checked})});
 if(!r.ok)throw 0;
 f.classList.add('hide');done.textContent='Thank you. Your email has been saved.';done.classList.remove('hide');
 }catch{

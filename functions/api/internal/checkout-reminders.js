@@ -1,4 +1,5 @@
 import {response,paystack,siteOrigin,escapeHtml,sha256,effectiveCoursePrice,COURSE_OFFER_END,randomToken,dispatchPurchaseEmail,verifyAndFulfill} from '../../../lib/academy.js';
+import {processLeadFollowups} from './lead-followups.js';
 export const FINAL_START=COURSE_OFFER_END-5*3600e3;
 const base=`o.status='pending' AND r.reminder_opt_in=1 AND NOT EXISTS(SELECT 1 FROM email_recovery_optouts u WHERE u.email=lower(o.buyer_email)) AND NOT EXISTS(SELECT 1 FROM orders x WHERE lower(x.buyer_email)=lower(o.buyer_email) AND x.product_id=o.product_id AND (x.status='paid' OR x.created_at>o.created_at OR (x.created_at=o.created_at AND x.reference>o.reference)))`;
 const prior=kind=>`EXISTS(SELECT 1 FROM email_outbox e JOIN orders x ON x.reference=e.related_reference WHERE e.kind='${kind}' AND lower(x.buyer_email)=lower(o.buyer_email) AND x.product_id=o.product_id AND e.created_at>=datetime('now','-3 days'))`;
@@ -52,6 +53,7 @@ export const onRequestPost=async({request,env})=>{
     await Promise.allSettled(results.map(x=>dispatchPurchaseEmail(env,x.related_reference)));
   }
   if(!env.RESEND_API_KEY||!env.EMAIL_FROM||env.RECOVERY_REMINDERS_ENABLED!=='true')return response({status:'sender_not_configured'},503);
+  const leads=await processLeadFollowups(env);
   let sent=0,checked=0,failed=0;
   for(const final of [true,false]){
     if(final&&(Date.now()<FINAL_START||Date.now()>=COURSE_OFFER_END))continue;
@@ -81,5 +83,5 @@ export const onRequestPost=async({request,env})=>{
     }catch{}
   }
   }
-  return response({checked,sent,failed,reconciliation});
+  return response({checked,sent,failed,reconciliation,leads});
 };
