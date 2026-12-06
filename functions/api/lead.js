@@ -11,9 +11,7 @@ export const onRequestPost = async ({ request, env }) => {
   try{
     await env.DB.prepare('INSERT OR IGNORE INTO leads(email,source) VALUES(?,?)').bind(email,'home').run();
     await env.DB.prepare("INSERT OR IGNORE INTO lead_followups(email,token) SELECT ?,? WHERE NOT EXISTS(SELECT 1 FROM email_recovery_optouts WHERE email=?)").bind(email,randomToken(24),email).run();
-    await env.DB.prepare(
-      "INSERT OR IGNORE INTO email_outbox(id,kind,recipient,status) VALUES(?,'lead_intro',?,'queued')"
-    ).bind('lead:'+email,email).run();
+    // The lead_followups sequence owns introductory mail; no duplicate legacy queue entry.
     return response({saved:true});
   }catch{
     return response({error:'save_failed'},503);

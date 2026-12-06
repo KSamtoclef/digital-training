@@ -13,11 +13,17 @@ export async function processLeadFollowups(env){
   const unsubscribe=siteOrigin(env)+'/api/recovery-unsubscribe?token='+l.token;
   try{
    const claim=await env.DB.prepare("INSERT OR IGNORE INTO email_outbox(id,kind,recipient,status) SELECT ?,'lead_followup',email,'queued' FROM lead_followups WHERE email=? AND step=? AND NOT EXISTS(SELECT 1 FROM email_recovery_optouts WHERE email=lead_followups.email) AND NOT EXISTS(SELECT 1 FROM orders WHERE lower(buyer_email)=lead_followups.email AND status IN ('paid','pending'))").bind(id,l.email,l.step).run();
-   if(!claim.meta?.changes)continue;
+   if(!claim.meta?.changes){
+     const existing=await env.DB.prepare("SELECT status,created_at FROM email_outbox WHERE id=?").bind(id).first();
+     if(existing?.status==='sent'){await env.DB.prepare("UPDATE lead_followups SET step=step+1,last_sent_at=datetime('now') WHERE email=? AND step=?").bind(l.email,l.step).run();continue;}
+     // Retry only recent uncertain/transient failures, within provider idempotency retention.
+     const retry=await env.DB.prepare("UPDATE email_outbox SET status='queued' WHERE id=? AND status IN ('failed','queued') AND created_at>=datetime('now','-23 hours') AND (status='failed' OR created_at<=datetime('now','-10 minutes'))").bind(id).run();
+     if(!retry.meta?.changes)continue;
+   }
    const r=await fetch('https://api.resend.com/emails',{method:'POST',signal:AbortSignal.timeout(10000),headers:{authorization:'Bearer '+env.RESEND_API_KEY,'content-type':'application/json','Idempotency-Key':id},body:JSON.stringify({from:env.EMAIL_FROM,to:[l.email],subject:subjects[l.step],text:copy[l.step]+'\nCurrent price: '+price+'\nEnroll: '+siteOrigin(env)+'\nIf you already paid, do not pay again.\nSupport: https://t.me/clefdigital\nUnsubscribe: '+unsubscribe+'\nDigital Training'})});
    await env.DB.prepare("UPDATE email_outbox SET status=?,delivered_at=CASE WHEN ?='sent' THEN datetime('now') ELSE NULL END WHERE id=?").bind(r.ok?'sent':'failed',r.ok?'sent':'failed',id).run();
-   await env.DB.prepare("UPDATE lead_followups SET step=CASE WHEN ? THEN step+1 ELSE 6 END,last_sent_at=datetime('now') WHERE email=? AND step=?").bind(r.ok?1:0,l.email,l.step).run();if(r.ok)sent++;
-  }catch{await env.DB.prepare("UPDATE email_outbox SET status='failed' WHERE id=? AND status='queued'").bind(id).run();await env.DB.prepare("UPDATE lead_followups SET step=6 WHERE email=?").bind(l.email).run();}
+   await env.DB.prepare("UPDATE lead_followups SET step=CASE WHEN ? THEN step+1 ELSE step END,last_sent_at=datetime('now') WHERE email=? AND step=?").bind(r.ok?1:0,l.email,l.step).run();if(r.ok)sent++;
+  }catch{await env.DB.prepare("UPDATE email_outbox SET status='failed' WHERE id=? AND status='queued'").bind(id).run();await env.DB.prepare("UPDATE lead_followups SET last_sent_at=datetime('now') WHERE email=?").bind(l.email).run();}
  }
  return {sent};
 }

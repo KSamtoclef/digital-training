@@ -294,6 +294,8 @@ html{scroll-padding-top:84px}body{overflow-x:hidden;padding-bottom:calc(84px + e
 @supports(content-visibility:auto){.journey-spread,.page[data-page=home] #student-stories{content-visibility:auto;contain-intrinsic-size:auto 750px}}
 .public-channel{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 0 0;margin-top:18px;border-top:1px solid #ffffff18}.public-channel p{margin:0;color:var(--muted);font-size:13px;line-height:1.5}.public-channel b{display:block;color:#fff;font-size:15px;margin-bottom:3px}.public-channel a{color:#9ddfff;font-weight:750;white-space:nowrap;text-decoration:none;padding:8px 0}.public-channel a:hover{text-decoration:underline}@media(max-width:400px){.public-channel{align-items:flex-start;flex-wrap:wrap;gap:3px}}
 .telegram-hero{display:flex;align-items:center;gap:12px;padding:12px 14px;margin:0 0 17px;border-radius:13px;background:#168ac0;border:1px solid #72d7ff;color:#fff;text-decoration:none;font-weight:800;line-height:1.25;min-height:56px;box-shadow:0 4px 16px #0c6f9626}.telegram-hero svg{width:25px;height:25px;flex:none}.telegram-hero .tg-title{flex:1;min-width:0;font-size:16px}.telegram-hero small{display:block;color:#e3f6ff;font-size:12px;font-weight:500;margin-top:3px}.telegram-hero .tg-join{flex:none;background:#fff;color:#125d83;font-size:12px;font-weight:850;padding:8px 11px;border-radius:8px}.telegram-hero:hover{background:#1379ab}.telegram-hero:focus-visible{outline:3px solid white;outline-offset:3px}@media(max-width:380px){.telegram-hero{gap:8px;padding:11px 10px}.telegram-hero .tg-title{font-size:14px}.telegram-hero small{font-size:11px}.telegram-hero .tg-join{padding:7px 8px}}
+
+.final-hours{box-sizing:border-box;margin:16px 0 20px;padding:clamp(14px,3vw,26px);text-align:center;border:1px solid #eac15b;border-radius:20px;background:radial-gradient(ellipse at top,#244632 0,#102a20 45%,#091c14 100%);box-shadow:0 0 22px #eac15b24,inset 0 0 20px #eac15b0b;color:#fff}.final-hours[hidden]{display:none!important}.final-hours .final-kicker{font-size:11px;font-weight:900;letter-spacing:.11em;color:#ffe08a;margin:0 0 9px}.final-hours h2{font-size:clamp(23px,5vw,36px);line-height:1.08;font-weight:900;margin:0 0 12px;letter-spacing:-.025em}.final-hours h2 em{color:#ffda69;font-style:normal}.final-price{display:flex;align-items:baseline;justify-content:center;gap:12px;margin:0 0 16px}.final-price s{color:#bdc9bd;font-size:18px}.final-price strong{font-size:32px;color:#ffe08a}.final-digits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.final-digits>div{overflow:hidden;border:1px solid #dbb457;border-radius:12px;background:linear-gradient(160deg,#203e2c,#0b2117);box-shadow:0 0 12px #eac15b1c}.final-digits b{display:block;font-size:clamp(30px,7vw,55px);line-height:1.15;padding:13px 0;font-variant-numeric:tabular-nums;font-weight:900;color:#fff}.final-digits small{display:block;border-top:1px solid #d8b54b80;background:#2a4430;padding:7px 1px;font-size:clamp(9px,2.5vw,12px);font-weight:800;color:#ffe08a;letter-spacing:.04em}.final-hours .final-note{font-size:13px;line-height:1.45;margin:15px 0;color:#e5eee6}.final-buy{width:100%;justify-content:center;white-space:normal}.final-benefits{display:block;margin-top:10px;color:#c3d2c6;font-size:12px}
 </style></head><body>
 <div class="notice" id="notice">FOUNDING LAUNCH PREVIEW · Final enrollment details are being confirmed</div>
 
@@ -320,7 +322,7 @@ html{scroll-padding-top:84px}body{overflow-x:hidden;padding-bottom:calc(84px + e
 <h1>Want to earn your first <span class="money">$1,000 on YouTube?</span></h1>
 <p class="sub">Learn the methods we use to create faceless videos, grow channels and work towards YouTube monetization.</p>
 <p class="hero-price"><s data-course-offer style="font-size:18px;color:var(--muted);margin-right:6px" data-regular-price>₦5,000</s><span data-course-price>₦2,500</span> <small>one-time</small></p>
-<div class="offer-clock" data-course-offer style="margin:8px 0 12px"><b>Weekend offer · ends Sunday</b><span data-deadline="course" aria-label="Time remaining" style="font-size:18px;color:var(--gold)"></span></div>
+<section class="final-hours" data-course-offer aria-labelledby="finalHoursTitle" hidden><p class="final-kicker">FINAL HOURS • WEEKEND OFFER</p><h2 id="finalHoursTitle">OFFER ENDS <em>TONIGHT!</em></h2><div class="final-price"><s data-regular-price>₦5,000</s> <strong data-course-price>₦2,500</strong></div><div class="final-digits" role="timer" aria-label="Time remaining"><div><b data-count-part="h">--</b><small>HOURS</small></div><div><b data-count-part="m">--</b><small>MINUTES</small></div><div><b data-count-part="s">--</b><small>SECONDS</small></div></div><p class="final-note">Enroll before midnight (WAT) to secure the discounted price.</p><button class="btn lime final-buy" type="button" data-action="course">Get instant access · <span data-course-price>₦2,500</span></button><small class="final-benefits">Lifetime access • One-time payment</small></section>
 <div class="heroCtas">
 <button class="btn lime" id="heroEnroll" data-action="course">Start Learning Now · <span data-course-price>₦2,500</span></button>
 <button class="btn ghost hide" id="resumeEnrollment" type="button" style="margin-top:8px" onclick="openResume()">Continue unfinished payment</button>
@@ -585,6 +587,9 @@ function fmtLeft(ms){
   return (d>0?d+'d ':'')+String(h).padStart(2,'0')+'h '+String(m).padStart(2,'0')+'m '+String(s%60).padStart(2,'0')+'s';
 }
 function tickDeadlines(){
+  const remaining=Math.max(0,Math.floor((Date.parse(DEADLINES.course)-Date.now())/1000));
+  const parts={h:Math.floor(remaining/3600),m:Math.floor(remaining%3600/60),s:remaining%60};
+  for(const el of document.querySelectorAll('[data-count-part]')){const t=String(parts[el.dataset.countPart]).padStart(2,'0');if(el.textContent!==t)el.textContent=t;}
   for(const el of document.querySelectorAll('[data-deadline]')){
     const end=Date.parse(DEADLINES[el.dataset.deadline]||'');
     if(isNaN(end))continue;
@@ -596,7 +601,7 @@ tickDeadlines();setInterval(()=>{tickDeadlines();applyBF()},1000);
 let serverCoursePrice=null,serverMentorPrice=null,regularCoursePrice=5000;
 async function refreshPrices(){try{const r=await fetch('/api/catalog',{cache:'no-store'});if(!r.ok)return;const d=await r.json();const p=d.products.find(x=>x.slug==='youtube-automation');if(p){regularCoursePrice=p.regular_price_kobo/100;serverCoursePrice=p.price.amount_kobo/100;}const m=d.products.find(x=>x.slug==='youtube-automation-mentorship');if(m)serverMentorPrice=m.price.amount_kobo/100;applyBF()}catch{}}
 function applyBF(){
-  const active=Date.now()<Date.parse(DEADLINES.course),effective=serverCoursePrice!==null?serverCoursePrice:(active?2500:5000);
+  const active=Date.now()<Date.parse(DEADLINES.course),effective=active?(serverCoursePrice??2500):regularCoursePrice;
   const price='₦'+effective.toLocaleString('en-NG');
   for(const el of document.querySelectorAll('[data-regular-price]'))el.textContent='₦'+regularCoursePrice.toLocaleString('en-NG');
   for(const el of document.querySelectorAll('[data-save-price]'))el.textContent='Save ₦'+Math.max(0,regularCoursePrice-effective).toLocaleString('en-NG')+' until Sunday';
