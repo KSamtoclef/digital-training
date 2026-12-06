@@ -10,18 +10,26 @@ export async function publishScheduled(env, scheduledTime, send=fetch){
   // Atomically reserve one post per scheduled slot. Never retry an ambiguous external delivery automatically.
   const post=await env.POSTS.prepare("UPDATE post_queue SET status='sending',slot=?,attempted_at=datetime('now') WHERE id=(SELECT id FROM post_queue WHERE status='queued' ORDER BY id LIMIT 1) AND NOT EXISTS(SELECT 1 FROM post_queue WHERE slot=?) RETURNING id,kind,media_url,caption").bind(slot,slot).first();
   if(!post)return {status:'empty_or_already_processed'};
-  const method=post.kind==='photo'?'sendPhoto':post.kind==='video'?'sendVideo':'sendMessage';
+  let album=null;
+  if(post.media_url?.startsWith('[')){
+    try{const members=JSON.parse(post.media_url);if(Array.isArray(members)&&members.length>=2&&members.length<=3&&members.every(x=>['photo','video'].includes(x.type)&&typeof x.media==='string'&&x.media.startsWith(SITE)))album=members}catch{}
+    if(!album){await env.POSTS.prepare("UPDATE post_queue SET status='failed' WHERE id=? AND status='sending'").bind(post.id).run();return {status:'invalid_album',post_id:post.id}}
+  }
+  const method=album?'sendMediaGroup':post.kind==='photo'?'sendPhoto':post.kind==='video'?'sendVideo':'sendMessage';
   const button={inline_keyboard:[[{text:'Get the YouTube course →',url:SITE}]]};
   const text=post.caption+'\n\n👉 '+SITE;
-  const payload={chat_id:CHANNEL,reply_markup:button};
-  if(post.kind==='text')payload.text=text;
+  // Telegram albums do not support inline keyboards: the clickable CTA is in the first caption.
+  const payload={chat_id:CHANNEL,...(album?{}:{reply_markup:button})};
+  if(album)payload.media=album.map((x,i)=>({type:x.type,media:x.media,...(i===0?{caption:text}:{})}));
+  else if(post.kind==='text')payload.text=text;
   else {payload[post.kind]=post.media_url;payload.caption=text;}
   let messageId;
   try{
     const r=await send('https://api.telegram.org/bot'+env.TELEGRAM_BOT_TOKEN+'/'+method,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload),signal:AbortSignal.timeout(15000)});
     const data=await r.json();
-    if(!r.ok||!data.ok||!Number.isInteger(data.result?.message_id))throw Error('telegram_rejected');
-    messageId=data.result.message_id;
+    const first=album?data.result?.[0]:data.result;
+    if(!r.ok||!data.ok||!Number.isInteger(first?.message_id))throw Error('telegram_rejected');
+    messageId=first.message_id;
   }catch{
     await env.POSTS.prepare("UPDATE post_queue SET status='failed' WHERE id=? AND status='sending'").bind(post.id).run();
     console.error(JSON.stringify({event:'telegram_send_failed',post_id:post.id}));
