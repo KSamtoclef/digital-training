@@ -269,6 +269,7 @@ function renderOrders(result){
       main.append(make('small',reminderLabel(o)+(at?' · '+lagosTime(at):''),'reminder-tag '+o.reminder_status));
     }
     const side=make('span',undefined,'activity-side');side.append(make('b',naira(o.amount_kobo)),chip(o.status));
+    if(o.status==='pending')side.append(make('small',o.provider_status?'Paystack: '+o.provider_status.replaceAll('_',' '):'Paystack: unverified'));
     row.append(icon,main,side);row.addEventListener('click',()=>openOrder(o));tbody.append(row);
   }
 }
@@ -281,6 +282,8 @@ function openOrder(o){
     ['Product',o.name],
     ['Amount',naira(o.amount_kobo)],
     ['Status',String(o.status||'').toUpperCase()],
+    ['Last Paystack status',o.status==='paid'?'Verified paid':(o.provider_status||'Unverified')],
+    ['Last provider check',o.provider_checked_at?lagosTime(o.provider_checked_at):'-'],
     ['Started',lagosTime(o.created_at)],
     ['Paid at',o.paid_at?lagosTime(o.paid_at):'—'],
     ['Reminder email',reminderLabel(o)],

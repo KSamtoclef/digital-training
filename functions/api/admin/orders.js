@@ -27,12 +27,12 @@ export const onRequestGet=async({request,env})=>{
   if(product){conditions.push('p.slug=?');args.push(product)}
   if(search){conditions.push("(instr(lower(o.buyer_email),lower(?))>0 OR instr(lower(o.reference),lower(?))>0 OR instr(lower(p.name),lower(?))>0)");args.push(search,search,search)}
   const where=conditions.length?' WHERE '+conditions.join(' AND '):'';
-  const join=" FROM orders o JOIN products p ON p.id=o.product_id LEFT JOIN checkout_recovery r ON r.reference=o.reference LEFT JOIN email_outbox e ON e.id='reminder:'||o.reference";
+  const join=" FROM orders o JOIN products p ON p.id=o.product_id LEFT JOIN checkout_recovery r ON r.reference=o.reference LEFT JOIN email_outbox e ON e.id='reminder:'||o.reference LEFT JOIN payment_provider_checks pc ON pc.reference=o.reference";
   try{
     const countQuery=env.DB.prepare("SELECT COUNT(*) AS total,COALESCE(SUM(CASE WHEN o.status='paid' THEN o.amount_kobo ELSE 0 END),0) AS revenue_kobo"+join+where);
     const [count,rows]=await Promise.all([
       (args.length?countQuery.bind(...args):countQuery).first(),
-      env.DB.prepare(`SELECT o.reference,o.buyer_email,o.amount_kobo,o.status,o.created_at,o.paid_at,o.provider_transaction_id,p.name,p.slug,(${reminderState}) AS reminder_status,e.created_at AS reminder_attempt_at,e.delivered_at AS reminder_sent_at`+join+where+` ORDER BY (${activity}) DESC,o.reference DESC LIMIT ? OFFSET ?`).bind(...args,limit,(page-1)*limit).all()
+      env.DB.prepare(`SELECT o.reference,o.buyer_email,o.amount_kobo,o.status,o.created_at,o.paid_at,o.provider_transaction_id,p.name,p.slug,pc.provider_status,pc.checked_at AS provider_checked_at,(${reminderState}) AS reminder_status,e.created_at AS reminder_attempt_at,e.delivered_at AS reminder_sent_at`+join+where+` ORDER BY (${activity}) DESC,o.reference DESC LIMIT ? OFFSET ?`).bind(...args,limit,(page-1)*limit).all()
     ]);
     return response({orders:rows.results||[],total:Number(count?.total||0),revenue_kobo:Number(count?.revenue_kobo||0),page,limit});
   }catch{return response({error:'orders_unavailable'},503)}
