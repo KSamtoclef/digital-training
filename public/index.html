@@ -565,7 +565,7 @@ html{scroll-padding-top:84px}body{overflow-x:hidden;padding-bottom:calc(84px + e
 <script>
 /* real-visit beacon: one per page per session; bots filtered server-side */
 (function(){try{const k='trk:'+location.pathname;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');navigator.sendBeacon('/api/track',JSON.stringify({p:location.pathname}))}catch{}})();
-function funnelEvent(kind){try{const body=JSON.stringify({kind,p:location.pathname});if(!navigator.sendBeacon('/api/track',body))fetch('/api/track',{method:'POST',body,keepalive:true}).catch(()=>{})}catch{}}
+function funnelEvent(kind,diagnostic={}){try{const body=JSON.stringify({kind,p:location.pathname,...diagnostic});if(!navigator.sendBeacon('/api/track',body))fetch('/api/track',{method:'POST',body,keepalive:true}).catch(()=>{})}catch{}}
 document.getElementById('sample-lesson').addEventListener('toggle',e=>{if(e.target.open)funnelEvent('preview_view')});
 document.querySelector('a[href="#sample-lesson"]')?.addEventListener('click',()=>{document.getElementById('sample-lesson').open=true});
 const pathname=location.pathname.replace(/\/$/,'')||'/';
@@ -709,6 +709,7 @@ async function submitCheckout(event){
   if(button.disabled)return;
   if(slug==='youtube-automation'&&!resumeReference)funnelEvent('checkout_submit');
   button.disabled=true;button.textContent='Opening secure checkout…';error.textContent='';
+  const started=performance.now();let reason='unknown';
   const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),25000);
   try{
     if(resumeReference){
@@ -720,16 +721,19 @@ async function submitCheckout(event){
       throw Error(d.message||(d.status==='processing'?'Your existing payment may still be processing. Check again before paying twice.':'Please contact support to check your previous payment.'));
     }
     const r=await fetch('/api/checkout',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({slug,email,expected_amount_kobo:info.naira*100,recovery_policy:'v3',reminder_opt_in:document.getElementById('recoveryPreference').checked}),signal:controller.signal});
-    const data=await r.json();
+    let data;try{data=await r.json()}catch(e){reason='invalid_response';throw e}
+    if(!r.ok)reason=['price_changed','checkout_not_ready','invalid_details','product_unavailable','delivery_not_ready','checkout_unavailable','test_checkout_restricted','invalid_origin','invalid_request','invalid_json','network_error','timeout','invalid_response','invalid_checkout_url','unknown'].includes(data.error)?data.error:'unknown';
+    if(r.ok&&!/^https:\/\/checkout\.paystack\.com\//.test(data.checkout_url||''))reason='invalid_checkout_url';
     if(r.status===409&&data.error==='price_changed'&&Number.isSafeInteger(data.amount_kobo)&&data.amount_kobo>0){if(slug==='youtube-automation')serverCoursePrice=data.amount_kobo/100;else serverMentorPrice=data.amount_kobo/100;applyBF();document.getElementById('modalText').textContent=info.note;throw Error(data.message)}
     if(!r.ok||!/^https:\/\/checkout\.paystack\.com\//.test(data.checkout_url||''))throw Error(data.message||'Checkout is currently unavailable.');
     const paidAmount=Number(data.amount_kobo)||info.naira*100;
     oaiqEvent('checkout_started',{type:'contents',amount:paidAmount,currency:'NGN',contents:[{id:slug,name:info.label,quantity:1,amount:paidAmount,currency:'NGN'}]});
     try{localStorage.setItem('cda_unfinished',JSON.stringify({email,slug,reference:data.reference,t:Date.now()}))}catch{}
-    if(slug==='youtube-automation')funnelEvent('checkout_redirect');
+    if(slug==='youtube-automation')funnelEvent('checkout_redirect',{elapsed_ms:Math.round(performance.now()-started)});
     window.location.assign(data.checkout_url);
   }catch(e){
-    if(slug==='youtube-automation')funnelEvent('checkout_error');
+    if(e.name==='AbortError')reason='timeout';else if(e instanceof TypeError&&reason==='unknown')reason='network_error';
+    if(slug==='youtube-automation'&&!resumeReference)funnelEvent('checkout_error',{reason,elapsed_ms:Math.round(performance.now()-started)});
     error.textContent=e.name==='AbortError'?'Checkout timed out. Check your connection and try again.':(e.message||'Unable to start checkout. Try again.');
     button.disabled=false;button.textContent='Pay ₦'+info.naira.toLocaleString();
   }finally{clearTimeout(timer);button.disabled=false;if(resumeReference)button.textContent='Check & continue payment';else button.textContent='Pay ₦'+prices[checkoutSlug].naira.toLocaleString()}
