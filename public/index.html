@@ -322,7 +322,7 @@ html{scroll-padding-top:84px}body{overflow-x:hidden;padding-bottom:calc(84px + e
 <h1>Learn to build a <span class="money">faceless YouTube channel.</span></h1>
 <p class="sub">Learn our process for choosing a niche, making faceless videos, growing an audience and working toward monetization.</p>
 <p class="hero-price" data-standard-hero hidden><s data-course-offer style="font-size:18px;color:var(--muted);margin-right:6px" data-regular-price>₦25,000</s><span data-course-price>₦2,500</span> <small>one-time</small></p>
-<section class="final-hours" data-course-offer aria-labelledby="finalHoursTitle" hidden><p class="final-kicker">CURRENT COURSE OFFER</p><h2 id="finalHoursTitle">Get the course at the displayed price</h2><div class="final-price"><span class="final-discount" data-discount-percent>90% OFF</span><s data-regular-price>₦25,000</s> <strong data-course-price>₦2,500</strong></div><div class="final-digits" role="timer" aria-label="Time remaining"><div><b data-count-part="h">--</b><small>HOURS</small></div><div><b data-count-part="m">--</b><small>MINUTES</small></div><div><b data-count-part="s">--</b><small>SECONDS</small></div></div><p class="final-note">The timer shows how long this offer remains available.</p><button class="btn lime final-buy" type="button" data-action="course">Buy the course · <span data-course-price>₦2,500</span></button><small class="final-benefits">Lifetime access • One-time payment</small></section>
+<section class="final-hours" data-course-offer aria-labelledby="finalHoursTitle" hidden><p class="final-kicker">CURRENT COURSE OFFER</p><h2 id="finalHoursTitle">Get the course at the displayed price</h2><div class="final-price"><span class="final-discount" data-discount-percent>90% OFF</span><s data-regular-price>₦25,000</s> <strong data-course-price>₦2,500</strong></div><div class="final-digits" role="timer" aria-label="Time remaining"><div><b data-count-part="h">--</b><small>HOURS</small></div><div><b data-count-part="m">--</b><small>MINUTES</small></div><div><b data-count-part="s">--</b><small>SECONDS</small></div></div><p class="final-note">Offer ends Tuesday, 8 December, at 11:59 pm WAT.</p><button class="btn lime final-buy" type="button" data-action="course">Buy the course · <span data-course-price>₦2,500</span></button><small class="final-benefits">Lifetime access • One-time payment</small></section>
 <div class="heroCtas">
 <button class="btn lime" id="heroEnroll" data-standard-hero hidden data-action="course">Buy the course · <span data-course-price>₦2,500</span></button>
 <button class="btn ghost hide" id="resumeEnrollment" type="button" style="margin-top:8px" onclick="openResume()">Continue unfinished payment</button>
@@ -580,7 +580,7 @@ if(page==='home'){
   window.addEventListener('scroll',schedulePurchaseBar,{passive:true});window.addEventListener('resize',schedulePurchaseBar);window.addEventListener('load',schedulePurchaseBar);schedulePurchaseBar();
 }
 function toggleModule(node){node.parentElement.classList.toggle('open')}
-const DEADLINES={course:'2026-12-07T00:00:00+01:00',mentor:'2026-12-07T00:00:00+01:00',dec:'2026-12-31T23:59:59+01:00'};
+const DEADLINES={course:'2026-12-09T00:00:00+01:00',mentor:'2026-12-07T00:00:00+01:00',dec:'2026-12-31T23:59:59+01:00'};
 function fmtLeft(ms){
   if(ms<=0)return 'closed';
   const s=Math.floor(ms/1000),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);
@@ -610,7 +610,7 @@ function applyBF(){
   for(const el of document.querySelectorAll('[data-course-offer]'))el.hidden=!(active&&effective===2500);
   for(const el of document.querySelectorAll('[data-standard-hero]'))el.hidden=active&&effective===2500;
   if(!active||effective!==2500)document.getElementById('offerNudge').hidden=true;
-  const mentorEffective=serverMentorPrice!==null?serverMentorPrice:(active?10000:25000);
+  const mentorEffective=serverMentorPrice!==null?serverMentorPrice:(Date.now()<Date.parse(DEADLINES.mentor)?10000:25000);
   const mentorPrice='₦'+mentorEffective.toLocaleString('en-NG');
   for(const el of document.querySelectorAll('[data-mentor-price]'))if(el.textContent!==mentorPrice)el.textContent=mentorPrice;
   const mentorInfo=prices['youtube-automation-mentorship'];
