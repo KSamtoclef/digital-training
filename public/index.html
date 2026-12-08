@@ -851,16 +851,6 @@ async function loadTestimonials(){
     }
     stripWrap.classList.remove('hide');
   }
-  const grid=document.getElementById('quoteGrid');grid.replaceChildren();
-  for(const q of items.filter(i=>i.quote)){
-    const card=el('div');card.className='quote reveal';
-    const stars=el('div','★★★★★');stars.className='stars';card.append(stars);
-    card.append(el('p','“'+q.quote+'”'));
-    const who=el('div');who.className='who';
-    const av=el('div',(q.name||'?').trim().charAt(0).toUpperCase());av.className='avatar';
-    const nm=el('div');nm.append(el('b',q.name||'Digital Training student'),el('small',q.location||'Verified purchase'));
-    who.append(av,nm);card.append(who);grid.append(card);
-  }
   observeReveals();
 }
 async function populateLearning(){
