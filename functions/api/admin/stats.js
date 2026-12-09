@@ -42,6 +42,11 @@ export const onRequestGet=async({request,env})=>{
     ]);
     const buyerEmails=await q("SELECT COUNT(DISTINCT buyer_email) AS b FROM orders WHERE status='paid' AND COALESCE(paid_at,created_at)>=? AND COALESCE(paid_at,created_at)<?").bind(s,e).first();
     const steps=await q("SELECT kind,COUNT(*) AS n FROM events WHERE bot=0 AND kind IN ('course_click','checkout_open','checkout_submit','checkout_redirect','checkout_error','preview_view') AND ts>=? AND ts<? GROUP BY kind").bind(s,e).all();
+    const paymentStatuses=await q(`SELECT COALESCE(c.provider_status,'unchecked') AS status,COUNT(*) AS n
+      FROM orders o JOIN products p ON p.id=o.product_id
+      LEFT JOIN payment_provider_checks c ON c.reference=o.reference
+      WHERE p.slug='youtube-automation' AND o.status='pending' AND o.created_at>=? AND o.created_at<?
+      GROUP BY 1 ORDER BY n DESC`).bind(s,e).all().then(r=>r.results||[]).catch(()=>null);
     const recovery=await (async()=>{try{
       const [first,final,mail,recovered]=await Promise.all([
         q(`SELECT COUNT(*) AS n ${recoveryFrom} WHERE ${initialFilter}`).first(),
@@ -58,7 +63,7 @@ export const onRequestGet=async({request,env})=>{
       .map(d=>({d,visitors:dailyVis[d]?.visitors||0,views:dailyVis[d]?.views||0,
         started:dailyOrd[d]?.started||0,paid:dailyPaid[d]?.paid||0,revenue_kobo:dailyPaid[d]?.revenue_kobo||0}));
     return response({
-      range,recovery,
+      range,recovery,pending_payment_statuses:paymentStatuses,
       totals:{
         visitors:ev?.visitors||0,views:ev?.views||0,online:online?.a||0,
         started:ord?.started||0,pending:ord?.pending||0,paid:receipts?.paid||0,cohort_paid:ord?.paid||0,failed:ord?.failed||0,
