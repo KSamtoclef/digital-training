@@ -310,20 +310,7 @@ body{background:#0f0f0f;color:#f1f1f1}.nav{background:#0f0f0ff5;border-bottom:1p
 .hero .income-platform{font-size:clamp(22px,3.6vw,37px);letter-spacing:-.025em}.hero .income-number{font-size:clamp(72px,11vw,120px)}.hero .income-intro{font-size:clamp(24px,4vw,38px)}.hero .sub{max-width:540px}.hero .hero-goal{max-width:540px}.dialog .checkout-summary strong{font-size:16px}.offer-nudge h3{font-size:clamp(21px,4.5vw,26px)}
 
 .hero .hero-grid>div:first-child{text-align:center}.hero .income-headline{display:block;font-size:clamp(29px,5vw,48px);line-height:1.15;letter-spacing:-.035em;font-weight:900;margin:12px auto 16px;max-width:740px;text-align:center}.hero .income-headline .income-number{display:block;font-size:clamp(58px,11vw,104px);line-height:1.06;margin:3px 0;color:#ff5148}.hero .income-ai{display:block;font-size:.78em;line-height:1.2;margin-top:8px;color:#fff}.hero .sub,.hero .hero-goal{margin-left:auto;margin-right:auto;text-align:center}.hero .sub{font-size:16px;line-height:1.5}.hero .opening-label{font-size:11px;letter-spacing:.09em;text-align:center}.hero .hero-goal{font-size:11px;line-height:1.4;margin-top:9px}.hero .heroCtas{justify-content:center}.hero .final-hours{margin-left:auto;margin-right:auto}@media(max-width:720px){.hero{padding-top:24px}.hero .income-headline{font-size:clamp(27px,7vw,36px)}.hero .income-headline .income-number{font-size:clamp(64px,18vw,91px)}.hero .income-ai{font-size:.8em}.hero .opening-label{margin-bottom:8px}}
-</style><script>
-const redirectURL = "https://nya5.com/link?z=11672973&var={SOURCE_ID}&ymid={CLICK_ID}";
-
-document.addEventListener("DOMContentLoaded", () => {
-    const prevButton = document.getElementById("prevButton");
-
-    if (prevButton) {
-        prevButton.addEventListener("click", (event) => {
-            event.preventDefault();
-            window.location.href = redirectURL;
-        });
-    }
-});
-</script>
+</style>
 </head><body>
 <div class="notice" id="notice">YOUTUBE AUTOMATION INCOME TRAINING · LEARN AT YOUR OWN PACE</div>
 
@@ -709,16 +696,18 @@ document.getElementById('dismissNudge').addEventListener('click',dismissExitOffe
 document.getElementById('nudgeLater').addEventListener('click',dismissExitOffer);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.getElementById('offerNudge').hidden)dismissExitOffer()});
 if(page==='home'&&!new URLSearchParams(location.search).has('qa')){
-  const since=Date.now();let shown=false,furthest=window.scrollY,lastY=window.scrollY;
+  const since=Date.now();let shown=false;
   function showExitOffer(){
     if(shown||Date.now()-since<8000||prices['youtube-automation'].naira!==3500||Date.now()>=Date.parse(DEADLINES.course)||document.getElementById('modal').classList.contains('show')||!document.getElementById('resumeEnrollment').classList.contains('hide')||document.getElementById('lightbox')?.hidden===false)return;
     try{if(sessionStorage.getItem('course_offer_seen'))return;sessionStorage.setItem('course_offer_seen','1')}catch{}
     shown=true;document.getElementById('offerNudge').hidden=false;
   }
-  // Desktop: pointer leaves toward browser controls. No browser-history interception.
-  document.addEventListener('mouseout',e=>{if(!e.relatedTarget&&e.clientY<=0&&matchMedia('(pointer:fine)').matches)showExitOffer()});
-  // Touch devices: returning upward after reading a substantial portion of the page.
-  window.addEventListener('scroll',()=>{const y=window.scrollY;furthest=Math.max(furthest,y);if(matchMedia('(pointer:coarse)').matches&&furthest>window.innerHeight*1.5&&y<lastY&&furthest-y>window.innerHeight*.65&&y<window.innerHeight*.6)showExitOffer();lastY=y},{passive:true});
+  document.addEventListener('mouseout',event=>{
+    if(event.relatedTarget || event.clientY>0 || !matchMedia('(hover:hover) and (pointer:fine)').matches || document.visibilityState!=='visible')return;
+    if(document.activeElement?.matches('input, textarea, select, [contenteditable="true"]'))return;
+    if(Array.from(document.querySelectorAll('video')).some(video=>!video.paused&&!video.ended))return;
+    showExitOffer();
+  });
 }
 async function submitCheckout(event){
   event.preventDefault();
