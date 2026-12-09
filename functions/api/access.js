@@ -15,11 +15,13 @@ export const onRequestGet=async({request,env,waitUntil})=>{
   try{
     const result=await verifyAndFulfill(env,ref);
     if(result.status!=='paid')return response({status:result.status});
-    const telegram_channel_url=await paidChannelLink(env);
     waitUntil(dispatchPurchaseEmail(env,ref));
-    const item=await env.DB.prepare(
-      "SELECT p.name,p.type,p.resource_url,o.amount_kobo FROM orders o JOIN products p ON p.id=o.product_id WHERE o.reference=?"
-    ).bind(ref).first();
+    const [telegram_channel_url,item]=await Promise.all([
+      paidChannelLink(env),
+      env.DB.prepare(
+        "SELECT p.name,p.type,p.resource_url,o.amount_kobo FROM orders o JOIN products p ON p.id=o.product_id WHERE o.reference=?"
+      ).bind(ref).first()
+    ]);
     const url=item?.type==='mentorship'
       ? await mentorshipTarget(env,item)
       : deliveryUrlFor(item||{});

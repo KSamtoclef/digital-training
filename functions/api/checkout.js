@@ -25,12 +25,12 @@ export const onRequestPost = async ({ request, env }) => {
     return response({error:'delivery_not_ready',message:'Access for this product is not yet ready.'},503);
   }
   let amountKobo=effectiveCoursePrice(item);
-  try{
+  if(item.slug!=='youtube-automation'&&item.slug!=='youtube-automation-mentorship')try{
     const sr=await env.DB.prepare("SELECT key,value FROM site_settings WHERE key IN ('bf_start','bf_end','bf_price_kobo')").all();
     const s2={};for(const r of (sr.results||[]))s2[r.key]=String(r.value||'').trim();
     const bp=Number(s2.bf_price_kobo||0);
     const st=Date.parse(s2.bf_start||'');const en=Date.parse(s2.bf_end||'');
-    if(!['youtube-automation','youtube-automation-mentorship'].includes(item.slug)&&bp>=1000&&!isNaN(st)&&!isNaN(en)&&Date.now()>=st&&Date.now()<=en)amountKobo=bp;
+    if(bp>=1000&&!isNaN(st)&&!isNaN(en)&&Date.now()>=st&&Date.now()<=en)amountKobo=bp;
   }catch{}
   // Never initialize a transaction at a price different from the one the buyer saw.
   const expected=body.expected_amount_kobo;

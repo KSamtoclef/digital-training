@@ -672,6 +672,13 @@ let checkoutSlug='youtube-automation';
 let resumeReference='';
 applyBF();refreshPrices();setInterval(refreshPrices,30000);window.addEventListener('focus',refreshPrices);
 async function beginEnroll(slug){
+  if(!document.getElementById('paystackPreconnect')){
+    const link=document.createElement('link');
+    link.id='paystackPreconnect';
+    link.rel='preconnect';
+    link.href='https://checkout.paystack.com';
+    document.head.append(link);
+  }
   document.getElementById('offerNudge').hidden=true;
   resumeReference='';
   applyBF();
@@ -720,14 +727,14 @@ async function submitCheckout(event){
   if(button.disabled)return;
   if(slug==='youtube-automation'&&!resumeReference)funnelEvent('checkout_submit');
   button.disabled=true;button.textContent='Opening secure checkout…';error.textContent='';
-  const started=performance.now();let reason='unknown';
+  const started=performance.now();let reason='unknown',navigating=false;
   const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),25000);
   try{
     if(resumeReference){
       const r=await fetch('/api/resume-payment',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({reference:resumeReference,email}),signal:controller.signal});
       const d=await r.json();
-      if(d.status==='paid'){window.location.assign('/payment?reference='+encodeURIComponent(d.reference));return}
-      if(d.status==='resume'){window.location.assign(d.checkout_url);return}
+      if(d.status==='paid'){window.location.assign('/payment?reference='+encodeURIComponent(d.reference));navigating=true;return}
+      if(d.status==='resume'){window.location.assign(d.checkout_url);navigating=true;return}
       if(d.status==='retry'&&prices[d.slug]){resumeReference='';beginEnroll(d.slug);error.textContent='Your previous payment was not completed. Review the amount and try again.';return}
       throw Error(d.message||(d.status==='processing'?'Your existing payment may still be processing. Check again before paying twice.':'Please contact support to check your previous payment.'));
     }
@@ -742,13 +749,21 @@ async function submitCheckout(event){
     try{localStorage.setItem('cda_unfinished',JSON.stringify({email,slug,reference:data.reference,t:Date.now()}))}catch{}
     if(slug==='youtube-automation')funnelEvent('checkout_redirect',{elapsed_ms:Math.round(performance.now()-started)});
     window.location.assign(data.checkout_url);
+    navigating=true;
   }catch(e){
     if(e.name==='AbortError')reason='timeout';else if(e instanceof TypeError&&reason==='unknown')reason='network_error';
     if(slug==='youtube-automation'&&!resumeReference)funnelEvent('checkout_error',{reason,elapsed_ms:Math.round(performance.now()-started)});
     error.textContent=e.name==='AbortError'?'Checkout timed out. Check your connection and try again.':(e.message||'Unable to start checkout. Try again.');
     button.disabled=false;button.textContent='Pay ₦'+info.naira.toLocaleString();
-  }finally{clearTimeout(timer);button.disabled=false;if(resumeReference)button.textContent='Check & continue payment';else button.textContent='Pay ₦'+prices[checkoutSlug].naira.toLocaleString()}
+  }finally{clearTimeout(timer);if(!navigating){button.disabled=false;if(resumeReference)button.textContent='Check & continue payment';else button.textContent='Pay ₦'+prices[checkoutSlug].naira.toLocaleString()}}
 }
+window.addEventListener('pageshow',event=>{
+  if(event.persisted){
+    const button=document.getElementById('payButton');
+    button.disabled=false;
+    button.textContent=resumeReference?'Check & continue payment':'Pay ₦'+prices[checkoutSlug].naira.toLocaleString('en-NG');
+  }
+});
 function unfinishedGet(){try{const u=JSON.parse(localStorage.getItem('cda_unfinished')||'null');return u&&u.email&&u.slug&&Date.now()-u.t<172800000?u:null}catch{return null}}
 function unfinishedClear(){try{localStorage.removeItem('cda_unfinished')}catch{}}
 function openResume(ref){const u=unfinishedGet();ref=ref||u?.reference;if(!/^(?:dtg|cda)-[a-f0-9]{30}$/.test(ref||''))return;beginEnroll(u?.slug&&prices[u.slug]?u.slug:'youtube-automation');resumeReference=ref;document.getElementById('checkoutSummary').hidden=true;document.getElementById('modalText').hidden=false;document.getElementById('modalTitle').textContent='Continue your payment';document.getElementById('modalText').textContent='Enter the email used at checkout. We’ll check your payment first.';document.getElementById('buyerEmail').value=u?.reference===ref?u.email:'';document.getElementById('payButton').textContent='Check & continue payment'}
