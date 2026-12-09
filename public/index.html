@@ -340,7 +340,7 @@ body{background:#0f0f0f;color:#f1f1f1}.nav{background:#0f0f0ff5;border-bottom:1p
 <section class="final-hours" data-course-offer aria-labelledby="finalHoursTitle" hidden><p class="final-kicker">CURRENT COURSE OFFER</p><h2 id="finalHoursTitle">Get our secret method today</h2><div class="final-price"><span class="final-discount" data-discount-percent>80% OFF</span><s data-regular-price>₦25,000</s> <strong data-course-price>₦5,000</strong></div><div class="final-digits" role="timer" aria-label="Time remaining"><div><b data-count-part="d">--</b><small>DAYS</small></div><div><b data-count-part="h">--</b><small>HOURS</small></div><div><b data-count-part="m">--</b><small>MINUTES</small></div><div><b data-count-part="s">--</b><small>SECONDS</small></div></div><p class="final-note">Offer ends Tuesday, 15 December, at 11:59 pm WAT.</p><button class="btn lime final-buy" type="button" data-action="course">Get the Secret Method for <span data-course-price>₦5,000</span></button><small class="final-benefits">Lifetime access • One-time payment</small></section>
 <div class="heroCtas">
 <button class="btn lime" id="heroEnroll" data-standard-hero hidden data-action="course">Get the Secret Method for <span data-course-price>₦5,000</span></button>
-<button class="btn ghost hide" id="resumeEnrollment" type="button" style="margin-top:8px" onclick="openResume()">Continue unfinished payment</button>
+<button class="btn ghost hide" id="resumeEnrollment" type="button" style="margin-top:8px" onclick="openResume()">Continue payment</button>
 </div>
 <p class="hero-benefits" data-standard-hero hidden>One payment. Access to all six modules.</p>
 <p class="hero-payment">Bank transfer · OPay · Card · USSD</p>
@@ -547,7 +547,8 @@ body{background:#0f0f0f;color:#f1f1f1}.nav{background:#0f0f0ff5;border-bottom:1p
 
 <div class="sticky" id="sticky" hidden><div class="sticky-row">
 <p>YouTube Automation Income Course<br><span style="color:var(--gold)"><span data-course-price>₦5,000</span> one-time</span></p>
-<button class="btn lime" data-action="course">Get the Course</button>
+<button class="btn lime" id="stickyEnroll" data-action="course">Get the Course</button>
+<button class="btn lime hide" id="stickyResume" type="button" onclick="openResume()">Continue payment</button>
 </div></div>
 
 <aside class="offer-nudge" id="offerNudge" aria-labelledby="exitOfferTitle" hidden><button type="button" class="dismiss" id="dismissNudge" aria-label="Dismiss offer">×</button><p class="exit-kicker">COURSE OFFER</p><h3 id="exitOfferTitle">Want our AI-powered YouTube workflow?</h3><div class="nudge-price"><s data-regular-price>₦25,000</s><strong data-course-price>₦5,000</strong><span class="discount" data-discount-percent>80% OFF</span></div><button type="button" class="btn lime" id="nudgeBuy" data-action="course">Yes, Get the Secret Method</button><p>One-time payment · Lifetime access</p><button type="button" class="exit-later" id="nudgeLater">Not now</button></aside>
@@ -759,13 +760,26 @@ async function submitCheckout(event){
 }
 window.addEventListener('pageshow',event=>{
   if(event.persisted){
+    updateResumeButtons();
     const button=document.getElementById('payButton');
     button.disabled=false;
     button.textContent=resumeReference?'Check & continue payment':'Pay ₦'+prices[checkoutSlug].naira.toLocaleString('en-NG');
   }
 });
 function unfinishedGet(){try{const u=JSON.parse(localStorage.getItem('cda_unfinished')||'null');return u&&u.email&&u.slug&&Date.now()-u.t<172800000?u:null}catch{return null}}
-function unfinishedClear(){try{localStorage.removeItem('cda_unfinished')}catch{}}
+function updateResumeButtons(){
+  const hasReference=/^(?:dtg|cda)-[a-f0-9]{30}$/.test(unfinishedGet()?.reference||'');
+  document.getElementById('resumeEnrollment').classList.toggle('hide',!hasReference);
+  document.getElementById('stickyResume').classList.toggle('hide',!hasReference);
+  document.getElementById('stickyEnroll').classList.toggle('hide',hasReference);
+}
+window.addEventListener('storage',event=>{
+  if(event.key==='cda_unfinished'||event.key===null)updateResumeButtons();
+});
+function unfinishedClear(){
+  try{localStorage.removeItem('cda_unfinished')}catch{}
+  updateResumeButtons();
+}
 function openResume(ref){const u=unfinishedGet();ref=ref||u?.reference;if(!/^(?:dtg|cda)-[a-f0-9]{30}$/.test(ref||''))return;beginEnroll(u?.slug&&prices[u.slug]?u.slug:'youtube-automation');resumeReference=ref;document.getElementById('checkoutSummary').hidden=true;document.getElementById('modalText').hidden=false;document.getElementById('modalTitle').textContent='Continue your payment';document.getElementById('modalText').textContent='Enter the email used at checkout. We’ll check your payment first.';document.getElementById('buyerEmail').value=u?.reference===ref?u.email:'';document.getElementById('payButton').textContent='Check & continue payment'}
 function showFinishButton(){const ref=new URLSearchParams(location.search).get('reference')||unfinishedGet()?.reference,b=document.getElementById('paymentFinish');if(!b||!/^(?:dtg|cda)-[a-f0-9]{30}$/.test(ref||''))return;b.href='/#resume='+encodeURIComponent(ref);b.classList.remove('hide')}
 function showPaymentTelegram(data){const tb=document.getElementById('paymentTelegram');const channel=typeof data?.telegram_channel_url==='string'&&data.telegram_channel_url.startsWith('https://t.me/')?data.telegram_channel_url:'';const support=cfg.community?.telegram_personal_url||'https://t.me/clefdigital';tb.href=channel||support;tb.target='_blank';tb.rel='noopener noreferrer';tb.textContent=channel?'Join our Telegram channel →':'Need help? Contact us';tb.classList.remove('hide')}
@@ -963,7 +977,7 @@ function observeReveals(){
 })();
 if(page==='payment')verifyPayment();
 if(page==='learning')populateLearning();
-if(page==='home'){const u=unfinishedGet();if(u?.reference)document.getElementById('resumeEnrollment').classList.remove('hide');const ref=new URLSearchParams(location.hash.slice(1)).get('resume');if(ref){history.replaceState(null,'',location.pathname+location.search);openResume(ref)}}
+if(page==='home'){updateResumeButtons();const ref=new URLSearchParams(location.hash.slice(1)).get('resume');if(ref){history.replaceState(null,'',location.pathname+location.search);openResume(ref)}}
 if(page==='home'){
   if('IntersectionObserver'in window){const observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){observer.disconnect();loadTestimonials()}},{rootMargin:'500px'});observer.observe(document.getElementById('results'))}
   else loadTestimonials();

@@ -44,7 +44,7 @@
       <div class="tiles" id="metrics"></div>
       <div class="card" style="margin-bottom:12px"><div class="rowhead"><h2>Course checkout funnel</h2></div><div class="activity-metrics" id="checkoutSteps" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr))"></div><small class="muted">Events in the selected date range. Repeat attempts count separately.</small></div>
       <div class="card" style="margin-bottom:12px"><div class="rowhead"><h2>Pending course payments by Paystack status</h2></div><div class="activity-metrics" id="pendingPaymentStatuses" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr))"></div><small class="muted">Uses the latest stored check for orders started in the selected date range.</small></div>
-      <div class="card" style="margin-bottom:12px"><div class="rowhead"><h2>Checkout recovery</h2><small id="recoveryStatus" class="muted"></small></div><div class="activity-metrics" id="recoveryMetrics" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr))"></div><small class="muted">All-time email totals. Recovered payments are purchases within 3 days of a reminder; sent means accepted by the email provider.</small></div>
+      <div class="card" style="margin-bottom:12px"><div class="rowhead"><h2>Checkout recovery</h2><small id="recoveryStatus" class="muted"></small></div><div class="activity-metrics" id="recoveryMetrics" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr))"></div><small class="muted">Sent emails and paid orders follow the selected date range. Paid orders count when the same buyer purchases the same product within 3 days of a reminder. Queued and failed totals are all-time.</small></div>
       <div class="dashboard-grid">
       <div class="card" id="statsCard">
         <div id="hourSection" class="hide">
@@ -116,6 +116,6 @@
     <div class="foot" id="orderActions"></div>
   </div>
 </div>
-<script src="/admin/admin.js?v=funnel8" defer></script>
+<script src="/admin/admin.js?v=funnel9" defer></script>
 </body>
 </html>

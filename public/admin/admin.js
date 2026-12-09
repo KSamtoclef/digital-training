@@ -149,7 +149,7 @@ function renderStats(d){
   });
   $('pendingPaymentStatuses')?.replaceChildren(...(statusCards.length ? statusCards :
     [make('span', statuses ? 'No pending course payments in this range.' : 'Payment status data unavailable.', 'muted')]));
-  const recovery=d.recovery;$('recoveryStatus').textContent=recovery?(recovery.enabled?'Enabled · every 5 min':'Disabled'):'Unavailable';$('recoveryMetrics').replaceChildren(...(recovery?[['First scheduled',recovery.first],['Final eligible',recovery.final],['Queued',recovery.queued],['Sent',recovery.sent],['Failed',recovery.failed],['Recovered',recovery.recovered],['Recovered revenue','₦'+(recovery.revenue_kobo/100).toLocaleString('en-NG')]]:[]).map(([label,value])=>{const node=make('div',undefined,'activity-metric');node.append(make('span',label),make('b',String(value)));return node}));
+  const recovery=d.recovery;$('recoveryStatus').textContent=recovery?(recovery.enabled?'Enabled · every 5 min':'Disabled'):'Unavailable';$('recoveryMetrics').replaceChildren(...(recovery?[['First scheduled',recovery.first],['Final eligible',recovery.final],['Queued',recovery.queued],['Sent in range',recovery.sent_in_range??'—'],['Failed',recovery.failed],['Paid after reminder',recovery.recovered],['Revenue after reminder','₦'+(recovery.revenue_kobo/100).toLocaleString('en-NG')]]:[]).map(([label,value])=>{const node=make('div',undefined,'activity-metric');node.append(make('span',label),make('b',String(value)));return node}));
   const pr=d.prev;
   const short={today:'today',yesterday:'yesterday','7d':'7 days',all:'all time'}[d.range]||'today';
   $('statsUpdated').textContent='Updated '+new Intl.DateTimeFormat('en-NG',{timeZone:'Africa/Lagos',hour:'2-digit',minute:'2-digit'}).format(new Date())+' WAT';

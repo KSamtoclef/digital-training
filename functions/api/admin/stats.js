@@ -48,12 +48,13 @@ export const onRequestGet=async({request,env})=>{
       WHERE p.slug='youtube-automation' AND o.status='pending' AND o.created_at>=? AND o.created_at<?
       GROUP BY 1 ORDER BY n DESC`).bind(s,e).all().then(r=>r.results||[]).catch(()=>null);
     const recovery=await (async()=>{try{
-      const [first,final,mail,recovered]=await Promise.all([
+      const [first,final,mail,recovered,sentInRange]=await Promise.all([
         q(`SELECT COUNT(*) AS n ${recoveryFrom} WHERE ${initialFilter}`).first(),
         Date.now()<COURSE_OFFER_END?q(`SELECT COUNT(*) AS n ${recoveryFrom} WHERE ${finalFilter}`).first():{n:0},
         q("SELECT SUM(status='sent') AS sent,SUM(status='failed') AS failed,SUM(status='queued') AS queued FROM email_outbox WHERE kind IN ('checkout_reminder','checkout_final')").first(),
-        q("SELECT COUNT(*) AS n,COALESCE(SUM(o.amount_kobo),0) AS revenue_kobo FROM orders o WHERE o.status='paid' AND EXISTS(SELECT 1 FROM email_outbox e JOIN orders x ON x.reference=e.related_reference WHERE e.kind IN ('checkout_reminder','checkout_final') AND e.status='sent' AND e.delivered_at<=o.paid_at AND e.delivered_at>=datetime(o.paid_at,'-3 days') AND lower(x.buyer_email)=lower(o.buyer_email) AND x.product_id=o.product_id)").first()
-      ]);return {first:first.n,final:final.n,sent:mail.sent||0,failed:mail.failed||0,queued:mail.queued||0,recovered:recovered.n,revenue_kobo:recovered.revenue_kobo,final_at:new Date(FINAL_START).toISOString(),enabled:env.RECOVERY_REMINDERS_ENABLED==='true'};
+        q("SELECT COUNT(*) AS n,COALESCE(SUM(o.amount_kobo),0) AS revenue_kobo FROM orders o WHERE o.status='paid' AND o.paid_at>=? AND o.paid_at<? AND EXISTS(SELECT 1 FROM email_outbox e JOIN orders x ON x.reference=e.related_reference WHERE e.kind IN ('checkout_reminder','checkout_final') AND e.status='sent' AND e.delivered_at<=o.paid_at AND e.delivered_at>=datetime(o.paid_at,'-3 days') AND lower(x.buyer_email)=lower(o.buyer_email) AND x.product_id=o.product_id)").bind(s,e).first(),
+        q("SELECT COUNT(*) AS n FROM email_outbox WHERE status='sent' AND kind IN ('checkout_reminder','checkout_final') AND delivered_at>=? AND delivered_at<?").bind(s,e).first()
+      ]);return {first:first.n,final:final.n,sent:mail.sent||0,failed:mail.failed||0,queued:mail.queued||0,sent_in_range:sentInRange.n,recovered:recovered.n,revenue_kobo:recovered.revenue_kobo,final_at:new Date(FINAL_START).toISOString(),enabled:env.RECOVERY_REMINDERS_ENABLED==='true'};
     }catch{return null}})();
     const paidBuyers=buyerEmails?.b||0,newBuyers=nb?.n||0;
     const dailyVis={};for(const r of (dVis.results||[]))dailyVis[r.d]={visitors:r.visitors,views:r.views};
