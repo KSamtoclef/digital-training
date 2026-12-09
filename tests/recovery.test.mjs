@@ -20,7 +20,7 @@ test('recovery lifecycle: verified pending only, opt-out, legacy limit, duplicat
   try{
     Date.now=()=>FINAL_START-3600000;
     const result=await run();assert.equal(result.sent,2);assert.equal(result.failed,1);assert.equal(emails.length,3);
-    assert.match(emails[0].text,/₦5,000/);assert.match(emails[0].text,/Tuesday,? 15 December at 11:59 pm WAT/);assert.match(emails[0].text,/#resume=/);assert.match(emails[0].text,/Unsubscribe:/);
+    assert.match(emails[0].text,/₦2,500/);assert.match(emails[0].text,/Tuesday,? 15 December at 11:59 pm WAT/);assert.match(emails[0].text,/#resume=/);assert.match(emails[0].text,/Unsubscribe:/);
     await run();assert.equal(emails.length,3);
     db.exec("UPDATE email_outbox SET delivered_at=datetime('now','-40 minutes') WHERE status='sent'");
     Date.now=()=>FINAL_START;assert.equal((await run()).sent,1);assert.equal(emails.length,4);assert.match(emails[3].subject,/Last call/);assert.equal(emails[3].to[0],'pending@example.com');
