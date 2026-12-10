@@ -17,7 +17,7 @@ Digital Training sells educational digital resources through a Cloudflare Pages 
 
 ## AI Digital Marketing guide
 
-The storefront sells **The Complete Beginner’s Guide to AI Digital Marketing**, an **89-page PDF ebook by Digital Training**. The regular price is **₦10,000 (1,000,000 kobo)**. A fixed **80% discount to ₦2,000 (200,000 kobo)** runs through **10 December 2026, 11:59 p.m. Africa/Lagos**. At `2026-12-10T23:00:00.000Z` the storefront, catalog, reminders, and new checkouts switch to the regular price. The countdown never resets per visitor. Previously initialized promotional payments remain verifiable at their original order amount. The cover and guide use Digital Training branding; the seller’s lifestyle media are retained. The sales page makes no guaranteed earnings claims.
+The storefront sells **The Complete Beginner’s Guide to AI Digital Marketing**, an **89-page PDF ebook by Digital Training**. The regular price is **₦10,000 (1,000,000 kobo)**. A fixed **80% discount to ₦2,000 (200,000 kobo)** runs through **12 December 2026, 11:59 p.m. Africa/Lagos**. At `2026-12-12T23:00:00.000Z` the storefront, catalog, reminders, and new checkouts switch to the regular price. The countdown never resets per visitor. Previously initialized promotional payments remain verifiable at their original order amount. The cover and guide use Digital Training branding; the seller’s lifestyle media are retained. The sales page makes no guaranteed earnings claims.
 
 The product is distinct from older course purchases:
 

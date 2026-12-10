@@ -22,10 +22,10 @@ function checkoutRequest(expected){
 }
 
 test('guide price changes at the fixed Lagos deadline regardless of the stored rollout price',()=>{
-  assert.equal(new Date(GUIDE_OFFER_END).toISOString(),'2026-12-10T23:00:00.000Z');
+  assert.equal(new Date(GUIDE_OFFER_END).toISOString(),'2026-12-12T23:00:00.000Z');
   for(const price_kobo of [200000,1000000])for(const [offset,amount,active] of [[-1,200000,true],[0,1000000,false],[1,1000000,false]]){
     assert.equal(effectiveCoursePrice({slug,price_kobo},GUIDE_OFFER_END+offset),amount);
-    assert.deepEqual(guideOfferDetails(GUIDE_OFFER_END+offset),{regular_price_kobo:1000000,offer_price_kobo:200000,offer_ends_at:'2026-12-10T23:00:00.000Z',offer_active:active});
+    assert.deepEqual(guideOfferDetails(GUIDE_OFFER_END+offset),{regular_price_kobo:1000000,offer_price_kobo:200000,offer_ends_at:'2026-12-12T23:00:00.000Z',offer_active:active});
   }
 });
 
@@ -38,7 +38,7 @@ test('catalog and status expose the same current price and canonical offer metad
       const res=await catalog({env});assert.equal(res.status,200);assert.equal(res.headers.get('cache-control'),'no-store');
       const product=(await res.json()).products.find(p=>p.slug===slug);
       assert.equal(product.price.amount_kobo,amount);assert.equal(product.regular_price_kobo,1000000);
-      assert.equal(product.offer_price_kobo,200000);assert.equal(product.offer_active,active);assert.equal(product.offer_ends_at,'2026-12-10T23:00:00.000Z');
+      assert.equal(product.offer_price_kobo,200000);assert.equal(product.offer_active,active);assert.equal(product.offer_ends_at,'2026-12-12T23:00:00.000Z');
       const state=await (await status({env})).json();assert.equal(state.accepting_payments,true);
       assert.deepEqual(state.guide_offer,{...guideOfferDetails(now),price:product.price});
     }
@@ -80,7 +80,7 @@ test('a legitimate promotional order still fulfills at its original amount after
 test('guide reminders advertise the fixed discount only while it remains available',()=>{
   const product={slug,price_kobo:200000,policy_version:3};
   const before=reminderContent(product,'https://example.com/resume',GUIDE_OFFER_END-1);
-  assert.match(before.text,/₦2,000/);assert.match(before.text,/80% off/);assert.match(before.text,/₦10,000/);assert.match(before.text,/Thursday,? 10 December at 11:59 pm WAT/);
+  assert.match(before.text,/₦2,000/);assert.match(before.text,/80% off/);assert.match(before.text,/₦10,000/);assert.match(before.text,/Saturday,? 12 December at 11:59 pm WAT/);
   const after=reminderContent(product,'https://example.com/resume',GUIDE_OFFER_END);
   assert.match(after.text,/The promotional offer has ended\. The guide is now ₦10,000\./);assert.doesNotMatch(after.text,/₦2,000|80% off/);
 });
