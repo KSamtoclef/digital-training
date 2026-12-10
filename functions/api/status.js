@@ -14,10 +14,10 @@ export const onRequestGet=async({env})=>{
     }catch{}
     try{
       const course=await env.DB.prepare(
-        "SELECT resource_url FROM products WHERE slug='youtube-automation' AND status='published'"
+        "SELECT type,resource_url FROM products WHERE slug IN ('ai-digital-marketing-guide','youtube-automation') AND status='published' ORDER BY (slug='ai-digital-marketing-guide') DESC LIMIT 1"
       ).first();
       catalog=Boolean(course);
-      delivery=Boolean(deliveryUrlFor({...course,type:'course'}));
+      delivery=Boolean(deliveryUrlFor(course))&&(course?.type!=='ebook'||Boolean(env.EMAIL_FROM&&env.RESEND_API_KEY));
     }catch{}
     try{
       const mentor=await env.DB.prepare(

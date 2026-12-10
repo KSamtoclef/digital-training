@@ -13,12 +13,13 @@ export const recoveryFrom='FROM orders o JOIN checkout_recovery r ON r.reference
 
 // The price and deadline come from the same rule as checkout, not the old order amount.
 export function reminderContent(product,link,now=Date.now(),unsubscribe='',final=false){
+  const ebook=product.slug==='ai-digital-marketing-guide';
   const mentor=product.slug==='youtube-automation-mentorship',course=product.slug==='youtube-automation';
   const weekend=course&&now<COURSE_OFFER_END;
   const price='₦'+(effectiveCoursePrice(product,now)/100).toLocaleString('en-NG');
   const subject=final&&weekend?`Last call: ${price} offer ends tonight` : weekend?`Don't miss the ${price} ${mentor?'mentorship':'YouTube course'} offer`:'Your Digital Training enrollment is still unfinished';
-  const intro=weekend?`Don't miss your chance to ${mentor?'get personal YouTube guidance':'start learning YouTube automation'} for just ${price}.`:`Ready to ${mentor?'get personal YouTube guidance':'start your faceless YouTube journey'}?`;
-  const value=mentor?'Get direct, one-on-one guidance and practical feedback on building your channel.':'Get our full step-by-step faceless YouTube course and learn the methods behind our own channels’ earnings. Work towards your first $1,000 with practical skills and lifetime access. Results vary.';
+  const intro=ebook?'Finish getting your AI Digital Marketing Guide.':weekend?`Don't miss your chance to ${mentor?'get personal YouTube guidance':'start learning YouTube automation'} for just ${price}.`:`Ready to ${mentor?'get personal YouTube guidance':'start your faceless YouTube journey'}?`;
+  const value=ebook?'Learn how to create content, build digital products, and market them online. Your PDF access link is sent by email after payment.':mentor?'Get direct, one-on-one guidance and practical feedback on building your channel.':'Get our full step-by-step faceless YouTube course and learn the methods behind our own channels’ earnings. Work towards your first $1,000 with practical skills and lifetime access. Results vary.';
   const offer=weekend?`Course offer ends ${courseDeadline} WAT. After that, the price returns to ₦${(effectiveCoursePrice(product,COURSE_OFFER_END)/100).toLocaleString('en-NG')}.`:'Check the current price before completing payment.';
   const help='Payment issue? Contact us on Telegram.';
   const footer=product.policy_version===1?'You requested this single reminder. If you already paid, do not pay again.':'If you already paid, do not pay again.';

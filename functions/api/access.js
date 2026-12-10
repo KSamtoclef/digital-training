@@ -19,7 +19,7 @@ export const onRequestGet=async({request,env,waitUntil})=>{
     const [telegram_channel_url,item]=await Promise.all([
       paidChannelLink(env),
       env.DB.prepare(
-        "SELECT p.name,p.type,p.resource_url,o.amount_kobo FROM orders o JOIN products p ON p.id=o.product_id WHERE o.reference=?"
+        "SELECT p.slug,p.name,p.type,p.resource_url,o.amount_kobo FROM orders o JOIN products p ON p.id=o.product_id WHERE o.reference=?"
       ).bind(ref).first()
     ]);
     const url=item?.type==='mentorship'
@@ -29,7 +29,7 @@ export const onRequestGet=async({request,env,waitUntil})=>{
     return response({
       status:'paid',
       redirect_ready:true,
-      product:{name:item.name,type:item.type,amount_kobo:Number(item.amount_kobo)||0},
+      product:{slug:item.slug,name:item.name,type:item.type,amount_kobo:Number(item.amount_kobo)||0},
       redirect_url:url,
       telegram_channel_url
     });

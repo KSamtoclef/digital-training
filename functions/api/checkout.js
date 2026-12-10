@@ -24,8 +24,11 @@ export const onRequestPost = async ({ request, env }) => {
   if(!deliverable){
     return response({error:'delivery_not_ready',message:'Access for this product is not yet ready.'},503);
   }
+  if(item.type==='ebook'&&(!env.RESEND_API_KEY||!env.EMAIL_FROM)){
+    return response({error:'delivery_not_ready',message:'Email delivery is being configured.'},503);
+  }
   let amountKobo=effectiveCoursePrice(item);
-  if(item.slug!=='youtube-automation'&&item.slug!=='youtube-automation-mentorship')try{
+  if(item.slug!=='ai-digital-marketing-guide'&&item.slug!=='youtube-automation'&&item.slug!=='youtube-automation-mentorship')try{
     const sr=await env.DB.prepare("SELECT key,value FROM site_settings WHERE key IN ('bf_start','bf_end','bf_price_kobo')").all();
     const s2={};for(const r of (sr.results||[]))s2[r.key]=String(r.value||'').trim();
     const bp=Number(s2.bf_price_kobo||0);
