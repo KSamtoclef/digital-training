@@ -1,57 +1,49 @@
-# Clef Digital Academy
+# Digital Training
 
-An independent digital education platform owned and operated under the Clef Digital brand.
+Digital Training sells educational digital resources through a Cloudflare Pages storefront.
 
-## Website
+## Production
 
-**New Cloudflare Pages project:** https://clef-digital-academy.pages.dev
-
-- GitHub repo: `KSamtoclef/clef-digital-academy`
+- Website: https://voicefornigeria.com
+- Alternate storefront: https://digital-training.pages.dev
+- Repository: `KSamtoclef/digital-training`
+- Cloudflare Pages project: `digital-training`
 - Production branch: `main`
-- Pages build output: `public`
-- Project: `clef-digital-academy`
-- Previous proof-of-concept Worker: `clef-digital-academy` under the original account workers.dev hostname; superseded by the separate `pages.dev` address.
+- Output directory: `public`
+- API: Cloudflare Pages Functions in `functions/`, with shared helpers in `lib/`
+- Payments: Paystack, verified server-side before access is granted
+- Purchase email: Resend using the verified `mail.voicefornigeria.com` sending domain
+- Data: the existing `DB` D1 binding
 
-## Current status
+## AI Digital Marketing guide
 
-**PRELAUNCH.** The course sales page, catalog, mentorship page, member login interface, and admin interface are deployed. Server-side Paystack initialization, payment verification, webhook processing, access checks and email delivery have been coded. However, **Paystack secrets, transactional email, course Google Drive resource, and verified admin email are not configured**, so checkout and admin remain disabled. No successful live payment or end-to-end delivery has been tested.
+The storefront is prepared for **The Complete Beginner’s Guide to AI Digital Marketing**, an **89-page PDF ebook by Agams Digital**, priced at **₦2,000 (200,000 kobo)**. The original cover and the seller’s lifestyle media are retained. The sales page makes no guaranteed earnings claims.
 
-## Offers
+The product is distinct from older course purchases:
 
-| Product | Price | Status |
-| --- | ---: | --- |
-| YouTube Automation self-paced video course | ₦5,000 | Prelaunch |
-| Live YouTube Automation mentorship | ₦25,000 | Applications not yet open |
+- Product ID: `ai-digital-marketing-guide-2026`
+- Slug: `ai-digital-marketing-guide`
+- Type: `ebook`
+- Migration: `migrations/0012_ai_marketing_guide.sql`
 
-## Deployments
+The migration creates a draft without a delivery URL. Activation requires setting the verified buyer-accessible PDF URL in the production `products` record and publishing that product. Keep the paid content and delivery URL out of this public source repository. Retire older products by changing their publication status, while retaining their records, orders, enrollments and delivery URLs for existing buyers.
 
-Cloudflare Pages is configured to deploy changes pushed to `main` from this GitHub repository. The `public/` directory is the project output. For local preview of the existing Workers build:
+## Delivery and verification
+
+The checkout endpoint requires a published product and configured delivery destination. For the ebook it also requires transactional email configuration. Successful Paystack verification must match the order reference, amount, currency, buyer email, and live/test domain. Verified success creates an enrollment and queues a purchase email with a stable idempotency key. A locally failed initialization can recover after the provider confirms payment; refunded orders cannot be fulfilled.
+
+`/api/access` verifies the payment before returning the buyer’s resource link. The purchase email contains the PDF link. The scheduled recovery endpoint also reconciles pending payments and retries queued or failed purchase emails. An outbox status of `sent` records provider acceptance; use Resend delivery events to confirm downstream delivery. A real paid checkout remains a separate production acceptance check.
+
+Promotional checkout reminders require a published product and the buyer’s opt-in. Retiring the YouTube products stops their promotional reminders while preserving transaction reconciliation and purchase email retries. Existing lead follow-ups also stop when their original product is no longer published. Ad campaign state is managed separately; publishing this site does not resume advertising.
+
+## Development and deployment
+
+Changes pushed to `main` deploy through the existing Cloudflare Pages integration. Do not use `npm run deploy` for Pages: that script targets the legacy Worker configuration.
+
+Run the focused server checks with:
 
 ```sh
-npm install
-npm run dev
+node --test tests/purchase-delivery.test.mjs tests/checkout-callback.test.mjs tests/ads-tracking.test.mjs tests/recovery.test.mjs
 ```
 
-Do not use `npm run deploy` as the primary Pages deployment method: it targets the older Worker. Future backend APIs should use Cloudflare Pages Functions, and should require an independently isolated database and secure server-only configuration.
-
-## Critical launch tasks
-
-- [ ] Verify site deployment and brand/contact information.
-- [x] Create independent D1 database and student/order/enrollment tables.
-- [x] Add passwordless email login and administrator access checks (configuration still required).
-- [x] Write Paystack initialization, transaction verification, signed webhook, and idempotent enrollment handlers (awaiting secret setup and testing).
-- [ ] Configure a verified sending email domain, transactional receipts and login emails; test them.
-- [ ] Link official Telegram channel and real course trailer.
-- [ ] Configure restricted Google Drive access, explicitly granted to verified buyers.
-- [ ] Define mentorship delivery, mentor, seats and application flow.
-- [ ] Publish genuine privacy, terms and refund policies.
-- [ ] Run live checkout and purchase-access end-to-end tests.
-- [ ] Remove prelaunch mode, enable search indexing, launch ads only after everything works.
-
-**No guaranteed earnings**: the first $1,000 is only an aspirational milestone, not a typical or promised outcome.
-
-See [the checklist](docs/LAUNCH_CHECKLIST.md).
-
-## Production setup
-
-See [Paystack go-live guide](docs/GO_LIVE_PAYSTACK.md) for required Cloudflare secret names, webhook URL, staged QA testing and launch checks. Keep `CHECKOUT_ENABLED=false` until materials, verified email sending, payment checks and buyer access work end-to-end. No credentials belong in GitHub.
+Production secrets remain in Cloudflare. Never commit payment keys, mail keys, passwords or recovery-job credentials. Preserve existing bindings and runtime configuration during deployment.

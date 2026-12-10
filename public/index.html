@@ -13,7 +13,7 @@
   "https://bzrcdn.openai.com/sdk/oaiq.min.js");
 oaiq("init",{pixelId:"3xTiLwN2hmsy2M7Ct2dHJv"});
 </script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0f0f0f">
+<meta name="theme-color" content="#081727">
 <title>AI Digital Marketing for Beginners | Digital Training</title>
 <meta name="description" content="Learn to create content, build digital products, and market them online with AI. Get the 89-page beginner’s guide for ₦2,000.">
 <meta property="og:title" content="AI Digital Marketing for Beginners | Digital Training">
@@ -364,13 +364,14 @@ body{background:#081727}
 .nav{background:#081727f5}
 .page[data-page="home"] .guide-hero{background:radial-gradient(ellipse at 78% 22%,#18385a 0,transparent 65%),#081727;padding:clamp(32px,8vw,90px) 0}
 .guide-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);align-items:center;gap:clamp(22px,5vw,64px)}
-.guide-kicker{color:#80f0dc;font-weight:800;letter-spacing:.1em;font-size:.78rem}
+.guide-kicker{color:#80f0dc;font-weight:800;letter-spacing:.1em;font-size:.875rem}
 .guide-hero h1{font-size:clamp(2.3rem,6vw,4.8rem);line-height:1.06;letter-spacing:-.045em;margin:.5rem 0 1rem}
 .guide-intro{font-size:clamp(1rem,2vw,1.2rem);color:#c3d1e4;max-width:39ch}
 .guide-purchase{margin-top:1.5rem}
 .guide-purchase p{font-size:.88rem;color:#c3d1e4;margin:.65rem 0}
 .guide-cover{margin:0 auto;max-width:300px;width:100%}
 .guide-cover img{display:block;width:100%;height:auto;border:1px solid #517794;border-radius:14px;box-shadow:0 22px 54px #0007}
+.guide-cover figcaption{color:#c3d1e4;font-size:.875rem;text-align:center;margin-top:12px}
 .guide-hero .btn.lime,.guide-section .btn.lime,.sticky .btn.lime{background:#74efdb!important;color:#092438!important;min-height:48px}
 .page[data-page="home"] .guide-section{border-top:1px solid #29435e;padding:clamp(32px,6vw,64px) 0}
 .guide-section h2{font-size:clamp(1.75rem,4vw,2.65rem);margin:0 0 1.15rem}
@@ -385,6 +386,7 @@ body{background:#081727}
 .guide-faq summary{cursor:pointer;font-weight:750}
 .guide-faq details p{margin-top:.65rem}
 @media(max-width:720px){.guide-grid{grid-template-columns:1fr}.guide-cover{max-width:190px}.guide-topics,.guide-lifestyle{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.guide-topics{grid-template-columns:1fr}.dashboard-card{padding:20px}.dashitem{align-items:flex-start;flex-direction:column}.dashitem .btn{min-height:44px}}
 </style>
 </head><body>
 <div class="notice" id="notice">DIGITAL TRAINING</div>
@@ -416,6 +418,7 @@ body{background:#081727}
       </div>
       <figure class="guide-cover">
         <img src="/img/ai-marketing-cover.webp" width="544" height="850" alt="The Complete Beginner’s Guide to AI Digital Marketing, by Agams Digital" fetchpriority="high">
+        <figcaption>An 89-page guide by Agams Digital</figcaption>
       </figure>
     </div>
   </section>
@@ -423,7 +426,7 @@ body{background:#081727}
     <h2>What you’ll learn</h2>
     <div class="guide-topics">
       <article><h3>Find your niche</h3><p>Choose an audience and decide what to create for them.</p></article>
-      <article><h3>Create content with AI</h3><p>Use ChatGPT to develop ideas and plan faceless content for TikTok and Instagram.</p></article>
+      <article><h3>Create content with AI</h3><p>Use ChatGPT to develop ideas and CapCut to edit faceless content for TikTok and Instagram.</p></article>
       <article><h3>Build a digital product</h3><p>Turn an idea into an ebook or another digital product and design it in Canva.</p></article>
       <article><h3>Market and sell online</h3><p>Use WhatsApp to follow up with leads and learn how digital product and affiliate sales work.</p></article>
     </div>
@@ -459,9 +462,9 @@ body{background:#081727}
 <h2 id="paymentTitle" style="margin:0 0 8px">Checking your payment…</h2>
 <p id="paymentDescription" style="color:var(--muted)">Do not close this page.</p>
 <div class="access-loader" id="accessLoader"></div>
-<a class="btn wide hide" id="paymentAccess" href="#" rel="noopener">Open My Course Now →</a>
-<a class="btn ghost wide hide" id="paymentTelegram" href="#" rel="noopener" style="margin-top:10px">Join Our Telegram Channel →</a>
-<a class="btn wide hide" id="paymentFinish" href="#" style="margin-top:10px">Finish My Payment →</a>
+<a class="btn wide hide" id="paymentAccess" href="#" rel="noopener">Open my purchase</a>
+<a class="btn ghost wide hide" id="paymentTelegram" href="#" rel="noopener" style="margin-top:10px">Join our Telegram channel</a>
+<a class="btn wide hide" id="paymentFinish" href="#" style="margin-top:10px">Continue payment</a>
 <button class="btn ghost wide" id="paymentRetry" style="margin-top:10px" onclick="verifyPayment()">Check Again</button>
 <a class="modalTg" href="https://t.me/clefdigital" target="_blank" rel="noopener noreferrer">Payment problem? Contact support</a>
 </div></div></section>
@@ -473,8 +476,8 @@ body{background:#081727}
 <div class="foot">
 <div style="max-width:320px"><b>Digital Training</b><p style="margin:0">Beginner-friendly training in AI and digital marketing.</p></div>
 <div><b>Site</b><a href="/#creator-journey">Lifestyle</a><a href="/#learn">Guide contents</a><a href="/learning">My Learning</a></div>
-<div><b>Support</b><a href="#" id="footContact">Contact</a></div>
-<div><b>Legal</b><a href="/about">About</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a></div>
+<div><b>Support</b><a href="mailto:clefdigitalacademy@gmail.com" id="footContact">Contact</a></div>
+<div><b>Legal</b><a href="/about">About</a><a href="/terms">Terms</a><a href="/refunds">Refund policy</a><a href="/privacy">Privacy</a></div>
 </div>
 <div class="copyright">© 2026 Digital Training · Online training and secure checkout.</div>
 </div></footer>
@@ -485,18 +488,18 @@ body{background:#081727}
 <button class="btn lime hide" id="stickyResume" type="button" onclick="openResume()">Continue payment</button>
 </div></div>
 
-<div class="modal" id="modal"><div class="dialog">
+<div class="modal" id="modal"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
 <button class="close" onclick="closeModal()" aria-label="Close">×</button>
 <h3 id="modalTitle">Get the AI marketing guide</h3>
 <p id="modalText">Purchases are being finalised.</p>
 <form id="checkoutForm" style="display:none" onsubmit="submitCheckout(event)">
-<div class="checkout-summary" id="checkoutSummary" hidden><img src="/img/ai-marketing-cover.webp" width="64" height="64" alt=""><div><strong>The Beginner’s Guide to AI Digital Marketing</strong><small>89-page PDF · One-time payment</small><div class="checkout-price"><b data-course-price>₦2,000</b></div></div></div><label for="buyerEmail">Your email address</label>
-<input id="buyerEmail" type="email" maxlength="254" required autocomplete="email" placeholder="you@example.com" inputmode="email"><p class="email-help" id="emailHelp">Enter your email to receive the course immediately after successful payment.</p>
+<div class="checkout-summary" id="checkoutSummary" hidden><img src="/img/ai-marketing-cover.webp" width="64" height="64" alt=""><div><strong>The Complete Beginner’s Guide to AI Digital Marketing</strong><small>89-page PDF · One-time payment</small><div class="checkout-price"><b data-course-price>₦2,000</b></div></div></div><label for="buyerEmail">Your email address</label>
+<input id="buyerEmail" type="email" maxlength="254" required autocomplete="email" placeholder="you@example.com" inputmode="email" aria-describedby="emailHelp checkoutError"><p class="email-help" id="emailHelp">Enter your email to receive the PDF access link after successful payment.</p>
 <p class="reminder-note"><label><input type="checkbox" id="recoveryPreference"> Send me payment help and up to 5 enrollment reminders in 2 days (optional). Unsubscribe anytime.</label></p>
 <div class="deadlineLine fdCourse" style="display:none"></div>
 <div class="deadlineLine fdMentor hide" style="display:none"></div>
 <button class="btn wide" id="payButton" type="submit" style="margin-top:14px">Continue to secure payment</button>
-<div class="err" id="checkoutError"></div>
+<div class="err" id="checkoutError" role="alert"></div>
 <div class="checkout-meta" id="payHint" style="display:none"><strong>Secure payment via Paystack</strong><br>Bank transfer · OPay · USSD · Card</div>
 <div class="checkout-links"><a href="/terms" style="text-decoration:underline">Purchase terms</a><a class="modalTg" href="https://t.me/clefdigital" target="_blank" rel="noopener noreferrer">Payment help</a></div>
 </form>
@@ -584,7 +587,7 @@ async function beginEnroll(slug){
   const info=prices[slug];
   document.getElementById('modalTitle').textContent=qa?'QA Test Enrollment':slug===guideSlug?'Get the AI marketing guide':info.label;
   document.getElementById('checkoutSummary').hidden=qa||slug!==guideSlug;
-  document.getElementById('emailHelp').textContent=slug===guideSlug?'Your PDF access link will be sent to this email after payment.':'Use the email you want associated with your mentorship.';
+  document.getElementById('emailHelp').textContent=slug===guideSlug?'Your PDF access link will be sent to this email after payment.':'Use the email associated with your purchase.';
   document.getElementById('modalText').textContent=qa?'This is a test transaction for the approved QA email only. No real money will be charged.':info.note;
   document.getElementById('modalText').hidden=!qa&&slug===guideSlug;
   document.getElementById('payButton').textContent='Pay ₦'+info.naira.toLocaleString();
@@ -683,12 +686,12 @@ async function verifyPayment(){
       if(data.product.type!=='ebook'){showPaymentTelegram(data);if(!cfg.community)loadCommunity().then(()=>showPaymentTelegram(data));}
       if(isMentor){
         desc.textContent='Message us on Telegram with your reference and we start your 1-on-1 mentorship right away.';
-        cta.textContent='Message Us on Telegram →';
+        cta.textContent='Message us on Telegram';
         cta.href=data.redirect_url||cfg.community?.telegram_personal_url||'https://t.me/';
         cta.target='_blank';cta.rel='noopener noreferrer';
       }else{
         desc.textContent=data.product.type==='ebook'?'Your guide is ready. Open the PDF below or check your email for the access link.':'Your course is ready. Open it below or return through My Learning anytime.';
-        cta.textContent=data.product.type==='ebook'?'Open My PDF Guide →':'Open My Course Now →';
+        cta.textContent=data.product.type==='ebook'?'Open my PDF guide':'Open my course';
         cta.href=data.redirect_url;cta.target='_blank';cta.rel='noopener noreferrer';
       }
     }else if(data.status==='paid'){
@@ -723,24 +726,24 @@ async function populateLearning(){
     target.replaceChildren();
     target.append(el('h2','Welcome to My Learning'),el('p','Signed in as '+data.student.email));
     const courses=data.courses||[];
-    if(!courses.length)target.append(el('p','You do not have any course purchases linked to this account yet.'));
+    if(!courses.length)target.append(el('p','You do not have any purchases linked to this account yet.'));
     for(const c of courses){
       const row=el('div');row.className='dashitem';
       const info=el('div');info.append(el('strong',c.name),el('p','Purchased · '+(c.paid_at||'Payment confirmed')));
-      const open=el('button','Open Course →');open.className='btn';open.onclick=()=>openCourse(c.slug);
+      const open=el('button',c.type==='ebook'?'Open PDF guide':'Open course');open.className='btn';open.onclick=()=>openCourse(c.slug);
       row.append(info,open);target.append(row);
     }
-    if(courses.length&&typeof data.telegram_channel_url==='string'&&data.telegram_channel_url.startsWith('https://t.me/')){
+    if(courses.some(c=>c.type!=='ebook')&&typeof data.telegram_channel_url==='string'&&data.telegram_channel_url.startsWith('https://t.me/')){
       const row=el('div');row.className='dashitem';
       const info=el('div');info.append(el('strong','Telegram channel'),el('p','Class updates and new strategies'));
-      const go=el('a','Join Channel →');go.className='btn ghost';go.href=data.telegram_channel_url;go.target='_blank';go.rel='noopener noreferrer';
+      const go=el('a','Join channel');go.className='btn ghost';go.href=data.telegram_channel_url;go.target='_blank';go.rel='noopener noreferrer';
       row.append(info,go);target.append(row);
     }
     const signout=el('button','Sign out');signout.className='btn ghost';signout.onclick=signOut;target.append(signout);
   }catch{target.replaceChildren(el('h2','Learning area temporarily unavailable'),el('p','Please try again later.'))}
 }
 function showLearningSignIn(target){
-  const heading=el('h2','Access your course');
+  const heading=el('h2','Access your purchase');
   const text=el('p','Enter your purchase email to get a sign-in link.');
   const form=el('form');form.innerHTML='<label for="loginEmail" style="display:block;font-weight:750;margin:15px 0 7px">Purchase email</label><input id="loginEmail" type="email" maxlength="254" required autocomplete="email" placeholder="you@example.com" style="padding:14px;border:1px solid #d1d1d1;border-radius:12px;width:100%;font:inherit"><button type="submit" class="btn" style="margin-top:15px;width:100%">Email me a secure sign-in link</button>';
   const msg=el('p');msg.setAttribute('role','status');
@@ -765,8 +768,8 @@ function showLearningSignIn(target){
       const r=await fetch('/api/recover',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:document.getElementById('recEmail').value,reference:document.getElementById('recRef').value})});
       const data=await r.json();
       if(r.ok&&data.status==='paid'&&data.redirect_ready){
-        rm.textContent='Payment confirmed. Your course is ready.';
-        if(!rf.querySelector('#recOpen')){const a=el('a','Open My Course →');a.id='recOpen';a.className='btn';a.style.cssText='display:inline-block;margin-top:10px;width:100%;text-align:center';a.href=data.redirect_url;a.target='_blank';a.rel='noopener noreferrer';rf.append(a)}
+        rm.textContent='Payment confirmed. Your purchase is ready.';
+        if(!rf.querySelector('#recOpen')){const a=el('a','Open my purchase');a.id='recOpen';a.className='btn';a.style.cssText='display:inline-block;margin-top:10px;width:100%;text-align:center';a.href=data.redirect_url;a.target='_blank';a.rel='noopener noreferrer';rf.append(a)}
       }
       else if(r.ok&&data.status==='paid'){rm.textContent='Payment confirmed. Message us on Telegram with this reference and we will open your access right away.'}
       else if(data.status==='pending'||data.status==='verification_pending'){rm.textContent='We cannot confirm that payment yet. If money left your account, try again in a moment with the reference on your Paystack receipt.'}

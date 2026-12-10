@@ -31,3 +31,39 @@ test('recovery lifecycle: verified pending only, opt-out, legacy limit, duplicat
     Date.now=()=>COURSE_OFFER_END;await run();assert.equal(emails.length,4);
   }finally{globalThis.fetch=originalFetch;Date.now=originalNow;db.close()}
 });
+
+test('unpublished products stop promotions while legacy payment fulfillment and email retries continue',async()=>{
+  const db=new DatabaseSync(':memory:');
+  for(const f of ['0001_initial.sql','0002_auth_and_delivery.sql','0007_checkout_recovery.sql','0008_recovery_policy.sql','0009_payment_reconciliation.sql','0010_lead_followups.sql','0011_payment_provider_checks.sql','0012_ai_marketing_guide.sql'])db.exec(readFileSync(new URL('../migrations/'+f,import.meta.url),'utf8'));
+  const DB={prepare(sql){const st=db.prepare(sql);let args=[];const q={bind(...v){args=v;return q},async all(){return {results:st.all(...args)}},async first(){return st.get(...args)},async run(){return {meta:st.run(...args)}}};return q},async batch(q){return Promise.all(q.map(x=>x.run()))}};
+  db.exec("UPDATE products SET status='draft',resource_url='https://drive.google.com/example'; UPDATE products SET status='published' WHERE slug='ai-digital-marketing-guide'");
+  const orders=[
+    {reference:'dtg-'+'a'.repeat(30),email:'retired@example.com',product:'youtube-automation-2026',amount:150000,status:'pending'},
+    {reference:'dtg-'+'b'.repeat(30),email:'settled@example.com',product:'youtube-automation-2026',amount:150000,status:'pending'},
+    {reference:'dtg-'+'c'.repeat(30),email:'retry@example.com',product:'youtube-automation-2026',amount:150000,status:'paid'},
+    {reference:'dtg-'+'d'.repeat(30),email:'guide@example.com',product:'ai-digital-marketing-guide-2026',amount:200000,status:'pending'}
+  ];
+  for(const o of orders){
+    db.prepare("INSERT INTO orders(reference,product_id,buyer_email,amount_kobo,currency,status,created_at) VALUES(?,?,?,?,'NGN',?,datetime('now','-45 minutes'))").run(o.reference,o.product,o.email,o.amount,o.status);
+    db.prepare('INSERT INTO checkout_recovery(reference,checkout_url,reminder_opt_in,policy_version) VALUES(?,?,1,3)').run(o.reference,'https://checkout.paystack.com/test');
+  }
+  db.prepare("INSERT INTO email_outbox(id,kind,recipient,related_reference,status) VALUES(?,'purchase_access',?,?,'failed')").run('purchase:'+orders[2].reference,orders[2].email,orders[2].reference);
+  const env={DB,RECOVERY_JOB_SECRET:'test',PAYSTACK_SECRET_KEY:'mock',PAYSTACK_MODE:'live',RESEND_API_KEY:'mock',EMAIL_FROM:'test@example.com',RECOVERY_REMINDERS_ENABLED:'true',SITE_ORIGIN:'https://example.com'};
+  const originalFetch=globalThis.fetch,emails=[];
+  globalThis.fetch=async(url,init)=>{
+    if(url.startsWith('https://api.paystack.co/')){
+      const order=orders.find(o=>url.endsWith('/'+o.reference));assert.ok(order);
+      return Response.json({status:true,data:{status:order.email==='settled@example.com'?'success':'abandoned',reference:order.reference,amount:order.amount,currency:'NGN',customer:{email:order.email},domain:'live',id:1}});
+    }
+    assert.equal(url,'https://api.resend.com/emails');emails.push(JSON.parse(init.body));return Response.json({});
+  };
+  try{
+    const res=await onRequestPost({env,request:new Request('https://example.com',{method:'POST',headers:{authorization:'Bearer test'}})});
+    assert.equal(res.status,200);const result=await res.json();assert.equal(result.reconciliation.paid,1);assert.equal(result.sent,1);
+    assert.equal(emails.length,3);assert.ok(!emails.some(e=>e.to[0]==='retired@example.com'));
+    for(const email of ['settled@example.com','retry@example.com'])assert.equal(emails.find(e=>e.to[0]===email)?.subject,'Your Digital Training purchase is confirmed');
+    assert.equal(emails.find(e=>e.to[0]==='guide@example.com')?.subject,'Your AI Digital Marketing Guide checkout is unfinished');
+    assert.equal(db.prepare("SELECT count(*) AS n FROM email_outbox WHERE kind='purchase_access' AND status='sent'").get().n,2);
+    assert.equal(db.prepare('SELECT count(*) AS n FROM enrollments WHERE order_reference=?').get(orders[1].reference).n,1);
+  }finally{globalThis.fetch=originalFetch;db.close()}
+});
