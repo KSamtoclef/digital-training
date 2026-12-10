@@ -1,4 +1,4 @@
-import { response,emailAddress,sameOrigin,ready,paystack,randomToken,deliveryUrlFor,mentorshipTarget,effectiveCoursePrice,COURSE_OFFER_END } from '../../lib/academy.js';
+import { response,emailAddress,sameOrigin,ready,paystack,randomToken,deliveryUrlFor,mentorshipTarget,effectiveCoursePrice,COURSE_OFFER_END,GUIDE_OFFER_END } from '../../lib/academy.js';
 
 export const onRequestPost = async ({ request, env }) => {
   if(!sameOrigin(request,env)) return response({error:'invalid_origin'},403);
@@ -27,7 +27,8 @@ export const onRequestPost = async ({ request, env }) => {
   if(item.type==='ebook'&&(!env.RESEND_API_KEY||!env.EMAIL_FROM)){
     return response({error:'delivery_not_ready',message:'Email delivery is being configured.'},503);
   }
-  let amountKobo=effectiveCoursePrice(item);
+  const pricingNow=Date.now();
+  let amountKobo=effectiveCoursePrice(item,pricingNow);
   if(item.slug!=='ai-digital-marketing-guide'&&item.slug!=='youtube-automation'&&item.slug!=='youtube-automation-mentorship')try{
     const sr=await env.DB.prepare("SELECT key,value FROM site_settings WHERE key IN ('bf_start','bf_end','bf_price_kobo')").all();
     const s2={};for(const r of (sr.results||[]))s2[r.key]=String(r.value||'').trim();
@@ -37,7 +38,8 @@ export const onRequestPost = async ({ request, env }) => {
   }catch{}
   // Never initialize a transaction at a price different from the one the buyer saw.
   const expected=body.expected_amount_kobo;
-  if((expected!==undefined&&Number(expected)!==amountKobo)||(item.slug==='youtube-automation'&&Date.now()>=COURSE_OFFER_END&&expected===undefined)){
+  const expiredOffer=(item.slug==='youtube-automation'&&pricingNow>=COURSE_OFFER_END)||(item.slug==='ai-digital-marketing-guide'&&pricingNow>=GUIDE_OFFER_END);
+  if((expected!==undefined&&Number(expected)!==amountKobo)||(expiredOffer&&expected===undefined)){
     return response({error:'price_changed',amount_kobo:amountKobo,message:'The course price has changed. Review the updated amount before continuing.'},409);
   }
   const ref='dtg-'+randomToken(15);

@@ -1,10 +1,12 @@
-import {response,paystack,siteOrigin,escapeHtml,sha256,effectiveCoursePrice,COURSE_OFFER_END,randomToken,dispatchPurchaseEmail,verifyAndFulfill} from '../../../lib/academy.js';
+import {response,paystack,siteOrigin,escapeHtml,sha256,effectiveCoursePrice,COURSE_OFFER_END,GUIDE_OFFER_END,GUIDE_REGULAR_PRICE_KOBO,randomToken,dispatchPurchaseEmail,verifyAndFulfill} from '../../../lib/academy.js';
 import {processLeadFollowups} from './lead-followups.js';
 export const FINAL_START=COURSE_OFFER_END-5*3600e3;
-const courseDeadline = new Intl.DateTimeFormat('en-GB', {
+const deadlineFormatter = new Intl.DateTimeFormat('en-GB', {
   timeZone: 'Africa/Lagos', weekday: 'long', day: 'numeric', month: 'long',
   hour: 'numeric', minute: '2-digit', hour12: true
-}).format(COURSE_OFFER_END - 60000);
+});
+const courseDeadline=deadlineFormatter.format(COURSE_OFFER_END - 60000);
+const guideDeadline=deadlineFormatter.format(GUIDE_OFFER_END - 60000);
 const base=`p.status='published' AND o.status='pending' AND r.reminder_opt_in=1 AND NOT EXISTS(SELECT 1 FROM email_recovery_optouts u WHERE u.email=lower(o.buyer_email)) AND NOT EXISTS(SELECT 1 FROM orders x WHERE lower(x.buyer_email)=lower(o.buyer_email) AND x.product_id=o.product_id AND (x.status='paid' OR x.created_at>o.created_at OR (x.created_at=o.created_at AND x.reference>o.reference)))`;
 const prior=kind=>`EXISTS(SELECT 1 FROM email_outbox e JOIN orders x ON x.reference=e.related_reference WHERE e.kind='${kind}' AND lower(x.buyer_email)=lower(o.buyer_email) AND x.product_id=o.product_id AND e.created_at>=datetime('now','-3 days'))`;
 export const initialFilter=`${base} AND o.created_at>=datetime('now','-24 hours') AND NOT ${prior('checkout_reminder')}`;
@@ -16,11 +18,12 @@ export function reminderContent(product,link,now=Date.now(),unsubscribe='',final
   const ebook=product.slug==='ai-digital-marketing-guide';
   const mentor=product.slug==='youtube-automation-mentorship',course=product.slug==='youtube-automation';
   const weekend=course&&now<COURSE_OFFER_END;
+  const guideOffer=ebook&&now<GUIDE_OFFER_END;
   const price='₦'+(effectiveCoursePrice(product,now)/100).toLocaleString('en-NG');
   const subject=ebook?'Your AI Digital Marketing Guide checkout is unfinished':final&&weekend?`Last call: ${price} offer ends tonight` : weekend?`Don't miss the ${price} ${mentor?'mentorship':'YouTube course'} offer`:'Your Digital Training enrollment is still unfinished';
-  const intro=ebook?'Finish getting your AI Digital Marketing Guide.':weekend?`Don't miss your chance to ${mentor?'get personal YouTube guidance':'start learning YouTube automation'} for just ${price}.`:`Ready to ${mentor?'get personal YouTube guidance':'start your faceless YouTube journey'}?`;
+  const intro=ebook?`Finish getting your AI Digital Marketing Guide for ${price}.`:weekend?`Don't miss your chance to ${mentor?'get personal YouTube guidance':'start learning YouTube automation'} for just ${price}.`:`Ready to ${mentor?'get personal YouTube guidance':'start your faceless YouTube journey'}?`;
   const value=ebook?'Learn how to create content, build digital products, and market them online. Your PDF access link is sent by email after payment.':mentor?'Get direct, one-on-one guidance and practical feedback on building your channel.':'Get our full step-by-step faceless YouTube course and learn the methods behind our own channels’ earnings. Work towards your first $1,000 with practical skills and lifetime access. Results vary.';
-  const offer=weekend?`Course offer ends ${courseDeadline} WAT. After that, the price returns to ₦${(effectiveCoursePrice(product,COURSE_OFFER_END)/100).toLocaleString('en-NG')}.`:'Check the current price before completing payment.';
+  const offer=ebook?(guideOffer?`The ${price} offer is 80% off the regular ₦${(GUIDE_REGULAR_PRICE_KOBO/100).toLocaleString('en-NG')} price and ends ${guideDeadline} WAT.`:`The promotional offer has ended. The guide is now ${price}.`):weekend?`Course offer ends ${courseDeadline} WAT. After that, the price returns to ₦${(effectiveCoursePrice(product,COURSE_OFFER_END)/100).toLocaleString('en-NG')}.`:'Check the current price before completing payment.';
   const help='Payment issue? Contact us on Telegram.';
   const footer=product.policy_version===1?'You requested this single reminder. If you already paid, do not pay again.':'If you already paid, do not pay again.';
   return {subject,text:`${intro}\n\n${value}\n\n${offer}\n\nComplete your enrollment: ${link}\n\n${help} https://t.me/clefdigital\n\n${footer}\nUnsubscribe: ${unsubscribe}\nDigital Training`,html:`<div style="font-family:Arial,sans-serif;color:#17241c;line-height:1.6;max-width:520px;margin:auto;padding:20px"><h2 style="font-size:21px;line-height:1.35;color:#173b2b">${escapeHtml(intro)}</h2><p>${escapeHtml(value)}</p><p style="font-weight:bold;color:#173b2b">${escapeHtml(offer)}</p><p><a style="display:inline-block;background:#f3bd3b;color:#17241c;padding:12px 20px;border-radius:8px;font-weight:bold;text-decoration:none" href="${escapeHtml(link)}">Complete your enrollment</a></p><p>Payment issue? <a href="https://t.me/clefdigital">Contact us on Telegram</a>.</p><p style="font-size:12px;color:#53665a">${escapeHtml(footer)} <a href="${escapeHtml(unsubscribe)}">Unsubscribe</a></p><p>Digital Training</p></div>`};

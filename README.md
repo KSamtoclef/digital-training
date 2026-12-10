@@ -17,7 +17,7 @@ Digital Training sells educational digital resources through a Cloudflare Pages 
 
 ## AI Digital Marketing guide
 
-The storefront is prepared for **The Complete Beginner’s Guide to AI Digital Marketing**, an **89-page PDF ebook by Agams Digital**, priced at **₦2,000 (200,000 kobo)**. The original cover and the seller’s lifestyle media are retained. The sales page makes no guaranteed earnings claims.
+The storefront sells **The Complete Beginner’s Guide to AI Digital Marketing**, an **89-page PDF ebook by Agams Digital**. The regular price is **₦10,000 (1,000,000 kobo)**. A fixed **80% discount to ₦2,000 (200,000 kobo)** runs through **12 December 2026, 11:59 p.m. Africa/Lagos**. At `2026-12-12T23:00:00.000Z` the storefront, catalog, reminders, and new checkouts switch to the regular price. The countdown never resets per visitor. Previously initialized promotional payments remain verifiable at their original order amount. The original cover and the seller’s lifestyle media are retained. The sales page makes no guaranteed earnings claims.
 
 The product is distinct from older course purchases:
 
@@ -25,6 +25,7 @@ The product is distinct from older course purchases:
 - Slug: `ai-digital-marketing-guide`
 - Type: `ebook`
 - Migration: `migrations/0012_ai_marketing_guide.sql`
+- Regular-price migration: `migrations/0013_ai_guide_regular_price.sql` (apply after the offer-aware application deploys)
 
 The migration creates a draft without a delivery URL. Activation requires setting the verified buyer-accessible PDF URL in the production `products` record and publishing that product. Keep the paid content and delivery URL out of this public source repository. Retire older products by changing their publication status, while retaining their records, orders, enrollments and delivery URLs for existing buyers.
 
@@ -43,7 +44,7 @@ Changes pushed to `main` deploy through the existing Cloudflare Pages integratio
 Run the focused server checks with:
 
 ```sh
-node --test tests/purchase-delivery.test.mjs tests/checkout-callback.test.mjs tests/ads-tracking.test.mjs tests/recovery.test.mjs
+node --test tests/guide-offer.test.mjs tests/purchase-delivery.test.mjs tests/checkout-callback.test.mjs tests/ads-tracking.test.mjs tests/recovery.test.mjs
 ```
 
 Production secrets remain in Cloudflare. Never commit payment keys, mail keys, passwords or recovery-job credentials. Preserve existing bindings and runtime configuration during deployment.
