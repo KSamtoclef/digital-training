@@ -10,7 +10,7 @@ test('recovery lifecycle: verified pending only, opt-out, legacy limit, duplicat
   const db=new DatabaseSync(':memory:');
   for(const f of ['0001_initial.sql','0007_checkout_recovery.sql','0008_recovery_policy.sql','0009_payment_reconciliation.sql','0010_lead_followups.sql'])db.exec(readFileSync(new URL('../migrations/'+f,import.meta.url),'utf8'));
   const DB={prepare(sql){const st=db.prepare(sql);let args=[];const q={bind(...v){args=v;return q},async all(){return {results:st.all(...args)}},async first(){return st.get(...args)},async run(){return {meta:st.run(...args)}}};return q}};
-  const add=(ref,version=2,opt=1,age=45)=>{db.prepare("INSERT INTO orders(reference,product_id,buyer_email,amount_kobo,status,created_at) VALUES(?,'youtube-automation-2026',?,250000,'pending',datetime('now',?))").run(ref,ref+'@example.com',`-${age} minutes`);db.prepare('INSERT INTO checkout_recovery(reference,checkout_url,reminder_opt_in,policy_version) VALUES(?,?,?,?)').run(ref,'https://checkout.paystack.com/test',opt,version)};
+  const add=(ref,version=2,opt=1,age=45)=>{db.prepare("INSERT INTO orders(reference,product_id,buyer_email,amount_kobo,status,created_at) VALUES(?,'youtube-automation-2026',?,150000,'pending',datetime('now',?))").run(ref,ref+'@example.com',`-${age} minutes`);db.prepare('INSERT INTO checkout_recovery(reference,checkout_url,reminder_opt_in,policy_version) VALUES(?,?,?,?)').run(ref,'https://checkout.paystack.com/test',opt,version)};
   add('pending');add('paid');add('optout');add('legacy',1);add('tooearly',2,1,10);add('declined',2,0);add('mailfail');
   db.exec("INSERT INTO email_recovery_optouts(email) VALUES('optout@example.com')");
   const env={DB,RECOVERY_JOB_SECRET:'test',RESEND_API_KEY:'mock',EMAIL_FROM:'Digital Training <test@example.com>',RECOVERY_REMINDERS_ENABLED:'true',SITE_ORIGIN:'https://example.com'};
@@ -20,7 +20,7 @@ test('recovery lifecycle: verified pending only, opt-out, legacy limit, duplicat
   try{
     Date.now=()=>FINAL_START-3600000;
     const result=await run();assert.equal(result.sent,2);assert.equal(result.failed,1);assert.equal(emails.length,3);
-    assert.match(emails[0].text,/₦2,500/);assert.match(emails[0].text,/Tuesday,? 15 December at 11:59 pm WAT/);assert.match(emails[0].text,/#resume=/);assert.match(emails[0].text,/Unsubscribe:/);
+    assert.match(emails[0].text,/₦1,500/);assert.match(emails[0].text,/Tuesday,? 15 December at 11:59 pm WAT/);assert.match(emails[0].text,/#resume=/);assert.match(emails[0].text,/Unsubscribe:/);
     await run();assert.equal(emails.length,3);
     db.exec("UPDATE email_outbox SET delivered_at=datetime('now','-40 minutes') WHERE status='sent'");
     Date.now=()=>FINAL_START;assert.equal((await run()).sent,1);assert.equal(emails.length,4);assert.match(emails[3].subject,/Last call/);assert.equal(emails[3].to[0],'pending@example.com');
