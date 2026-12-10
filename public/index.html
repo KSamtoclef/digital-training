@@ -401,6 +401,41 @@ body,.nav{background:#0b1220}
 @media(max-width:1000px){.hero .hero-grid{display:grid;grid-template-columns:1fr;gap:28px}.hero .heroMedia{max-width:250px}}
 @media(max-width:720px){.heroRight{display:block!important}.hero .income-headline{font-size:clamp(29px,7.8vw,37px)}.hero .income-headline .income-number{font-size:clamp(68px,20vw,94px)}.hero .sub{font-size:16px}.hero .final-hours{padding:18px 14px!important}.hero .final-price strong{font-size:36px}.hero .final-note{font-size:13px}.lifestyle-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.page[data-page=home] .perks{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.page[data-page=home] .perk{min-height:86px;padding:15px}.page[data-page=home] .perk b{font-size:15px;line-height:1.4}}
 @media(max-width:480px){.dashboard-card{padding:20px}.dashitem{align-items:flex-start;flex-direction:column}.dashitem .btn{min-height:44px}}
+
+/* Focused mobile-first storefront, matching the clean Sales Ads Academy rhythm. */
+.page[data-page=home] .container{width:min(100% - 40px,880px)}
+.page[data-page=home] .hero{padding:38px 0 24px;text-align:center}
+.page[data-page=home] .hero .hero-grid{display:grid;grid-template-columns:1fr;gap:20px;max-width:760px}
+.page[data-page=home] .hero .income-headline{font-size:clamp(36px,7vw,62px);line-height:1.12;letter-spacing:-.045em;max-width:720px;margin:14px auto}
+.page[data-page=home] .hero .sub{max-width:590px;margin:0 auto;color:#c4d2e6;line-height:1.55}
+.page[data-page=home] .hero .final-hours{max-width:460px;margin:20px auto 10px!important;padding:19px 14px!important;box-shadow:none}
+.page[data-page=home] .hero .final-price{justify-content:center}
+.page[data-page=home] .hero .final-benefits{font-size:12px}
+.page[data-page=home] .hero .heroMedia{max-width:220px;margin:auto;padding:0!important;border:0;background:none;box-shadow:none}
+.page[data-page=home] .hero .heroMedia figcaption{display:none}
+.page[data-page=home] .hero .heroMedia img{border-radius:10px;display:block}
+.page[data-page=home] section{padding:32px 0}
+.page[data-page=home] .sec-head{text-align:center;margin:0 auto 18px}
+.page[data-page=home] .sec-head h2{font-size:clamp(26px,5.5vw,39px);margin:6px 0;line-height:1.2}
+.page[data-page=home] .perks{max-width:650px;margin:0 auto;grid-template-columns:1fr;gap:0;border:1px solid #334969;border-radius:14px;background:#142239;padding:6px 20px}
+.page[data-page=home] .perk{background:none;border:0;border-bottom:1px solid #334969;border-radius:0;min-height:0;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;padding:12px 0}
+.page[data-page=home] .perk:last-child{border:0}
+.page[data-page=home] .perk:before{content:"✓";color:var(--gold);font-weight:800;margin-right:8px}
+.page[data-page=home] .perk b{font-size:15px;text-align:left}
+.dt-eyebrow{color:var(--gold);font-size:12px;letter-spacing:.12em;font-weight:800}
+.dt-journey-intro{max-width:530px;margin:8px auto;color:#c4d2e6;line-height:1.55;font-size:15px}
+#creator-journey .lifestyle-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:680px;margin:auto}
+.dt-clip{position:relative;overflow:hidden;margin:0;background:#071019;border:1px solid #334969;border-radius:14px;min-width:0}
+#creator-journey .dt-clip video{display:block;width:100%;aspect-ratio:4/5;object-fit:contain;height:auto;margin:0;border-radius:0;background:#071019}
+.dt-playback{position:absolute;bottom:9px;right:9px;border:1px solid #ffffff66;border-radius:20px;background:#09111dd9;color:white;font-size:12px;font-weight:700;padding:8px 11px;cursor:pointer}
+.dt-playback[hidden]{display:none!important}
+.dt-life-photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:680px;margin:12px auto 0}
+.dt-life-photos img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;display:block}
+.dt-results-note{text-align:center;color:#aabbd1;font-size:12px;margin:12px 0}
+.dt-journey-buy{display:block;max-width:460px;width:100%;margin:16px auto 0}
+.page[data-page=home] .ctaBand{padding:28px 0!important;text-align:center}
+@media(max-width:480px){.page[data-page=home] .container{width:calc(100% - 30px)}.page[data-page=home] .hero{padding-top:22px}.page[data-page=home] .hero .heroMedia{max-width:180px}.page[data-page=home] .hero .income-headline{font-size:clamp(32px,8.6vw,44px)}}
+
 </style>
 </head><body>
 <div class="notice" id="notice">DIGITAL TRAINING</div>
@@ -421,8 +456,8 @@ body,.nav{background:#0b1220}
 <div class="hero"><div class="container hero-grid">
   <div>
     <p class="opening-label">AI DIGITAL MARKETING</p>
-    <h1 class="income-headline">Create. Sell. Grow.<span class="income-number">With AI</span></h1>
-    <p class="sub">Create content. Build digital products. Sell online.</p>
+    <h1 class="income-headline">Learn AI Digital Marketing.</h1>
+    <p class="sub">Create content, build digital products and learn to sell online.</p>
     <section class="final-hours" aria-label="Get the AI Digital Marketing guide">
       <p class="final-kicker">THE COMPLETE BEGINNER’S GUIDE</p>
       <div class="final-price"><span class="final-discount" data-guide-offer data-guide-discount hidden>80% off</span><s data-guide-offer data-guide-regular-price hidden aria-label="Regular price">₦10,000</s><strong data-course-price>₦10,000</strong></div>
@@ -430,7 +465,7 @@ body,.nav{background:#0b1220}
       <div class="final-digits" data-guide-offer hidden role="timer" aria-live="off" aria-label="Time remaining until the offer ends"><div><b data-guide-days>00</b><small>DAYS</small></div><div><b data-guide-hours>00</b><small>HOURS</small></div><div><b data-guide-minutes>00</b><small>MINUTES</small></div><div><b data-guide-seconds>00</b><small>SECONDS</small></div></div>
       <p class="final-note" data-guide-offer hidden>Ends Saturday, 12 December 2026 · 11:59 pm Lagos time.</p>
       <p class="final-note" data-guide-expired hidden>One-time price. Get the complete guide.</p>
-      <button class="btn lime final-buy" id="heroEnroll" type="button" data-action="course">Get the guide for <span data-course-price>₦10,000</span></button>
+      <button class="btn lime final-buy" id="heroEnroll" type="button" data-action="course">Get instant access for <span data-course-price>₦10,000</span></button>
       <small class="final-benefits">89-page PDF · One payment · Email delivery</small>
     </section>
     <button class="btn ghost hide" id="resumeEnrollment" type="button" onclick="openResume()">Continue payment</button>
@@ -455,21 +490,22 @@ body,.nav{background:#0b1220}
 </div></section>
 
 <section id="creator-journey"><div class="container">
-  <div class="sec-head"><h2>Lifestyle</h2></div>
+  <div class="sec-head"><p class="dt-eyebrow">MY JOURNEY</p><h2>Small steps. Real progress.</h2><p class="dt-journey-intro">A few moments from my journey. Start where you are, learn a digital skill and work towards your own goals.</p></div>
   <div class="lifestyle-grid">
-    <video controls playsinline preload="none" poster="/lifestyle/journey-poster.webp" aria-label="Digital Training lifestyle video"><source src="/lifestyle/journey.mp4" type="video/mp4"></video>
-    <video controls playsinline preload="none" poster="/lifestyle/drive-poster.webp" aria-label="Evening drive lifestyle video"><source src="/lifestyle/evening-drive.mp4" type="video/mp4"></video>
+    <figure class="dt-clip"><video id="dt-clip-0" controls muted loop playsinline preload="none" poster="/lifestyle/journey-poster.webp" aria-label="A glimpse of my journey"><source src="/lifestyle/journey.mp4" type="video/mp4"></video><button class="dt-playback" type="button" aria-controls="dt-clip-0" hidden>Pause</button></figure>
+    <figure class="dt-clip"><video id="dt-clip-1" controls muted loop playsinline preload="none" poster="/lifestyle/drive-poster.webp" aria-label="Evening drive"><source src="/lifestyle/evening-drive.mp4" type="video/mp4"></video><button class="dt-playback" type="button" aria-controls="dt-clip-1" hidden>Pause</button></figure>
+    <figure class="dt-clip"><video id="dt-clip-2" controls muted loop playsinline preload="none" poster="/lifestyle/studio-poster.webp" aria-label="A look around"><source src="/lifestyle/studio-tour.mp4" type="video/mp4"></video><button class="dt-playback" type="button" aria-controls="dt-clip-2" hidden>Pause</button></figure>
+    <figure class="dt-clip"><video id="dt-clip-3" controls muted loop playsinline preload="none" aria-label="Travel moments"><source src="/social/ocean-view.mp4" type="video/mp4"></video><button class="dt-playback" type="button" aria-controls="dt-clip-3" hidden>Pause</button></figure>
+  </div>
+  <div class="dt-life-photos">
     <img src="/lifestyle/everyday.webp" alt="Digital Training lifestyle photo" loading="lazy" decoding="async">
     <img src="/lifestyle/personal.webp" alt="Digital Training creator photo" loading="lazy" decoding="async">
   </div>
+  <p class="dt-results-note">Personal experiences. Individual results vary.</p>
+  <button class="btn lime dt-journey-buy" type="button" data-action="course">Get instant access for <span data-course-price>₦10,000</span></button>
 </div></section>
 
-<div class="container"><div class="offerStack">
-  <h3>Get the complete guide</h3>
-  <ul><li>89-page PDF for beginners</li><li>ChatGPT, Canva, CapCut and WhatsApp</li><li>Read on your phone or laptop</li><li>Access link emailed after payment</li></ul>
-  <div class="offer-price"><s data-guide-offer data-guide-regular-price hidden>₦10,000</s><strong data-course-price>₦10,000</strong><span class="saveTag" data-guide-offer hidden>Save <span data-guide-saving>₦8,000</span></span></div>
-  <button class="btn lime" type="button" data-action="course">Get the guide for <span data-course-price>₦10,000</span></button>
-</div></div>
+
 
 <section><div class="container faq">
   <h2 style="font-size:clamp(24px,3vw,34px);margin:0 0 18px">Quick answers</h2>
@@ -883,6 +919,20 @@ function observeReveals(){
   const setup=()=>{loadCommunity();if(new URLSearchParams(location.search).get('qa')==='1')refreshStatus()};
   if('requestIdleCallback'in window)requestIdleCallback(setup,{timeout:1800});else setTimeout(setup,300);
 })();
+
+(function initLifestylePlayback(){
+  if(page!=='home')return;
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const clips=[...document.querySelectorAll('.dt-clip video')];
+  const visible=new Set(), manuallyPaused=new Set();
+  function update(v){const b=v.parentElement.querySelector('.dt-playback');if(b)b.textContent=v.paused?'Play':'Pause'}
+  function start(v){if(document.hidden||reduced.matches||manuallyPaused.has(v))return;v.muted=true;v.play().then(()=>{v.controls=false;v.parentElement.querySelector('.dt-playback').hidden=false;update(v)}).catch(()=>{v.controls=true;v.parentElement.querySelector('.dt-playback').hidden=true})}
+  clips.forEach(v=>{const b=v.parentElement.querySelector('.dt-playback');v.addEventListener('play',()=>update(v));v.addEventListener('pause',()=>update(v));b.addEventListener('click',()=>{if(v.paused){manuallyPaused.delete(v);v.play().catch(()=>{v.controls=true;b.hidden=true})}else{manuallyPaused.add(v);v.pause()}})});
+  if('IntersectionObserver'in window){const io=new IntersectionObserver(entries=>entries.forEach(e=>{const v=e.target;if(e.isIntersecting){visible.add(v);start(v)}else{visible.delete(v);v.pause()}}),{threshold:.35});clips.forEach(v=>io.observe(v))}
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)clips.forEach(v=>v.pause());else visible.forEach(start)});
+  reduced.addEventListener?.('change',()=>{if(reduced.matches)clips.forEach(v=>v.pause());else visible.forEach(start)});
+})();
+
 if(page==='payment')verifyPayment();
 if(page==='learning')populateLearning();
 if(page==='home'){updateResumeButtons();const ref=new URLSearchParams(location.hash.slice(1)).get('resume');if(ref){history.replaceState(null,'',location.pathname+location.search);openResume(ref)}}
