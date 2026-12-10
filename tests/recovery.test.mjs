@@ -39,7 +39,7 @@ test('unpublished products stop promotions while legacy payment fulfillment and 
   db.exec("UPDATE products SET status='draft',resource_url='https://drive.google.com/example'; UPDATE products SET status='published' WHERE slug='ai-digital-marketing-guide'");
   const orders=[
     {reference:'dtg-'+'a'.repeat(30),email:'retired@example.com',product:'youtube-automation-2026',amount:150000,status:'pending'},
-    {reference:'dtg-'+'b'.repeat(30),email:'settled@example.com',product:'youtube-automation-2026',amount:150000,status:'pending'},
+    {reference:'dtg-'+'b'.repeat(30),email:'settled@example.com',product:'youtube-automation-2026',amount:150000,status:'failed'},
     {reference:'dtg-'+'c'.repeat(30),email:'retry@example.com',product:'youtube-automation-2026',amount:150000,status:'paid'},
     {reference:'dtg-'+'d'.repeat(30),email:'guide@example.com',product:'ai-digital-marketing-guide-2026',amount:200000,status:'pending'}
   ];
@@ -65,5 +65,7 @@ test('unpublished products stop promotions while legacy payment fulfillment and 
     assert.equal(emails.find(e=>e.to[0]==='guide@example.com')?.subject,'Your AI Digital Marketing Guide checkout is unfinished');
     assert.equal(db.prepare("SELECT count(*) AS n FROM email_outbox WHERE kind='purchase_access' AND status='sent'").get().n,2);
     assert.equal(db.prepare('SELECT count(*) AS n FROM enrollments WHERE order_reference=?').get(orders[1].reference).n,1);
+    assert.equal(db.prepare('SELECT status FROM orders WHERE reference=?').get(orders[1].reference).status,'paid');
+    assert.equal(db.prepare('SELECT provider_status FROM payment_provider_checks WHERE reference=?').get(orders[1].reference).provider_status,'success');
   }finally{globalThis.fetch=originalFetch;db.close()}
 });

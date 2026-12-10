@@ -67,7 +67,12 @@ export const onRequestPost = async ({ request, env }) => {
     await env.DB.prepare('INSERT INTO checkout_recovery(reference,checkout_url,reminder_opt_in,policy_version,unsubscribe_token) VALUES(?,?,?,?,?)').bind(ref,pay.authorization_url,v3?(body.reminder_opt_in===true?1:0):v2?(body.recovery_opt_out===true?0:1):(body.reminder_opt_in===true?1:0),v3?3:v2?2:1,randomToken(24)).run().catch(()=>{});
     return response({checkout_url:pay.authorization_url,reference:ref,amount_kobo:amountKobo});
   }catch(e){
+    // Log only bounded, non-sensitive error classification, not buyer data or provider messages.
+    const reason=String(e?.message||'');
+    const http=reason.match(/^payment_provider_unavailable:(\d{3})/);
+    const category=http?'provider_http_'+http[1]:reason.startsWith('payment_provider_rejected:')?'provider_rejected':reason==='bad_checkout_url'?'invalid_provider_url':e?.name==='TimeoutError'||e?.name==='AbortError'?'provider_timeout':reason==='payment_provider_redirect'?'provider_redirect':'initialization_error';
+    await env.DB.prepare("INSERT INTO checkout_diagnostics(kind,reason) VALUES('checkout_error',?)").bind(category).run().catch(()=>{});
     await env.DB.prepare("UPDATE orders SET status='failed' WHERE reference=? AND status='pending'").bind(ref).run().catch(()=>{});
-    return response({error:'checkout_unavailable',message:'Could not open the payment page. Please check your connection and try again.'},503);
+    return response({error:'checkout_unavailable',message:'Payment checkout could not open. Please try again. If you were debited, contact support before paying again.'},503);
   }
 };

@@ -33,7 +33,7 @@ export function reminderContent(product,link,now=Date.now(),unsubscribe='',final
 // Reconcile independently of browser callbacks, webhooks and marketing consent.
 // Rotate through the oldest unchecked orders, so abandoned orders cannot starve newer ones.
 export async function reconcilePendingPayments(env){
-  const {results=[]}=await env.DB.prepare("SELECT reference FROM orders WHERE status='pending' AND created_at<=datetime('now','-1 minute') ORDER BY COALESCE(reconcile_checked_at,'1970-01-01'),created_at LIMIT 40").all();
+  const {results=[]}=await env.DB.prepare("SELECT reference FROM orders WHERE (status='pending' OR (status='failed' AND created_at>=datetime('now','-2 days'))) AND created_at<=datetime('now','-1 minute') ORDER BY COALESCE(reconcile_checked_at,'1970-01-01'),created_at LIMIT 40").all();
   let paid=0,errors=0;
   for(let i=0;i<results.length;i+=5){
     await Promise.all(results.slice(i,i+5).map(async ({reference})=>{

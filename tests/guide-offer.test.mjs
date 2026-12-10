@@ -84,3 +84,14 @@ test('guide reminders advertise the fixed discount only while it remains availab
   const after=reminderContent(product,'https://example.com/resume',GUIDE_OFFER_END);
   assert.match(after.text,/The promotional offer has ended\. The guide is now ₦10,000\./);assert.doesNotMatch(after.text,/₦2,000|80% off/);
 });
+
+
+test('initialization error records only a safe provider classification and never marks an order paid',async t=>{
+  const {db,env}=fixture(t);db.exec("CREATE TABLE IF NOT EXISTS checkout_diagnostics(kind TEXT,reason TEXT)");
+  t.mock.method(Date,'now',()=>GUIDE_OFFER_END-1);
+  t.mock.method(globalThis,'fetch',async()=>Response.json({status:false,message:'private provider detail'},{status:503}));
+  const res=await checkout({request:checkoutRequest(200000),env});assert.equal(res.status,503);
+  assert.equal((await res.json()).error,'checkout_unavailable');
+  assert.equal(db.prepare('SELECT status FROM orders').get().status,'failed');
+  assert.equal(db.prepare('SELECT reason FROM checkout_diagnostics').get().reason,'provider_http_503');
+});
