@@ -842,13 +842,14 @@ async function verifyPayment(){
   }catch{loader.style.display='none';title.textContent='Could not check payment';desc.textContent='Please retry when your connection is stable.';showFinishButton()}
 }
 function el(tag,text){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n}
-function oaiqEvent(name,props,opts){try{if(typeof window.oaiq==='function')window.oaiq('measure',name,props,opts)}catch{}}
+function oaiqEvent(name,props,opts){try{if(typeof window.oaiq!=='function')return false;window.oaiq('measure',name,props,opts);return true}catch{return false}}
 function oaiqPurchase(ref,p){try{
-  if(localStorage.getItem('oaiq:'+ref))return;localStorage.setItem('oaiq:'+ref,'1');
+  const key='oaiq:'+ref;
+  try{if(localStorage.getItem(key))return}catch{}
   const amt=Number(p?.amount_kobo)||0;
   const props={type:'contents',contents:[{id:p?.type||'course',name:p?.name||'Digital Training purchase',content_type:p?.type||'course',quantity:1}]};
   if(amt){props.amount=amt;props.currency='NGN';props.contents[0].amount=amt;props.contents[0].currency='NGN'}
-  oaiqEvent('order_created',props,{event_id:ref});
+  if(oaiqEvent('order_created',props,{event_id:ref})){try{localStorage.setItem(key,'1')}catch{}}
 }catch{}}
 /* contents_viewed: fires once per session on the landing page */
 try{if(page==='home'&&!sessionStorage.getItem('oaiq_cv1')){sessionStorage.setItem('oaiq_cv1','1');const amount=prices['youtube-automation'].naira*100;oaiqEvent('contents_viewed',{type:'contents',currency:'NGN',amount,contents:[{id:'youtube-automation',name:'Faceless YouTube Automation Course',content_type:'course',quantity:1,amount,currency:'NGN'}]})}}catch{}

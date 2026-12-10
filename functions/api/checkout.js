@@ -1,4 +1,4 @@
-import { response,emailAddress,sameOrigin,ready,paystack,siteOrigin,randomToken,deliveryUrlFor,mentorshipTarget,effectiveCoursePrice,COURSE_OFFER_END } from '../../lib/academy.js';
+import { response,emailAddress,sameOrigin,ready,paystack,randomToken,deliveryUrlFor,mentorshipTarget,effectiveCoursePrice,COURSE_OFFER_END } from '../../lib/academy.js';
 
 export const onRequestPost = async ({ request, env }) => {
   if(!sameOrigin(request,env)) return response({error:'invalid_origin'},403);
@@ -50,7 +50,8 @@ export const onRequestPost = async ({ request, env }) => {
         amount:amountKobo,
         currency:item.currency,
         reference:ref,
-        callback_url:siteOrigin(env)+'/payment',
+        // Keep the buyer on the site where their first-party attribution cookies were set.
+        callback_url:new URL('/payment',request.url).href,
         metadata:{course_slug:item.slug,brand:item.slug==='creator-bundle'?'Clevdata':'Digital Training'}
       })
     });
