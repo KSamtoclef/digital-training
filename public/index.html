@@ -550,6 +550,10 @@ body{background:#0f0f0f;color:#f1f1f1}.nav{background:#0f0f0ff5;border-bottom:1p
 function funnelEvent(kind,diagnostic={}){try{const body=JSON.stringify({kind,p:location.pathname,...diagnostic});if(!navigator.sendBeacon('/api/track',body))fetch('/api/track',{method:'POST',body,keepalive:true}).catch(()=>{})}catch{}}
 document.getElementById('sample-lesson').addEventListener('toggle',e=>{if(e.target.open)funnelEvent('preview_view')});
 document.querySelector('a[href="#sample-lesson"]')?.addEventListener('click',()=>{document.getElementById('sample-lesson').open=true});
+const selarCourse=document.body.hasAttribute('data-selar-course');
+document.addEventListener('click',event=>{
+  if(event.target.closest('[data-selar-checkout]'))funnelEvent('course_click');
+});
 const pathname=location.pathname.replace(/\/$/,'')||'/';
 const page=pathname==='/courses'?'courses':pathname==='/mentorship'?'mentorship':pathname==='/learning'?'learning':pathname==='/payment'?'payment':'home';
 document.querySelectorAll('[data-page]').forEach(el=>el.classList.toggle('active',el.dataset.page===page));
@@ -587,9 +591,9 @@ function applyBF(){
   for(const el of document.querySelectorAll('[data-regular-price]'))el.textContent='₦'+regularCoursePrice.toLocaleString('en-NG');
   for(const el of document.querySelectorAll('[data-save-price]'))el.textContent='Save ₦'+Math.max(0,regularCoursePrice-effective).toLocaleString('en-NG')+' while the offer is available';
   for(const el of document.querySelectorAll('[data-discount-percent]'))el.textContent=Math.max(0,Math.round((1-effective/regularCoursePrice)*100))+'% OFF';
-  for(const el of document.querySelectorAll('[data-course-price]'))if(el.textContent!==price)el.textContent=price;
-  for(const el of document.querySelectorAll('[data-course-offer]'))el.hidden=!(active&&effective===1500);
-  for(const el of document.querySelectorAll('[data-standard-hero]'))el.hidden=active&&effective===1500;
+  for(const el of document.querySelectorAll(selarCourse ? '#checkoutSummary [data-course-price]' : '[data-course-price]'))if(el.textContent!==price)el.textContent=price;
+  for(const el of document.querySelectorAll('[data-course-offer]'))el.hidden=selarCourse||!(active&&effective===1500);
+  for(const el of document.querySelectorAll('[data-standard-hero]'))el.hidden=!selarCourse&&active&&effective===1500;
   if(!active||effective!==1500)document.getElementById('offerNudge').hidden=true;
   const mentorEffective=serverMentorPrice??25000;
   const mentorPrice='₦'+mentorEffective.toLocaleString('en-NG');
@@ -678,7 +682,7 @@ function dismissExitOffer(){document.getElementById('offerNudge').hidden=true;tr
 document.getElementById('dismissNudge').addEventListener('click',dismissExitOffer);
 document.getElementById('nudgeLater').addEventListener('click',dismissExitOffer);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.getElementById('offerNudge').hidden)dismissExitOffer()});
-if(page==='home'&&!new URLSearchParams(location.search).has('qa')){
+if(page==='home'&&!selarCourse&&!new URLSearchParams(location.search).has('qa')){
   const since=Date.now();let shown=false;
   function showExitOffer(){
     if(shown||Date.now()-since<8000||prices['youtube-automation'].naira!==1500||Date.now()>=Date.parse(DEADLINES.course)||document.getElementById('modal').classList.contains('show')||!document.getElementById('resumeEnrollment').classList.contains('hide')||document.getElementById('lightbox')?.hidden===false)return;
@@ -805,7 +809,7 @@ function oaiqPurchase(ref,p){try{
   oaiqEvent('order_created',props,{event_id:ref});
 }catch{}}
 /* contents_viewed: fires once per session on the landing page */
-try{if(page==='home'&&!sessionStorage.getItem('oaiq_cv1')){sessionStorage.setItem('oaiq_cv1','1');const amount=prices['youtube-automation'].naira*100;oaiqEvent('contents_viewed',{type:'contents',currency:'NGN',amount,contents:[{id:'youtube-automation',name:'Faceless YouTube Automation Course',content_type:'course',quantity:1,amount,currency:'NGN'}]})}}catch{}
+try{if(page==='home'&&!sessionStorage.getItem('oaiq_cv1')){sessionStorage.setItem('oaiq_cv1','1');if(selarCourse){oaiqEvent('contents_viewed',{type:'contents',contents:[{id:'youtube-automation',name:'Faceless YouTube Automation Course',quantity:1}]});}else{const amount=prices['youtube-automation'].naira*100;oaiqEvent('contents_viewed',{type:'contents',currency:'NGN',amount,contents:[{id:'youtube-automation',name:'Faceless YouTube Automation Course',content_type:'course',quantity:1,amount,currency:'NGN'}]})}}}catch{}
 const IMG_DIMS={"proof-1":[1100,548],"proof-2":[1100,573],"proof-3":[1100,586],"proof-4":[1100,554],"proof-5":[1100,840],"proof-6":[1200,835],"proof-7":[1200,738],"proof-8":[1200,768],"proof-9":[1200,1165],"proof-10":[1200,2089],"proof-11":[1200,580],"proof-12":[1200,668],"proof-13":[1200,1906]};
 function picSlow(){const c=navigator.connection||{};return c.saveData===true||/(2g|3g)/.test(c.effectiveType||'')}
 function picEl(image,alt,mode){
