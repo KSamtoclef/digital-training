@@ -345,7 +345,6 @@ body{background:#0f0f0f;color:#f1f1f1}.nav{background:#0f0f0ff5;border-bottom:1p
 <p class="hero-benefits" data-standard-hero hidden>One payment. Access to all six modules.</p>
 <p class="hero-payment">Bank transfer · OPay · Card · USSD</p>
 <p><a href="#results" style="color:var(--gold);text-decoration:underline">See the $3,900 YouTube Studio results</a></p>
-<details class="proof-details" id="sample-lesson" style="margin:16px 0;text-align:left"><summary>Free preview: plan a video for your channel</summary><div style="padding:12px 4px;line-height:1.65"><p style="margin:0 0 8px;color:var(--muted)">Try this before you enroll.</p><ol style="padding-left:22px;margin:0"><li>Choose a topic and one question your audience wants answered.</li><li>Write an original script with a hook, three useful points and a close.</li><li>Record a voiceover. Use visuals you have permission to use.</li><li>Edit to match the script. Add a clear title and thumbnail, publish, then review audience retention.</li></ol></div></details>
 
 </div>
 <div class="heroRight">
@@ -548,8 +547,6 @@ body{background:#0f0f0f;color:#f1f1f1}.nav{background:#0f0f0ff5;border-bottom:1p
 /* real-visit beacon: one per page per session; bots filtered server-side */
 (function(){try{const k='trk:'+location.pathname;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');navigator.sendBeacon('/api/track',JSON.stringify({p:location.pathname}))}catch{}})();
 function funnelEvent(kind,diagnostic={}){try{const body=JSON.stringify({kind,p:location.pathname,...diagnostic});if(!navigator.sendBeacon('/api/track',body))fetch('/api/track',{method:'POST',body,keepalive:true}).catch(()=>{})}catch{}}
-document.getElementById('sample-lesson').addEventListener('toggle',e=>{if(e.target.open)funnelEvent('preview_view')});
-document.querySelector('a[href="#sample-lesson"]')?.addEventListener('click',()=>{document.getElementById('sample-lesson').open=true});
 const selarCourse=document.body.hasAttribute('data-selar-course');
 document.addEventListener('click',event=>{
   if(event.target.closest('[data-selar-checkout]'))funnelEvent('course_click');
