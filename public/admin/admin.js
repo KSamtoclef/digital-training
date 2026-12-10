@@ -89,7 +89,7 @@ function paintTiles(items){
   const box=$('metrics');if(!box)return;
   box.replaceChildren(...items.map(t=>{
     const c=make('div',undefined,'tile'+(t.hl?' hl':''));
-    const l=make('div',t.l,'l');
+    const l=make('div',t.l,'l');if(t.l==='Conversion')l.title='Paid orders divided by visitors';if(t.l==='Checkout conversion')l.title='Paid orders from the checkout cohort divided by checkout attempts';
     const v=make('div',undefined,'v');
     v.innerHTML=String(t.v)+(t.d||'');
     c.append(l,v);return c;
@@ -97,7 +97,7 @@ function paintTiles(items){
 }
 function renderOverview(){
   paintTiles([
-    {l:'Revenue',v:'—',hl:true},{l:'Paid orders',v:'—'},{l:'Visitors',v:'—'},{l:'Checkout attempts',v:'—'},{l:'Paid / visitors',v:'—'},{l:'Checkout completion',v:'—'},{l:'Abandoned',v:'—'},{l:'Page views',v:'—'}
+    {l:'Revenue',v:'—',hl:true},{l:'Paid orders',v:'—'},{l:'Visitors',v:'—'},{l:'Checkouts',v:'—'},{l:'Conversion',v:'—'},{l:'Checkout conversion',v:'—'},{l:'Abandoned',v:'—'},{l:'Page views',v:'—'}
   ]);
   loadStats(statsRange);
 }
@@ -107,14 +107,14 @@ function drawFunnelFallback(){
     {l:'Revenue today',v:naira(f.revenue_kobo||0),hl:true},
     {l:'Paid today',v:String(f.paid||0)},
     {l:'Visitors today',v:String(f.visitors||0)},
-    {l:'Checkout attempts',v:String(f.started||0)},
-    {l:'Paid / visitors',v:f.visitors?pct(f.paid,f.visitors)+'%':'—'},
-    {l:'Checkout completion',v:f.started?pct(f.cohort_paid??f.paid,f.started)+'%':'—'},
+    {l:'Checkouts',v:String(f.started||0)},
+    {l:'Conversion',v:f.visitors?pct(f.paid,f.visitors)+'%':'—'},
+    {l:'Checkout conversion',v:f.started?pct(f.cohort_paid??f.paid,f.started)+'%':'—'},
     {l:'Pending',v:String(f.pending||0)},
     {l:'Page views',v:'—'}
   ]);
   $('onlineCount').textContent=String(f.online||0);
-  $('statsUpdated').textContent='Showing today · detailed stats unavailable';
+  $('statsUpdated').textContent='Today only · limited data';
   const sc=$('statsCard');if(sc)sc.classList.add('hide');
 }
 const RANGES={today:'Today',yesterday:'Yesterday','7d':'Last 7 days',all:'All time'};
@@ -126,7 +126,7 @@ function loadStats(range,refresh){
   document.querySelectorAll('#rangeChips .chip-btn').forEach(b=>b.classList.toggle('on',b.dataset.range===range));
   if(refresh)delete statsCache[range];
   if(statsCache[range]){renderStats(statsCache[range]);return}
-  $('statsUpdated').textContent='Refreshing metrics…';
+  $('statsUpdated').textContent='Refreshing…';
   api('/api/admin/stats?range='+encodeURIComponent(range)).then(d=>{statsCache[range]=d;if(request===statsRequest)renderStats(d)}).catch(()=>{if(request===statsRequest){$('statsUpdated').textContent='Unable to refresh';drawFunnelFallback()}});
 }
 function pct(a,b){return b?Math.round(a/b*1000)/10:0}
@@ -140,16 +140,16 @@ function delta(cur,prev,fmt){
 function renderStats(d){
   const t=d.totals||{};
   const steps=d.checkout_steps||{};
-  $('checkoutSteps').replaceChildren(...[['Course clicks','course_click'],['Checkout opened','checkout_open'],['Submitted','checkout_submit'],['Payment opened','checkout_redirect'],['Checkout errors','checkout_error'],['Preview opened','preview_view']].map(([label,key])=>{const node=make('div',undefined,'activity-metric');node.append(make('span',label),make('b',String(steps[key]||0)));return node}));
+  $('checkoutSteps').replaceChildren(...[['Course clicks','course_click'],['Opened','checkout_open'],['Submitted','checkout_submit'],['Payment opened','checkout_redirect'],['Errors','checkout_error'],['Previews','preview_view']].map(([label,key])=>{const node=make('div',undefined,'activity-metric');node.append(make('span',label),make('b',String(steps[key]||0)));return node}));
   const statuses = d.pending_payment_statuses;
   const statusCards = (statuses || []).map(({ status, n }) => {
     const card = make('div', undefined, 'activity-metric');
-    card.append(make('span', status === 'unchecked' ? 'Awaiting first check' : status), make('b', String(n)));
+    card.append(make('span', status === 'unchecked' ? 'Unchecked' : String(status||'').replaceAll('_',' ').replace(/^./,c=>c.toUpperCase())), make('b', String(n)));
     return card;
   });
   $('pendingPaymentStatuses')?.replaceChildren(...(statusCards.length ? statusCards :
-    [make('span', statuses ? 'No pending course payments in this range.' : 'Payment status data unavailable.', 'muted')]));
-  const recovery=d.recovery;$('recoveryStatus').textContent=recovery?(recovery.enabled?'Enabled · every 5 min':'Disabled'):'Unavailable';$('recoveryMetrics').replaceChildren(...(recovery?[['First scheduled',recovery.first],['Final eligible',recovery.final],['Queued',recovery.queued],['Sent in range',recovery.sent_in_range??'—'],['Failed',recovery.failed],['Paid after reminder',recovery.recovered],['Revenue after reminder','₦'+(recovery.revenue_kobo/100).toLocaleString('en-NG')]]:[]).map(([label,value])=>{const node=make('div',undefined,'activity-metric');node.append(make('span',label),make('b',String(value)));return node}));
+    [make('span', statuses ? 'No pending payments' : 'Unavailable', 'muted')]));
+  const recovery=d.recovery;$('recoveryStatus').textContent=recovery?(recovery.enabled?'Active · 5 min':'Disabled'):'Unavailable';$('recoveryMetrics').replaceChildren(...(recovery?[['First reminder',recovery.first],['Final reminder',recovery.final],['Queued',recovery.queued],['Sent',recovery.sent_in_range??'—'],['Failed',recovery.failed],['Recovered orders',recovery.recovered],['Recovered revenue','₦'+(recovery.revenue_kobo/100).toLocaleString('en-NG')]]:[]).map(([label,value])=>{const node=make('div',undefined,'activity-metric');node.append(make('span',label),make('b',String(value)));return node}));
   const pr=d.prev;
   const short={today:'today',yesterday:'yesterday','7d':'7 days',all:'all time'}[d.range]||'today';
   $('statsUpdated').textContent='Updated '+new Intl.DateTimeFormat('en-NG',{timeZone:'Africa/Lagos',hour:'2-digit',minute:'2-digit'}).format(new Date())+' WAT';
@@ -158,9 +158,9 @@ function renderStats(d){
     {l:'Revenue',v:naira(t.revenue_kobo||0),hl:true},
     {l:'Paid orders',v:String(t.paid||0)},
     {l:'Visitors',v:String(t.visitors||0)},
-    {l:'Checkout attempts',v:String(t.started||0)},
-    {l:'Paid / visitors',v:t.visitors?pct(t.paid,t.visitors)+'%':'—'},
-    {l:'Checkout completion',v:t.started?pct(t.cohort_paid??t.paid,t.started)+'%':'—'},
+    {l:'Checkouts',v:String(t.started||0)},
+    {l:'Conversion',v:t.visitors?pct(t.paid,t.visitors)+'%':'—'},
+    {l:'Checkout conversion',v:t.started?pct(t.cohort_paid??t.paid,t.started)+'%':'—'},
     {l:'Abandoned',v:String(t.abandoned||0)},
     {l:'Page views',v:String(t.views||0)}
   ]);
@@ -211,13 +211,13 @@ function renderStats(d){
     const r=make('div',undefined,'product-activity');
     r.append(make('b',x.name,'activity-product-name'));
     const values=make('div',undefined,'activity-metrics');
-    for(const [label,value] of [['People started',x.people_started??x.started??0],['Paid orders',x.paid||0],['Revenue',naira(x.revenue_kobo||0)]]){
+    for(const [label,value] of [['Buyers started',x.people_started??x.started??0],['Paid orders',x.paid||0],['Revenue',naira(x.revenue_kobo||0)]]){
       const cell=make('div',undefined,'activity-metric');cell.append(make('span',label),make('b',String(value)));values.append(cell);
     }
     r.append(values);
     ps.append(r);
   }
-  if(!(d.products||[]).length)ps.append(make('div','No products in this period.','empty'));
+  if(!(d.products||[]).length)ps.append(make('div','No product activity','empty'));
 }
 document.addEventListener('click',e=>{const b=e.target.closest('#rangeChips .chip-btn');if(b)loadStats(b.dataset.range,true)});
 $('refreshStats').addEventListener('click',()=>loadStats(statsRange,true));
@@ -227,7 +227,7 @@ function renderProducts(){
   for(const p of data.products){const option=make('option',p.name);option.value=p.slug;filter.append(option)}
   if(data.products.some(p=>p.slug===selected))filter.value=selected;
   const root=$('productCards');root.replaceChildren();
-  if(!data.products.length){root.append(make('div','No products yet. Add one.','empty'));return}
+  if(!data.products.length){root.append(make('div','No products','empty'));return}
   for(const p of data.products){
     const row=make('div',undefined,'prow');
     const main=make('div',undefined,'pmain');
@@ -255,7 +255,7 @@ function renderProducts(){
 
 let activityRange='today',activityStatus='all',activityPage=1,activityRequest=0,activityTimer;
 function reminderLabel(o){
-  const labels={sent:'Email sent',queued:'Email queued',failed:'Email failed',waiting:'Not sent yet',not_requested:'No email opt-in',expired:'Reminder window ended'};
+  const labels={sent:'Email sent',queued:'Email queued',failed:'Email failed',waiting:'Not sent',not_requested:'No opt-in',expired:'Expired'};
   return labels[o.reminder_status]||'—';
 }
 function renderOrders(result){
@@ -266,7 +266,7 @@ function renderOrders(result){
   $('previousOrders').disabled=result.page<=1;$('nextOrders').disabled=result.page>=pages;
   const tbody=$('orderRows');tbody.replaceChildren();
   if(!orders.length){
-    tbody.append(make('div','No matching orders.','empty'));return;
+    tbody.append(make('div','No orders','empty'));return;
   }
   for(const o of orders){
     const row=make('button',undefined,'activity-row');row.type='button';
@@ -290,20 +290,20 @@ function openOrder(o){
     ['Product',o.name],
     ['Amount',naira(o.amount_kobo)],
     ['Status',String(o.status||'').toUpperCase()],
-    ['Last Paystack status',o.status==='paid'?'Verified paid':(o.provider_status||'Unverified')],
-    ['Last provider check',o.provider_checked_at?lagosTime(o.provider_checked_at):'-'],
+    ['Stored status',o.status==='paid'?'Verified paid':(o.provider_status||'Unverified')],
+    ['Last checked',o.provider_checked_at?lagosTime(o.provider_checked_at):'-'],
     ['Started',lagosTime(o.created_at)],
     ['Paid at',o.paid_at?lagosTime(o.paid_at):'—'],
     ['Reminder email',reminderLabel(o)],
     ['Email sent at',o.reminder_sent_at?lagosTime(o.reminder_sent_at):'—'],
-    ['Email attempt',o.reminder_attempt_at?lagosTime(o.reminder_attempt_at):'—'],
+    ['Email attempted',o.reminder_attempt_at?lagosTime(o.reminder_attempt_at):'—'],
     ['Paystack id',o.provider_transaction_id||'-'],
     ['Access link',o.status==='paid'?'https://voicefornigeria.com/payment?reference='+o.reference:'-']
   ];
   body.replaceChildren(...rows.map(([l,v])=>{
     const r=make('div',undefined,'pstat');r.append(make('span',l),make('b',String(v??'-')));return r;
   }));
-  const gateway=make('div',undefined,'pstat');gateway.append(make('span','Paystack status'),make('b','Checking…'));body.append(gateway);
+  const gateway=make('div',undefined,'pstat');gateway.append(make('span','Live Paystack status'),make('b','Checking…'));body.append(gateway);
   api('/api/admin/payment-detail?reference='+encodeURIComponent(o.reference)).then(d=>{gateway.lastChild.textContent=[d.status,d.channel,d.reason].filter(Boolean).join(' · ')||'Unavailable'}).catch(()=>{gateway.lastChild.textContent='Unable to verify'});
   const foot=$('orderActions');foot.replaceChildren();
   const act=(t,fn)=>{const b=make('button',t,'ghost small');b.type='button';b.addEventListener('click',()=>fn(b));foot.append(b)};

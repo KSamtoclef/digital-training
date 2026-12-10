@@ -6,12 +6,12 @@
 <meta name="theme-color" content="#0b2635">
 <meta name="robots" content="noindex,nofollow">
 <title>Digital Training Admin</title>
-<link rel="stylesheet" href="/admin/admin.css?v=reminder6">
+<link rel="stylesheet" href="/admin/admin.css?v=clean10">
 </head>
 <body>
 <header class="top">
   <a class="brand" href="/"><span class="mark">DT</span><span>Digital Training</span></a>
-  <nav id="adminNav" class="tabs hide" aria-label="Admin sections"><button class="tab active" type="button" data-nav="overview">Overview</button><button class="tab" type="button" data-nav="activity">Checkout activity</button><button class="tab" type="button" data-nav="products">Products</button></nav>
+  <nav id="adminNav" class="tabs hide" aria-label="Admin sections"><button class="tab active" type="button" data-nav="overview">Overview</button><button class="tab" type="button" data-nav="activity">Orders</button><button class="tab" type="button" data-nav="products">Products</button></nav>
   <button id="logoutBtn" class="signout hide" type="button">Sign out</button>
 </header>
 
@@ -40,11 +40,8 @@
           <button class="chip-btn" type="button" data-range="yesterday">Yesterday</button>
           <button class="chip-btn" type="button" data-range="7d">7 days</button>
           <button class="chip-btn" type="button" data-range="all">All time</button>
-        </div><span id="statsUpdated" class="muted" role="status">Loading metrics…</span></div>
+        </div><span id="statsUpdated" class="muted" role="status">Loading…</span></div>
       <div class="tiles" id="metrics"></div>
-      <div class="card" style="margin-bottom:12px"><div class="rowhead"><h2>Course checkout funnel</h2></div><div class="activity-metrics" id="checkoutSteps" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr))"></div><small class="muted">Events in the selected date range. Repeat attempts count separately.</small></div>
-      <div class="card" style="margin-bottom:12px"><div class="rowhead"><h2>Pending course payments by Paystack status</h2></div><div class="activity-metrics" id="pendingPaymentStatuses" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr))"></div><small class="muted">Uses the latest stored check for orders started in the selected date range.</small></div>
-      <div class="card" style="margin-bottom:12px"><div class="rowhead"><h2>Checkout recovery</h2><small id="recoveryStatus" class="muted"></small></div><div class="activity-metrics" id="recoveryMetrics" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr))"></div><small class="muted">Sent emails and paid orders follow the selected date range. Paid orders count when the same buyer purchases the same product within 3 days of a reminder. Queued and failed totals are all-time.</small></div>
       <div class="dashboard-grid">
       <div class="card" id="statsCard">
         <div id="hourSection" class="hide">
@@ -53,25 +50,30 @@
             <div class="legend"><span><i style="background:#c9ded4"></i>Visitors</span><span><i style="background:var(--green)"></i>Views</span></div>
             <div class="bars" id="barsHour"></div>
           </div>
-          <div id="hourEmpty" class="empty">No traffic yet in this period.</div>
+          <div id="hourEmpty" class="empty">No traffic</div>
         </div>
-        <div id="dailySection"><div class="rowhead"><h2>Daily traffic &amp; sales</h2></div>
+        <div id="dailySection"><div class="rowhead"><h2>Traffic &amp; sales</h2></div>
         <div class="legend"><span><i style="background:#c9ded4"></i>Visitors</span><span><i style="background:var(--green)"></i>Paid</span></div>
         <div class="bars" id="bars"></div>
         </div>
       </div>
-      <div class="card breakdown"><div class="rowhead"><h2>Product activity</h2></div>
+      <div class="card breakdown"><div class="rowhead"><h2>Product sales</h2></div>
         <div id="prodStats"></div>
       </div>
+      </div>
+      <div class="detail-grid">
+        <details class="card metric-detail" open><summary>Checkout funnel</summary><div class="activity-metrics" id="checkoutSteps" title="Selected date range; repeat attempts count separately."></div></details>
+        <details class="card metric-detail"><summary>Pending payments</summary><div class="activity-metrics" id="pendingPaymentStatuses" title="Latest stored Paystack status for orders in this date range."></div></details>
+        <details class="card metric-detail"><summary>Checkout recovery <small id="recoveryStatus" class="muted"></small></summary><div class="activity-metrics" id="recoveryMetrics" title="Paid orders within three days of a reminder; queued and failed counts are all-time."></div></details>
       </div>
     </section>
 
     <section class="view hide" data-section="activity">
-      <div class="dashboard-head"><h1>Checkout activity</h1><button id="refreshActivity" class="ghost small" type="button">↻ Refresh</button></div>
+      <div class="dashboard-head"><h1>Orders</h1><button id="refreshActivity" class="ghost small" type="button">↻ Refresh</button></div>
       <div class="card activity-panel">
         <div class="activity-toolbar"><div class="chips" id="activityRanges" aria-label="Date range"><button class="chip-btn on" type="button" data-activity-range="today">Today</button><button class="chip-btn" type="button" data-activity-range="yesterday">Yesterday</button><button class="chip-btn" type="button" data-activity-range="7d">7 days</button><button class="chip-btn" type="button" data-activity-range="all">All time</button></div><select id="productFilter" class="f slim" aria-label="Filter by product"><option value="">All products</option></select></div>
         <div class="activity-status" id="orderStatusChips" aria-label="Payment status"><button class="status-button on" type="button" data-order-status="all">All</button><button class="status-button" type="button" data-order-status="paid">Paid</button><button class="status-button" type="button" data-order-status="pending">Pending</button><button class="status-button" type="button" data-order-status="failed">Failed</button><button class="status-button" type="button" data-order-status="refunded">Refunded</button></div>
-        <div class="activity-search"><input id="orderSearch" class="f slim grow" type="search" placeholder="Search email, reference or product" maxlength="254" aria-label="Search orders"><select id="reminderFilter" class="f slim" aria-label="Reminder email status"><option value="all">All email statuses</option><option value="sent">Email sent</option><option value="queued">Email queued</option><option value="waiting">Not sent yet</option><option value="failed">Email failed</option><option value="not_requested">No email opt-in</option><option value="expired">Reminder window ended</option></select><span id="orderResults" class="muted" role="status">Loading…</span></div>
+        <div class="activity-search"><input id="orderSearch" class="f slim grow" type="search" placeholder="Search orders" maxlength="254" aria-label="Search orders"><select id="reminderFilter" class="f slim" aria-label="Reminder email status"><option value="all">All reminders</option><option value="sent">Email sent</option><option value="queued">Email queued</option><option value="waiting">Not sent</option><option value="failed">Email failed</option><option value="not_requested">No opt-in</option><option value="expired">Expired</option></select><span id="orderResults" class="muted" role="status">Loading…</span></div>
         <div class="activity-list" id="orderRows"></div>
         <div class="activity-pagination"><button id="previousOrders" class="ghost small" type="button" disabled>Previous</button><span id="orderPage" class="muted">Page 1</span><button id="nextOrders" class="ghost small" type="button" disabled>Next</button></div>
       </div>
@@ -116,6 +118,6 @@
     <div class="foot" id="orderActions"></div>
   </div>
 </div>
-<script src="/admin/admin.js?v=funnel9" defer></script>
+<script src="/admin/admin.js?v=clean10" defer></script>
 </body>
 </html>

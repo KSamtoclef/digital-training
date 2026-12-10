@@ -57,3 +57,34 @@ button:focus-visible,a:focus-visible,summary:focus-visible,tr:focus-visible{outl
 @media(max-width:760px){.top{height:auto;min-height:57px;padding:9px 14px;flex-wrap:wrap}.top .brand{flex:1}.tabs{order:3;width:100%;height:auto;display:grid;grid-template-columns:1fr 1fr;margin:0}.tab{padding:8px 10px}.body{padding:15px 12px 24px}.dashboard-head{margin-bottom:12px}.dashboard-head h1{font-size:23px}.dashboard-actions{gap:5px}.dashboard-actions .ghost{padding:6px 8px}.tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-bottom:11px}.tile{padding:10px 11px}.tile .v{font-size:23px;margin-top:4px}.tile .l{font-size:12px}.dashboard-grid{grid-template-columns:1fr;gap:10px}.card{padding:12px}.rangebar{gap:6px;margin-bottom:10px}.chips{width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.chip-btn{padding:6px 4px;font-size:12px;white-space:nowrap}.plist{grid-template-columns:1fr}.prow{padding:13px}.bars{height:110px}.bt{height:86px}.bar small{font-size:9px}.recent .order-filters{gap:6px}.recent .f.slim{min-width:0}.signout{min-height:34px}.login{min-height:calc(100vh - 58px)}}
 @media(max-width:560px){#orderRows tr.oclick{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px;padding:10px;border-bottom:1px solid var(--line)}#orderRows tr.oclick td{display:block;width:auto!important;border:0;padding:1px 0}#orderRows tr.oclick td:first-child,#orderRows tr.oclick td:nth-child(2){grid-column:1/-1}#orderRows tr.oclick td:last-child{text-align:right}.tbl-wrap:has(#orderRows) thead{display:none}.tbl-wrap:has(#orderRows) table,.tbl-wrap:has(#orderRows) tbody{display:block;width:100%;min-width:0}.dim{align-items:end;padding:10px}.sheet{padding:15px}.dashboard-actions .online{font-size:12px;padding:6px}.dashboard-head h1{font-size:21px}}
 .activity-main .reminder-tag{align-self:flex-start;font-size:11px;font-weight:650;padding:3px 6px;border-radius:5px;background:#eff2f6;color:#526075;line-height:1.4;white-space:normal}.activity-main .reminder-tag.sent{background:#e3f4eb;color:#136a46}.activity-main .reminder-tag.failed{background:#ffe7e4;color:#b42318}.activity-main .reminder-tag.waiting,.activity-main .reminder-tag.queued{background:#fff1d9;color:#805500}#reminderFilter{max-width:210px}@media(max-width:760px){#reminderFilter{max-width:none}}
+
+/* Compact admin overview and clear order controls. */
+.body{max-width:1160px}
+.dashboard-head{margin-bottom:14px}
+.tiles{gap:10px;margin-bottom:16px}
+.tile{padding:15px}
+.tile .l{font-size:12px}
+.tile .v{font-size:28px}
+.dashboard-grid{gap:12px;margin-bottom:12px}
+.card{padding:16px}
+.detail-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.metric-detail{padding:0;overflow:hidden}
+.metric-detail summary{display:flex;align-items:center;gap:10px;cursor:pointer;min-height:48px;padding:12px 15px;font-size:14px;font-weight:750;list-style:none}
+.metric-detail summary::-webkit-details-marker{display:none}
+.metric-detail summary::after{content:'+';font-size:18px;font-weight:500;color:var(--muted);margin-left:auto}
+.metric-detail[open] summary::after{content:'−'}
+.metric-detail[open] summary{border-bottom:1px solid var(--line)}
+.metric-detail .activity-metrics{grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;padding:12px}
+.activity-metric{padding:10px;background:#f5f7fa}
+.activity-metric span{font-size:12px}
+.activity-metric b{font-size:19px;color:var(--ink)}
+#recoveryMetrics .activity-metric:last-child b{color:var(--green)}
+#recoveryStatus{font-size:11px;font-weight:600;color:var(--muted)}
+.activity-panel .activity-list{gap:8px}
+.activity-row{padding:12px}
+.activity-main small{font-size:11px}
+.activity-main b{font-size:14px}
+.activity-side small{font-size:11px;color:var(--muted);white-space:normal;max-width:100px}
+.activity-main .reminder-tag{padding:2px 6px}
+@media(min-width:900px){.detail-grid{grid-template-columns:1fr 1fr}.detail-grid .metric-detail:first-child{grid-column:1/-1}}
+@media(max-width:760px){.top .tabs{grid-template-columns:repeat(3,minmax(0,1fr))}.tiles{gap:8px}.tile{padding:12px}.tile .v{font-size:24px}.card{padding:12px}.metric-detail{padding:0}.metric-detail summary{padding:12px}.metric-detail .activity-metrics{grid-template-columns:repeat(2,minmax(0,1fr));padding:10px}.activity-metric span{font-size:11px}.activity-metric b{font-size:17px}.activity-panel .activity-row{padding:10px}.activity-main b{font-size:13px}.activity-main small{font-size:10px}}
