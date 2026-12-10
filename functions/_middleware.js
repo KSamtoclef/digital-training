@@ -42,7 +42,7 @@ export const onRequest = async (context) => {
       el.removeAttribute('type');
       el.removeAttribute('data-action');
       el.setAttribute('data-selar-checkout', '');
-      el.setAttribute('href', checkout.url);
+      el.setAttribute('href', checkout.url.replaceAll('&', '&amp;'));
     }})
     .transform(page);
   const headers = new Headers(localized.headers);
