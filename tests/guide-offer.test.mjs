@@ -10,7 +10,7 @@ import {onRequestGet as access} from '../functions/api/access.js';
 import {reminderContent} from '../functions/api/internal/checkout-reminders.js';
 
 const slug='ai-digital-marketing-guide',productId='ai-digital-marketing-guide-2026';
-function fixture(t,storedPrice=200000){
+function fixture(t,storedPrice=500000){
   const db=new DatabaseSync(':memory:');t.after(()=>db.close());
   for(const file of ['0001_initial.sql','0002_auth_and_delivery.sql','0007_checkout_recovery.sql','0008_recovery_policy.sql','0012_ai_marketing_guide.sql'])db.exec(readFileSync(new URL('../migrations/'+file,import.meta.url),'utf8'));
   db.prepare("UPDATE products SET status='published',resource_url='https://drive.google.com/example',price_kobo=? WHERE slug=?").run(storedPrice,slug);
@@ -23,22 +23,22 @@ function checkoutRequest(expected){
 
 test('guide price changes at the fixed Lagos deadline regardless of the stored rollout price',()=>{
   assert.equal(new Date(GUIDE_OFFER_END).toISOString(),'2026-12-12T23:00:00.000Z');
-  for(const price_kobo of [200000,1000000])for(const [offset,amount,active] of [[-1,200000,true],[0,1000000,false],[1,1000000,false]]){
+  for(const price_kobo of [200000,500000,1000000])for(const [offset,amount,active] of [[-1,500000,true],[0,1000000,false],[1,1000000,false]]){
     assert.equal(effectiveCoursePrice({slug,price_kobo},GUIDE_OFFER_END+offset),amount);
-    assert.deepEqual(guideOfferDetails(GUIDE_OFFER_END+offset),{regular_price_kobo:1000000,offer_price_kobo:200000,offer_ends_at:'2026-12-12T23:00:00.000Z',offer_active:active});
+    assert.deepEqual(guideOfferDetails(GUIDE_OFFER_END+offset),{regular_price_kobo:1000000,offer_price_kobo:500000,offer_ends_at:'2026-12-12T23:00:00.000Z',offer_active:active});
   }
 });
 
 test('catalog and status expose the same current price and canonical offer metadata',async t=>{
   let now; t.mock.method(Date,'now',()=>now);
-  for(const storedPrice of [200000,1000000]){
+  for(const storedPrice of [200000,500000,1000000]){
     const {env}=fixture(t,storedPrice);
-    for(const [offset,amount,active] of [[-1,200000,true],[0,1000000,false]]){
+    for(const [offset,amount,active] of [[-1,500000,true],[0,1000000,false]]){
       now=GUIDE_OFFER_END+offset;
       const res=await catalog({env});assert.equal(res.status,200);assert.equal(res.headers.get('cache-control'),'no-store');
       const product=(await res.json()).products.find(p=>p.slug===slug);
       assert.equal(product.price.amount_kobo,amount);assert.equal(product.regular_price_kobo,1000000);
-      assert.equal(product.offer_price_kobo,200000);assert.equal(product.offer_active,active);assert.equal(product.offer_ends_at,'2026-12-12T23:00:00.000Z');
+      assert.equal(product.offer_price_kobo,500000);assert.equal(product.offer_active,active);assert.equal(product.offer_ends_at,'2026-12-12T23:00:00.000Z');
       const state=await (await status({env})).json();assert.equal(state.accepting_payments,true);
       assert.deepEqual(state.guide_offer,{...guideOfferDetails(now),price:product.price});
     }
@@ -51,7 +51,7 @@ test('checkout honors the current price and rejects stale or unacknowledged expi
     assert.equal(url,'https://api.paystack.co/transaction/initialize');const data=JSON.parse(init.body);initialized.push(data);
     return Response.json({status:true,data:{authorization_url:'https://checkout.paystack.com/guide-offer-test',reference:data.reference}});
   });
-  for(const [offset,expected,code,amount] of [[-1,200000,200,200000],[-1,1000000,409,200000],[0,200000,409,1000000],[0,undefined,409,1000000],[0,1000000,200,1000000]]){
+  for(const [offset,expected,code,amount] of [[-1,500000,200,500000],[-1,1000000,409,500000],[-1,200000,409,500000],[0,500000,409,1000000],[0,undefined,409,1000000],[0,1000000,200,1000000]]){
     const {db,env}=fixture(t);now=GUIDE_OFFER_END+offset;initialized.length=0;
     const res=await checkout({request:checkoutRequest(expected),env});assert.equal(res.status,code);
     const result=await res.json();assert.equal(result.amount_kobo,amount);
@@ -78,11 +78,11 @@ test('a legitimate promotional order still fulfills at its original amount after
 });
 
 test('guide reminders advertise the fixed discount only while it remains available',()=>{
-  const product={slug,price_kobo:200000,policy_version:3};
+  const product={slug,price_kobo:500000,policy_version:3};
   const before=reminderContent(product,'https://example.com/resume',GUIDE_OFFER_END-1);
-  assert.match(before.text,/₦2,000/);assert.match(before.text,/80% off/);assert.match(before.text,/₦10,000/);assert.match(before.text,/Saturday,? 12 December at 11:59 pm WAT/);
+  assert.match(before.text,/₦5,000/);assert.match(before.text,/50% off/);assert.match(before.text,/₦10,000/);assert.match(before.text,/Saturday,? 12 December at 11:59 pm WAT/);
   const after=reminderContent(product,'https://example.com/resume',GUIDE_OFFER_END);
-  assert.match(after.text,/The promotional offer has ended\. The guide is now ₦10,000\./);assert.doesNotMatch(after.text,/₦2,000|80% off/);
+  assert.match(after.text,/The promotional offer has ended\. The guide is now ₦10,000\./);assert.doesNotMatch(after.text,/₦5,000|50% off/);
 });
 
 
@@ -90,7 +90,7 @@ test('initialization error records only a safe provider classification and never
   const {db,env}=fixture(t);db.exec("CREATE TABLE IF NOT EXISTS checkout_diagnostics(kind TEXT,reason TEXT)");
   t.mock.method(Date,'now',()=>GUIDE_OFFER_END-1);
   t.mock.method(globalThis,'fetch',async()=>Response.json({status:false,message:'private provider detail'},{status:503}));
-  const res=await checkout({request:checkoutRequest(200000),env});assert.equal(res.status,503);
+  const res=await checkout({request:checkoutRequest(500000),env});assert.equal(res.status,503);
   assert.equal((await res.json()).error,'checkout_unavailable');
   assert.equal(db.prepare('SELECT status FROM orders').get().status,'failed');
   assert.equal(db.prepare('SELECT reason FROM checkout_diagnostics').get().reason,'provider_http_503');
