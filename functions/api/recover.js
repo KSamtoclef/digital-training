@@ -18,11 +18,11 @@ export const onRequestPost=async({request,env,waitUntil})=>{
   if(result.status!=='paid')return response({status:result.status});
   waitUntil(dispatchPurchaseEmail(env,ref));
   const item=await env.DB.prepare(
-    "SELECT p.name,p.type,p.resource_url FROM orders o JOIN products p ON p.id=o.product_id WHERE o.reference=?"
+    "SELECT p.slug,p.name,p.type,p.resource_url FROM orders o JOIN products p ON p.id=o.product_id WHERE o.reference=?"
   ).bind(ref).first();
   const url=item?.type==='mentorship'
     ? await mentorshipTarget(env,item)
-    : deliveryUrlFor(item||{});
+    : deliveryUrlFor(item||{},ref);
   if(!url)return response({status:'paid',redirect_ready:false,name:item?.name||'Your purchase'});
   return response({status:'paid',redirect_ready:true,name:item.name,redirect_url:url});
 };

@@ -1,4 +1,4 @@
-import { response,emailAddress,sameOrigin,ready,paystack,randomToken,deliveryUrlFor,mentorshipTarget,effectiveCoursePrice,COURSE_OFFER_END,GUIDE_OFFER_END } from '../../lib/academy.js';
+import { response,emailAddress,sameOrigin,ready,paystack,randomToken,deliveryUrlFor,mentorshipTarget,effectiveCoursePrice,COURSE_OFFER_END,GUIDE_OFFER_END,DECEMBER_VIDEO_SLUG,isDecemberVideoResource } from '../../lib/academy.js';
 
 // Only store fixed diagnostic categories; never store or display raw provider messages.
 export function classifyCheckoutError(e){
@@ -46,12 +46,16 @@ export const onRequestPost = async ({ request, env }) => {
   if(!deliverable){
     return response({error:'delivery_not_ready',message:'Access for this product is not yet ready.'},503);
   }
-  if(item.type==='ebook'&&(!env.RESEND_API_KEY||!env.EMAIL_FROM)){
+  if(item.slug===DECEMBER_VIDEO_SLUG){
+ const parts=await env.DB.prepare("SELECT COUNT(*) AS n,SUM(length(data_b64)) AS bytes FROM december_video_pdf_parts").first().catch(()=>null);
+ if(!isDecemberVideoResource(item)||parts?.n!==28||parts?.bytes!==326924)return response({error:'delivery_not_ready',message:'The masterclass is not ready for delivery.'},503);
+ }
+ if(item.type==='ebook'&&(!env.RESEND_API_KEY||!env.EMAIL_FROM)){
     return response({error:'delivery_not_ready',message:'Email delivery is being configured.'},503);
   }
   const pricingNow=Date.now();
   let amountKobo=effectiveCoursePrice(item,pricingNow);
-  if(item.slug!=='ai-digital-marketing-guide'&&item.slug!=='youtube-automation'&&item.slug!=='youtube-automation-mentorship')try{
+  if(item.slug!==DECEMBER_VIDEO_SLUG&&item.slug!=='ai-digital-marketing-guide'&&item.slug!=='youtube-automation'&&item.slug!=='youtube-automation-mentorship')try{
     const sr=await env.DB.prepare("SELECT key,value FROM site_settings WHERE key IN ('bf_start','bf_end','bf_price_kobo')").all();
     const s2={};for(const r of (sr.results||[]))s2[r.key]=String(r.value||'').trim();
     const bp=Number(s2.bf_price_kobo||0);
@@ -61,7 +65,7 @@ export const onRequestPost = async ({ request, env }) => {
   // Never initialize a transaction at a price different from the one the buyer saw.
   const expected=body.expected_amount_kobo;
   const expiredOffer=(item.slug==='youtube-automation'&&pricingNow>=COURSE_OFFER_END)||(item.slug==='ai-digital-marketing-guide'&&pricingNow>=GUIDE_OFFER_END);
-  if((expected!==undefined&&Number(expected)!==amountKobo)||(expiredOffer&&expected===undefined)){
+  if((expected!==undefined&&Number(expected)!==amountKobo)||((expiredOffer||item.slug===DECEMBER_VIDEO_SLUG)&&expected===undefined)){
     return response({error:'price_changed',amount_kobo:amountKobo,message:'The course price has changed. Review the updated amount before continuing.'},409);
   }
   const ref='dtg-'+randomToken(15);

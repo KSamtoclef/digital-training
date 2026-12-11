@@ -1,7 +1,7 @@
 /**
  * Public catalog endpoint. Never includes resource_url or private course links.
  */
-import {effectiveCoursePrice, guideOfferDetails, MENTOR_REGULAR_PRICE_KOBO} from '../../lib/academy.js';
+import {effectiveCoursePrice, guideOfferDetails, decemberVideoOfferDetails, DECEMBER_VIDEO_SLUG, MENTOR_REGULAR_PRICE_KOBO} from '../../lib/academy.js';
 export const onRequestGet = async ({ env }) => {
   if (!env.DB) return json({ error: 'catalog_unavailable' }, 503);
   try {
@@ -15,7 +15,7 @@ export const onRequestGet = async ({ env }) => {
         name: p.name,
         description: p.description,
         type: p.type,
-        ...(p.slug==='ai-digital-marketing-guide' ? guideOfferDetails(now) : {
+        ...(p.slug===DECEMBER_VIDEO_SLUG ? decemberVideoOfferDetails(now) : p.slug==='ai-digital-marketing-guide' ? guideOfferDetails(now) : {
           regular_price_kobo: p.slug === 'youtube-automation-mentorship' ? MENTOR_REGULAR_PRICE_KOBO : p.price_kobo
         }),
         price: { amount_kobo: effectiveCoursePrice(p,now), currency: p.currency },

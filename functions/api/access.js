@@ -24,7 +24,7 @@ export const onRequestGet=async({request,env,waitUntil})=>{
     ]);
     const url=item?.type==='mentorship'
       ? await mentorshipTarget(env,item)
-      : deliveryUrlFor(item||{});
+      : deliveryUrlFor(item||{},ref);
     if(!url)return response({status:'paid',redirect_ready:false,telegram_channel_url});
     return response({
       status:'paid',
