@@ -1,4 +1,4 @@
-import {response,sameOrigin,effectiveCoursePrice} from '../../../lib/academy.js';
+import {response,sameOrigin,effectiveCoursePrice,DECEMBER_VIDEO_RESOURCE,DECEMBER_VIDEO_SLUG} from '../../../lib/academy.js';
 import {getAdmin} from '../../../lib/admin-auth.js';
 const allowedTypes=['course','ebook','mentorship'];
 const allowedStatuses=['draft','published','paused'];
@@ -35,7 +35,7 @@ export const onRequestPost=async({request,env})=>{
   const link=String(body.resource_url||'').trim();
   if(!slugOk(slug)||name.length<5||name.length>160||description.length>1500||
      !allowedTypes.includes(type)||!allowedStatuses.includes(status)||
-     !Number.isSafeInteger(price)||price<0||price>1000000000||!allowedUrl(link))
+     !Number.isSafeInteger(price)||price<0||price>1000000000||!(allowedUrl(link)||(slug===DECEMBER_VIDEO_SLUG&&type==='ebook'&&link===DECEMBER_VIDEO_RESOURCE)))
     return response({error:'invalid_product'},400);
   try{
     if(body.action==='create'){

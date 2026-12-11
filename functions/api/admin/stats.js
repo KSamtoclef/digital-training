@@ -45,7 +45,7 @@ export const onRequestGet=async({request,env})=>{
     const paymentStatuses=await q(`SELECT COALESCE(c.provider_status,'unchecked') AS status,COUNT(*) AS n
       FROM orders o JOIN products p ON p.id=o.product_id
       LEFT JOIN payment_provider_checks c ON c.reference=o.reference
-      WHERE p.slug IN ('youtube-automation','ai-digital-marketing-guide') AND o.status='pending' AND o.created_at>=? AND o.created_at<?
+      WHERE p.slug IN ('youtube-automation','ai-digital-marketing-guide','december-ai-video') AND o.status='pending' AND o.created_at>=? AND o.created_at<?
       GROUP BY 1 ORDER BY n DESC`).bind(s,e).all().then(r=>r.results||[]).catch(()=>null);
     const recovery=await (async()=>{try{
       const [first,final,mail,recovered,sentInRange]=await Promise.all([

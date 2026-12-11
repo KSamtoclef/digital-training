@@ -1,9 +1,9 @@
-import {ready,response,deliveryUrlFor,mentorshipTarget,effectiveCoursePrice,guideOfferDetails} from '../../lib/academy.js';
+import {ready,response,deliveryUrlFor,mentorshipTarget,effectiveCoursePrice,guideOfferDetails,DECEMBER_VIDEO_SLUG,isDecemberVideoResource} from '../../lib/academy.js';
 export const onRequestGet=async({env})=>{
   let catalog=false,delivery=false,mentorship=false;
   let paidWeek=0;
   let startWeek=0;
-  let guide_offer=null;
+  let guide_offer=null,december_video_ready=false;
   if(env.DB){
     try{
       const sw=await env.DB.prepare("SELECT COUNT(DISTINCT buyer_email) AS n FROM orders WHERE created_at>=datetime('now','-7 days')").first();
@@ -31,6 +31,9 @@ export const onRequestGet=async({env})=>{
       mentorship=ready(env)&&Boolean(await mentorshipTarget(env,{...mentor,type:'mentorship'}));
     }catch{}
   }
+  if(env.DB&&ready(env)&&env.PAYSTACK_MODE==='live'&&env.RESEND_API_KEY&&env.EMAIL_FROM){
+    try{const p=await env.DB.prepare("SELECT slug,type,resource_url FROM products WHERE slug=? AND status='published'").bind(DECEMBER_VIDEO_SLUG).first();const parts=await env.DB.prepare('SELECT COUNT(*) AS n,SUM(length(data_b64)) AS bytes FROM december_video_pdf_parts').first();december_video_ready=isDecemberVideoResource(p)&&parts?.n===28&&parts?.bytes===326924}catch{}
+  }
   return response({
     brand:'Digital Training',
     stage:ready(env)&&delivery?(env.PAYSTACK_MODE==='live'?'enrollment_ready':'qa_testing'):'prelaunch',
@@ -39,6 +42,7 @@ export const onRequestGet=async({env})=>{
     accepting_mentorship:mentorship,
     test_checkout_available:ready(env)&&delivery&&env.PAYSTACK_MODE==='test',
     guide_offer,
+    december_video_ready,
     paid_week:paidWeek,
     started_week:startWeek
   });
