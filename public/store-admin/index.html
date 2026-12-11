@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#17243e">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'none'">
+<title>Store Admin · Digital Training</title><link rel="stylesheet" href="/store-admin/store-admin.css?v=2"><script defer src="/store-admin/store-admin.js?v=2"></script></head>
+<body>
+<header class="mast"><div class="wrap top"><div class="word"><span class="mark" aria-hidden="true">DT</span><div><b>Store Admin</b><small>Digital Training</small></div></div>
+<div class="top-actions"><a href="/admin/">Main admin</a><button id="logout" type="button" hidden>Sign out</button></div></div></header>
+<main class="wrap">
+<section id="login" class="signin" hidden><p class="overline">PRIVATE STORE WORKSPACE</p><h1>Sign in to manage your stores</h1><p class="muted">Use your existing Digital Training admin login.</p>
+<form id="loginForm" method="post" action="/api/admin/login"><label for="email">Admin email</label><input id="email" type="email" maxlength="254" required autocomplete="username" placeholder="you@example.com"><label for="password">Password</label><input id="password" type="password" minlength="6" maxlength="256" required autocomplete="current-password"><button class="primary" id="loginSubmit" type="submit">Sign in</button><p id="loginError" role="status" class="error"></p></form></section>
+<p id="loading" class="muted" role="status">Checking your admin session…</p>
+<section id="dashboard" hidden>
+<div class="hero"><p class="overline">STORE TRACKING</p><h1 id="storeTitle">December AI Video Masterclass</h1><p class="muted">Orders, sales and delivery, separated by product.</p>
+<div class="stores" role="group" aria-label="Store"><button class="store" type="button" data-store="masterclass" aria-pressed="true">December ₦500K Masterclass</button><button class="store" type="button" data-store="youtube" aria-pressed="false">YouTube Automation</button></div><div id="workspaceNav" class="workspace-nav" role="group" aria-label="Workspace sections"><button type="button" data-view="overview" aria-pressed="true">Overview</button><button type="button" data-view="orders" aria-pressed="false">Orders</button><button type="button" data-view="settings" aria-pressed="false">Store settings</button></div></div>
+<div class="control" id="filterRow"><label for="range">Date range <select id="range"><option value="today">Today</option><option value="yesterday">Yesterday</option><option value="7d">Last 7 days</option><option value="month">This month</option><option value="all">All time</option><option value="custom">Custom dates</option></select></label><form id="customDates" class="custom-dates" hidden><label for="from">From <input id="from" type="date" required></label><label for="to">To <input id="to" type="date" required></label><button type="submit">Apply</button></form><span id="updated" class="muted" role="status"></span><button id="refresh" type="button">Refresh</button></div>
+<p id="reportError" class="error" role="alert" hidden></p>
+<div id="report">
+<section id="overviewView" aria-label="Store overview"><div id="metrics" class="tiles" aria-label="Store summary"></div>
+<section class="panel trend"><div class="row-head"><div><h2>Paid sales by date</h2><p class="muted">Up to seven recent days with a paid order in the selected period.</p></div><span class="tag">WAT</span></div><div id="dailyChart"></div></section>
+<div class="panels">
+<section class="panel"><h2>Checkout traffic</h2><p id="trafficNote" class="muted"></p><ul id="traffic" class="data-list"></ul></section>
+<section class="panel"><h2>Payment &amp; delivery</h2><div id="delivery"></div></section>
+</div>
+</section><section id="ordersView" class="panel order-panel" hidden><div class="row-head"><div><h2>Orders</h2><p class="muted">Only records for the selected product.</p></div><label for="status">Status <select id="status"><option value="all">All orders</option><option value="paid">Paid</option><option value="pending">Pending</option><option value="failed">Failed</option><option value="refunded">Refunded</option></select></label></div>
+<form id="searchOrders" class="search-orders"><label for="orderSearch">Find an order<input type="search" id="orderSearch" placeholder="Order reference or buyer email" maxlength="100"></label><button type="submit">Search</button><button type="button" id="clearSearch">Clear</button></form><div class="table-scroll" role="region" aria-label="Orders table" tabindex="0"><table><thead><tr><th scope="col">Order</th><th scope="col">Buyer email</th><th scope="col">Amount</th><th scope="col">Status</th><th scope="col">Payment</th><th scope="col">Access email</th><th scope="col">Date · WAT</th></tr></thead><tbody id="orders"></tbody></table></div>
+<p class="muted" id="orderEmpty"></p><div class="page"><button id="prev" type="button">Previous</button><span id="pageText"></span><button id="next" type="button">Next</button></div></section>
+</div>
+<section id="settingsView" class="panel" hidden><div class="row-head"><div><h2>Store settings</h2><p class="muted">Current checkout information for this product.</p></div><span class="tag">Paystack</span></div><ul id="settings" class="data-list"></ul><p class="muted">To change prices, products or refunds, use the existing <a href="/admin/">main admin</a>. This store workspace only reads live records.</p></section>
+<p class="foot muted">Figures are recorded in Lagos time. Gross paid sales exclude refunded orders and do not deduct fees or ad spend. Email status does not confirm a buyer opened the course file.</p>
+</section></main>
+<noscript>JavaScript is required to sign in and view store reports.</noscript>
+</body></html>
