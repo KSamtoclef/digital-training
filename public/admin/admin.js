@@ -31,6 +31,7 @@ async function bootstrap(){
     showConsole();
     renderOverview();renderProducts();
     setTab(data.view);
+    if(data.view!=='refunds')refreshRefunds();
   }catch(err){
     if(err.status===401||err.status===403){showLogin()}
     else if(authenticated){$('mainNotice').textContent='Could not refresh: '+err.message;$('mainNotice').classList.remove('hide')}
@@ -62,7 +63,7 @@ $('logoutBtn').addEventListener('click',async()=>{
 
 document.querySelectorAll('[data-nav]').forEach(button=>button.addEventListener('click',()=>setTab(button.dataset.nav)));
 function setTab(name){
-  if(!['overview','activity','products'].includes(name))name='overview';
+  if(!['overview','activity','products','refunds'].includes(name))name='overview';
   data.view=name;
   for(const button of document.querySelectorAll('[data-nav]'))
     button.classList.toggle('active',button.dataset.nav===name);
@@ -71,6 +72,7 @@ function setTab(name){
     view.classList.toggle('hide',!on);
   }
   if(authenticated&&name==='activity')refreshOrders();
+  if(authenticated&&name==='refunds')refreshRefunds();
   window.scrollTo({top:0,behavior:'auto'});
 }
 
@@ -310,6 +312,7 @@ function openOrder(o){
   act('Copy reference',b=>copyText(o.reference,b,'Copy reference'));
   if(o.status==='paid')act('Copy access link',b=>copyText('https://voicefornigeria.com/payment?reference='+o.reference,b,'Copy access link'));
   if(o.status==='pending'){act('Copy reminder',b=>copyText(reminderMsg(o),b,'Copy reminder'));act('Copy payment link',b=>copyText('https://voicefornigeria.com/#resume='+encodeURIComponent(o.reference),b,'Copy payment link'))}
+  if(o.status==='paid'||o.status==='refunded')act('Refunds',()=>{closeOrder();setTab('refunds');$('refundRef').value=o.reference});
   modal.classList.remove('hide');document.body.style.overflow='hidden';
 }
 function closeOrder(){const m=$('orderModal');if(m){m.classList.add('hide');document.body.style.overflow=''}}
@@ -425,5 +428,48 @@ $('productForm').addEventListener('submit',async event=>{
   }catch(err){msg('saveMessage','Could not save: '+err.message,true)}
   finally{save.disabled=false;save.textContent='Save'}
 });
+
+
+let refundLoading=false;
+async function refreshRefunds(){
+  if(!authenticated||refundLoading)return;
+  refundLoading=true;
+  try{
+    const d=await api('/api/admin/refunds');
+    if(!authenticated)return;
+    const badge=$('refundCount');badge.textContent=String(d.open||0);badge.classList.toggle('hide',!d.open);
+    const root=$('refundRows');root.replaceChildren();
+    if(!d.requests?.length)root.append(make('p','No refund requests','empty'));
+    for(const r of d.requests||[]){
+      const card=make('article',undefined,'refund-card'),head=make('div',undefined,'rowhead');
+      head.append(make('strong',r.buyer_email),make('strong',naira(r.amount_kobo)));card.append(head);
+      card.append(make('p',r.name,'muted'));
+      const status=make('div',undefined,'refund-info');
+      status.append(chip(r.status==='requested'?'pending':r.status),make('span',r.dispute_status||r.status.replaceAll('_',' '),'muted'));card.append(status);
+      card.append(make('p','Received '+lagosTime(r.received_at)+(r.due_at?' · Due '+r.due_at:''),'muted'));
+      if(r.reason)card.append(make('p',r.reason));
+      card.append(make('p',r.reference,'refund-reference'));
+      if(r.provider_refund_id)card.append(make('p','Paystack refund '+r.provider_refund_id,'muted'));
+      if(r.provider_checked_at)card.append(make('p','Last checked '+lagosTime(r.provider_checked_at),'muted'));
+      const buttons=make('div',undefined,'refund-buttons');
+      const add=(label,cls,run)=>{const b=make('button',label,cls);b.type='button';b.addEventListener('click',async()=>{b.disabled=true;try{await run();await refreshRefunds()}catch(e){msg('refundNotice',e.message,true);await refreshRefunds()}finally{b.disabled=false}});buttons.append(b)};
+      add('Check Paystack','ghost small',async()=>{await refundPost({action:'sync',reference:r.reference});msg('refundNotice','Paystack status checked.')});
+      if(d.provider_ready&&r.order_status==='paid'&&r.status==='requested'&&!r.dispute_status)add('Refund '+naira(r.amount_kobo),'go small',async()=>{
+        if(!window.confirm('Return '+naira(r.amount_kobo)+' to the original payment method for '+r.buyer_email+'? This submits a real refund to Paystack.'))return;
+        await refundPost({action:'refund',reference:r.reference,amount_kobo:r.amount_kobo,confirm:true});msg('refundNotice','Refund submitted. Check Paystack status.');
+      });
+      const link=make('a','Paystack dashboard','ghost small');link.href='https://dashboard.paystack.com/';link.target='_blank';link.rel='noopener noreferrer';buttons.append(link);
+      card.append(buttons);root.append(card);
+    }
+  }catch(e){msg('refundNotice','Refunds unavailable: '+e.message,true)}
+  finally{refundLoading=false}
+}
+const refundPost=body=>api('/api/admin/refunds',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+$('refundRecordForm').addEventListener('submit',async e=>{
+  e.preventDefault();const b=e.target.querySelector('button');b.disabled=true;
+  try{await refundPost({action:'record',reference:$('refundRef').value.trim()});$('refundRef').value='';msg('refundNotice','Request recorded.');await refreshRefunds()}catch(err){msg('refundNotice',err.message,true)}finally{b.disabled=false}
+});
+$('refreshRefunds').addEventListener('click',refreshRefunds);
+setInterval(()=>{if(authenticated&&!document.hidden)refreshRefunds()},60000);
 
 bootstrap();

@@ -1,3 +1,4 @@
+import {handleRefundEvent} from '../../../lib/refunds.js';
 import {response,verifyAndFulfill,dispatchPurchaseEmail} from '../../../lib/academy.js';
 
 function constantTimeEqual(a,b) {
@@ -53,6 +54,10 @@ export const onRequestPost=async({request,env,waitUntil})=>{
   let event;
   try{event=JSON.parse(new TextDecoder().decode(raw))}
   catch{return response({error:'invalid_json'},400)}
+  if(['refund.pending','refund.processing','refund.processed','refund.failed','charge.dispute.create','charge.dispute.remind','charge.dispute.resolve'].includes(event?.event)){
+    try{await handleRefundEvent(env,event);return response({ok:true})}
+    catch{return response({error:'refund_sync_pending'},503)}
+  }
   if(event?.event!=='charge.success')return response({ok:true,ignored:true});
   const ref=event?.data?.reference;
   if(typeof ref!=='string'||!/^(?:cda|dtg)-[a-f0-9]{30}$/.test(ref))return response({ok:true,ignored:true});

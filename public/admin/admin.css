@@ -88,3 +88,9 @@ button:focus-visible,a:focus-visible,summary:focus-visible,tr:focus-visible{outl
 .activity-main .reminder-tag{padding:2px 6px}
 @media(min-width:900px){.detail-grid{grid-template-columns:1fr 1fr}.detail-grid .metric-detail:first-child{grid-column:1/-1}}
 @media(max-width:760px){.top .tabs{grid-template-columns:repeat(3,minmax(0,1fr))}.tiles{gap:8px}.tile{padding:12px}.tile .v{font-size:24px}.card{padding:12px}.metric-detail{padding:0}.metric-detail summary{padding:12px}.metric-detail .activity-metrics{grid-template-columns:repeat(2,minmax(0,1fr));padding:10px}.activity-metric span{font-size:11px}.activity-metric b{font-size:17px}.activity-panel .activity-row{padding:10px}.activity-main b{font-size:13px}.activity-main small{font-size:10px}}
+
+/* Refunds: compact, readable on phones. */
+#refundCount{display:inline-block;background:#ad3c22;color:white;border-radius:12px;padding:1px 6px;font-size:11px;margin-left:3px}
+#refundCount.hide{display:none}
+.refund-panel{max-width:850px;margin:auto}.refund-record{display:flex;gap:8px;align-items:center}.refund-record input{min-width:0;flex:1}.refund-list{display:grid;gap:12px;margin-top:12px}.refund-card{border:1px solid #dbe4e9;border-radius:12px;padding:14px;overflow-wrap:anywhere}.refund-card p{margin:7px 0;font-size:13px}.refund-card .rowhead{align-items:start;gap:10px}.refund-card .rowhead strong:first-child{min-width:0;overflow-wrap:anywhere}.refund-card .rowhead strong:last-child{white-space:nowrap}.refund-info,.refund-buttons{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.refund-buttons{margin-top:12px}.refund-reference{font-family:monospace;font-size:11px!important;color:var(--muted)}.refund-buttons a{text-decoration:none;display:inline-flex;align-items:center}.refund-record .go{flex-shrink:0}
+@media(max-width:760px){.top .tabs{grid-template-columns:repeat(4,minmax(0,1fr))}.top .tab{padding:8px 3px;font-size:12px}.refund-card{padding:12px}}

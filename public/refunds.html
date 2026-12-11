@@ -12,6 +12,7 @@ h1{font-size:28px;margin:0 0 6px}h2{font-size:19px;margin:34px 0 8px}
 .brand{font-weight:900;letter-spacing:.03em}
 p{margin:8px 0;color:#cfe3d8}
 .small{font-size:13px;color:#8fa8a2;margin-top:50px;border-top:1px solid #23343c;padding-top:16px}
+label{display:block;margin:10px 0 5px;font-weight:600}input,textarea{display:block;width:100%;box-sizing:border-box;background:#102632;border:1px solid #49606a;border-radius:7px;padding:12px;color:white;font:inherit}button{margin-top:14px;background:#37c98b;color:#071722;border:0;padding:12px 18px;border-radius:8px;font:inherit;font-weight:700;cursor:pointer}button:disabled{opacity:.6}
 </style>
 </head><body><div class="wrap">
 <div class="top"><span class="brand">Digital Training</span><a href="/">Back to site</a></div>
@@ -22,6 +23,18 @@ p{margin:8px 0;color:#cfe3d8}
 <h2>Existing mentorship purchases</h2>
 <p>Before your first mentorship session starts, you can cancel for a full refund. Once sessions have started, we look at refunds for unused sessions case by case and we act in good faith.</p>
 <h2>How to request</h2>
-<p>Send the payment reference from your Paystack receipt and your purchase email to <a href="mailto:clefdigitalacademy@gmail.com">clefdigitalacademy@gmail.com</a>. We reply within one business day.</p>
+<p>Submit the form below or send the payment reference from your Paystack receipt and your purchase email to <a href="mailto:clefdigitalacademy@gmail.com">clefdigitalacademy@gmail.com</a>. We reply within one business day.</p>
+<h2>Request a refund online</h2>
+<form id="refundForm">
+<label for="purchaseEmail">Purchase email</label>
+<input id="purchaseEmail" type="email" autocomplete="email" required maxlength="254">
+<label for="paymentRef">Paystack reference</label>
+<input id="paymentRef" type="text" required maxlength="90" autocomplete="off" autocapitalize="none" spellcheck="false">
+<label for="refundReason">Reason (optional)</label>
+<textarea id="refundReason" rows="3" maxlength="300"></textarea>
+<button type="submit">Submit refund request</button>
+<p id="refundResult" role="status"></p>
+</form>
+<script>document.getElementById('refundForm').addEventListener('submit',async e=>{e.preventDefault();const b=e.target.querySelector('button'),m=document.getElementById('refundResult');b.disabled=true;m.textContent='Submitting…';try{const r=await fetch('/api/refund-request',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:document.getElementById('purchaseEmail').value,reference:document.getElementById('paymentRef').value,reason:document.getElementById('refundReason').value})});const d=await r.json();m.textContent=d.message||d.error||'Please email support.';if(r.ok)e.target.reset()}catch{m.textContent='Please email clefdigitalacademy@gmail.com.'}finally{b.disabled=false}});</script>
 <p class="small">© 2026 Digital Training.</p>
 </div></body></html>

@@ -6,12 +6,12 @@
 <meta name="theme-color" content="#0b2635">
 <meta name="robots" content="noindex,nofollow">
 <title>Digital Training Admin</title>
-<link rel="stylesheet" href="/admin/admin.css?v=clean10">
+<link rel="stylesheet" href="/admin/admin.css?v=refunds11">
 </head>
 <body>
 <header class="top">
   <a class="brand" href="/"><span class="mark">DT</span><span>Digital Training</span></a>
-  <nav id="adminNav" class="tabs hide" aria-label="Admin sections"><button class="tab active" type="button" data-nav="overview">Overview</button><button class="tab" type="button" data-nav="activity">Orders</button><button class="tab" type="button" data-nav="products">Products</button></nav>
+  <nav id="adminNav" class="tabs hide" aria-label="Admin sections"><button class="tab active" type="button" data-nav="overview">Overview</button><button class="tab" type="button" data-nav="activity">Orders</button><button class="tab" type="button" data-nav="products">Products</button><button class="tab" type="button" data-nav="refunds">Refunds <span id="refundCount" class="hide"></span></button></nav>
   <button id="logoutBtn" class="signout hide" type="button">Sign out</button>
 </header>
 
@@ -79,6 +79,14 @@
       </div>
     </section>
 
+    <section class="view hide" data-section="refunds">
+      <div class="dashboard-head"><h1>Refunds &amp; Disputes</h1><button id="refreshRefunds" class="ghost small" type="button">Refresh</button></div>
+      <div class="card refund-panel">
+        <form id="refundRecordForm"><label for="refundRef">Record a request</label><div class="refund-record"><input id="refundRef" class="f" required maxlength="90" placeholder="Paystack reference"><button class="go" type="submit">Add</button></div></form>
+        <p id="refundNotice" class="msg" role="status"></p>
+        <div id="refundRows" class="refund-list"></div>
+      </div>
+    </section>
     <section class="view hide" data-section="products">
       <div class="dashboard-head"><h1>Products</h1><button id="newProduct" type="button" class="go small">Add product</button></div>
       <div id="productToast" class="alert ok hide" role="status"></div>
@@ -118,6 +126,6 @@
     <div class="foot" id="orderActions"></div>
   </div>
 </div>
-<script src="/admin/admin.js?v=clean10" defer></script>
+<script src="/admin/admin.js?v=refunds11" defer></script>
 </body>
 </html>

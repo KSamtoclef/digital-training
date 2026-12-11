@@ -1,3 +1,4 @@
+import {reconcileRefunds} from '../../../lib/refunds.js';
 import {response,paystack,siteOrigin,escapeHtml,sha256,effectiveCoursePrice,COURSE_OFFER_END,GUIDE_OFFER_END,GUIDE_REGULAR_PRICE_KOBO,randomToken,dispatchPurchaseEmail,verifyAndFulfill} from '../../../lib/academy.js';
 import {processLeadFollowups} from './lead-followups.js';
 export const FINAL_START=COURSE_OFFER_END-5*3600e3;
@@ -55,6 +56,7 @@ export async function reconcilePendingPayments(env){
 export const onRequestPost=async({request,env})=>{
   if(!env.RECOVERY_JOB_SECRET||!request.headers.get('authorization')||await sha256(request.headers.get('authorization'))!==await sha256('Bearer '+env.RECOVERY_JOB_SECRET))return response({error:'forbidden'},403);
   const reconciliation=env.PAYSTACK_SECRET_KEY?await reconcilePendingPayments(env):{checked:0,paid:0,errors:0};
+  let refunds={checked:0};try{refunds=await reconcileRefunds(env)}catch{refunds={error:true}}
   // Retry purchase access emails separately from promotional consent and offer deadlines.
   if(env.RESEND_API_KEY&&env.EMAIL_FROM){
     const {results=[]}=await env.DB.prepare("SELECT e.related_reference FROM email_outbox e JOIN orders o ON o.reference=e.related_reference WHERE e.kind='purchase_access' AND e.status IN ('queued','failed') AND o.status='paid' ORDER BY e.created_at LIMIT 25").all();
@@ -96,5 +98,5 @@ export const onRequestPost=async({request,env})=>{
     }catch{}
   }
   }
-  return response({checked,sent,failed,reconciliation,leads});
+  return response({checked,sent,failed,reconciliation,leads,refunds});
 };
