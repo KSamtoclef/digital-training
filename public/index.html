@@ -733,6 +733,7 @@ async function submitCheckout(event){
       const d=await r.json();
       if(d.status==='paid'){window.location.assign('/payment?reference='+encodeURIComponent(d.reference));navigating=true;return}
       if(d.status==='resume'){window.location.assign(d.checkout_url);navigating=true;return}
+      if(d.status==='retry'&&d.slug==='december-ai-video'){window.location.assign('/december-ai-video#offer');navigating=true;return}
       if(d.status==='retry'&&prices[d.slug]){resumeReference='';beginEnroll(d.slug);error.textContent='Your previous payment was not completed. Review the amount and try again.';return}
       throw Error(d.message||(d.status==='processing'?'Your existing payment may still be processing. Check again before paying twice.':'Please contact support to check your previous payment.'));
     }
@@ -918,6 +919,7 @@ async function openCourse(slug){
     const r=await fetch('/api/course?slug='+encodeURIComponent(slug),{credentials:'same-origin',cache:'no-store'});
     const data=await r.json();
     if(!r.ok)throw Error('You may not have access to this course yet.');
+    if(slug==='december-ai-video'&&data.resource_url==='https://voicefornigeria.com/api/december-download'){window.open('/api/december-download','_blank','noopener,noreferrer');return;}
     if(!/^https:\/\/drive\.google\.com\//.test(data.resource_url||''))throw Error('The course resource is not ready.');
     window.open(data.resource_url,'_blank','noopener,noreferrer');
   }catch(e){alert(e.message||'Please try again later.')}
