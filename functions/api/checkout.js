@@ -1,5 +1,27 @@
 import { response,emailAddress,sameOrigin,ready,paystack,randomToken,deliveryUrlFor,mentorshipTarget,effectiveCoursePrice,COURSE_OFFER_END,GUIDE_OFFER_END } from '../../lib/academy.js';
 
+// Only store fixed diagnostic categories; never store or display raw provider messages.
+export function classifyCheckoutError(e){
+  const reason=String(e?.message||'');
+  const http=reason.match(/^payment_provider_unavailable:(\d{3})/);
+  if(http?.[1]==='400'||reason.startsWith('payment_provider_rejected:')){
+    if(/invalid email address|email address is required|email is not allowed to be empty|email must be (?:a valid|an?) email/i.test(reason))return 'provider_invalid_email';
+    if(/denied by fraud|risk (?:check|decline)|blacklisted/i.test(reason))return 'provider_risk_rejected';
+    if(/please wait a few minutes|too many requests|rate.limit/i.test(reason))return 'provider_rate_limited';
+    if(/invalid amount sent|specify a valid amount|amount limit exceeded/i.test(reason))return 'provider_invalid_amount';
+    if(/invalid merchant selected/i.test(reason))return 'provider_merchant_unavailable';
+    if(/duplicate charge request|duplicate.*reference/i.test(reason))return 'provider_duplicate_reference';
+  }
+  if(http?.[1]==='429')return 'provider_rate_limited';
+  return http?'provider_http_'+http[1]:reason.startsWith('payment_provider_rejected:')?'provider_rejected':reason==='bad_checkout_url'?'invalid_provider_url':e?.name==='TimeoutError'||e?.name==='AbortError'?'provider_timeout':reason==='payment_provider_redirect'?'provider_redirect':'initialization_error';
+}
+export function checkoutErrorMessage(category){
+  if(category==='provider_invalid_email')return 'Paystack could not accept your email address. Please check your email and try again.';
+  if(category==='provider_rate_limited')return 'The payment service is busy. Wait a few minutes before trying again. If you were debited, contact support first.';
+  if(category==='provider_risk_rejected')return 'Paystack declined this checkout. Please contact payment support before making another attempt.';
+  return 'Payment checkout could not open. If it keeps happening or you were debited, contact payment support before paying again.';
+}
+
 export const onRequestPost = async ({ request, env }) => {
   if(!sameOrigin(request,env)) return response({error:'invalid_origin'},403);
   if(!ready(env)) return response({error:'checkout_not_ready',message:'Enrollment is being configured.'},503);
@@ -68,11 +90,9 @@ export const onRequestPost = async ({ request, env }) => {
     return response({checkout_url:pay.authorization_url,reference:ref,amount_kobo:amountKobo});
   }catch(e){
     // Log only bounded, non-sensitive error classification, not buyer data or provider messages.
-    const reason=String(e?.message||'');
-    const http=reason.match(/^payment_provider_unavailable:(\d{3})/);
-    const category=http?'provider_http_'+http[1]:reason.startsWith('payment_provider_rejected:')?'provider_rejected':reason==='bad_checkout_url'?'invalid_provider_url':e?.name==='TimeoutError'||e?.name==='AbortError'?'provider_timeout':reason==='payment_provider_redirect'?'provider_redirect':'initialization_error';
+    const category=classifyCheckoutError(e);
     await env.DB.prepare("INSERT INTO checkout_diagnostics(kind,reason) VALUES('checkout_error',?)").bind(category).run().catch(()=>{});
     await env.DB.prepare("UPDATE orders SET status='failed' WHERE reference=? AND status='pending'").bind(ref).run().catch(()=>{});
-    return response({error:'checkout_unavailable',message:'Payment checkout could not open. Please try again. If you were debited, contact support before paying again.'},503);
+    return response({error:category==='provider_invalid_email'?'invalid_details':'checkout_unavailable',message:checkoutErrorMessage(category)},category==='provider_invalid_email'?400:503);
   }
 };

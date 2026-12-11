@@ -781,16 +781,22 @@ function unfinishedClear(){
 function openResume(ref){const u=unfinishedGet();ref=ref||u?.reference;if(!/^(?:dtg|cda)-[a-f0-9]{30}$/.test(ref||''))return;beginEnroll(u?.slug&&prices[u.slug]?u.slug:guideSlug);resumeReference=ref;document.getElementById('checkoutSummary').hidden=true;document.getElementById('modalText').hidden=false;document.getElementById('modalTitle').textContent='Continue your payment';document.getElementById('modalText').textContent='Enter the email used at checkout. We’ll check your payment first.';document.getElementById('buyerEmail').value=u?.reference===ref?u.email:'';document.getElementById('payButton').textContent='Check & continue payment'}
 function showFinishButton(){const ref=new URLSearchParams(location.search).get('reference')||unfinishedGet()?.reference,b=document.getElementById('paymentFinish');if(!b||!/^(?:dtg|cda)-[a-f0-9]{30}$/.test(ref||''))return;b.href='/#resume='+encodeURIComponent(ref);b.classList.remove('hide')}
 function showPaymentTelegram(data){const tb=document.getElementById('paymentTelegram');const channel=typeof data?.telegram_channel_url==='string'&&data.telegram_channel_url.startsWith('https://t.me/')?data.telegram_channel_url:'';const support=cfg.community?.telegram_personal_url||'https://t.me/clefdigital';tb.href=channel||support;tb.target='_blank';tb.rel='noopener noreferrer';tb.textContent=channel?'Join our Telegram channel →':'Need help? Contact us';tb.classList.remove('hide')}
-async function verifyPayment(){
+let paymentCheckInFlight=false,paymentRetryTimer=0,paymentAutomaticChecks=0;
+async function verifyPayment(automatic=false){
   const title=document.getElementById('paymentTitle'),desc=document.getElementById('paymentDescription');
-  if(!title)return;
+  if(!title||paymentCheckInFlight)return;
+  clearTimeout(paymentRetryTimer);
+  if(!automatic)paymentAutomaticChecks=0;
   const loader=document.getElementById('accessLoader'),cta=document.getElementById('paymentAccess');
   const ref=new URLSearchParams(location.search).get('reference')||'';
   if(!/^(?:cda|dtg)-[a-f0-9]{30}$/.test(ref)){title.textContent='Transaction reference missing';desc.textContent='Open your Paystack confirmation email, or contact support if you were charged.';showFinishButton();return}
+  paymentCheckInFlight=true;
+  document.getElementById('paymentFinish')?.classList.add('hide');
   title.textContent='Verifying payment…';desc.textContent='We are checking your transaction directly with Paystack.';
   loader.style.display='block';cta.classList.add('hide');
+  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),18000);
   try{
-    const r=await fetch('/api/access?reference='+encodeURIComponent(ref),{cache:'no-store'});
+    const r=await fetch('/api/access?reference='+encodeURIComponent(ref),{cache:'no-store',signal:controller.signal});
     const data=await r.json();
     if(data.status==='paid'&&data.redirect_ready){
       loader.style.display='none';
@@ -817,9 +823,18 @@ async function verifyPayment(){
       oaiqPurchase(ref,data.product);
       title.textContent='Payment confirmed ✓';desc.textContent='Open My Learning and use the recover form with the reference from your Paystack receipt to get your course.';showPaymentTelegram(data);if(!cfg.community)loadCommunity().then(()=>showPaymentTelegram(data));
     }
-    else if(data.status==='pending'){loader.style.display='none';title.textContent='Payment not completed';desc.textContent='Paystack did not confirm this charge. Nothing more is owed unless it completes. Use the button below to finish your enrolment, it takes under a minute.';showFinishButton()}
-    else{loader.style.display='none';title.textContent='We could not confirm payment yet';desc.textContent='Check again shortly. If money was deducted, keep your Paystack receipt and contact support with your reference. You can also finish the payment below.';showFinishButton()}
-  }catch{loader.style.display='none';title.textContent='Could not check payment';desc.textContent='Please retry when your connection is stable.';showFinishButton()}
+    else if(data.status==='revoked'){
+      loader.style.display='none';unfinishedClear();title.textContent='Payment refunded';desc.textContent='This order has been refunded. Contact support if you need assistance.';
+    }else if(data.status==='pending'&&['abandoned','failed'].includes(data.provider_status)){
+      loader.style.display='none';title.textContent='Payment not completed';desc.textContent='Paystack reports that this payment was not completed. If you were debited, contact support first. Otherwise, use Continue payment to check your existing order before trying again.';showFinishButton();
+    }else{
+      loader.style.display='none';title.textContent='Awaiting payment confirmation';desc.textContent='We are waiting for Paystack to confirm your payment. If you have been debited, please do not pay again. Use Check Again or contact support with your payment reference.';
+      if(paymentAutomaticChecks<3){paymentAutomaticChecks++;paymentRetryTimer=setTimeout(()=>verifyPayment(true),8000)}
+    }
+  }catch{
+    loader.style.display='none';title.textContent='Could not check payment';desc.textContent='Please check again when your connection is stable. If you were debited, do not pay again; contact support with your reference.';
+    if(paymentAutomaticChecks<3){paymentAutomaticChecks++;paymentRetryTimer=setTimeout(()=>verifyPayment(true),8000)}
+  }finally{clearTimeout(timeout);paymentCheckInFlight=false}
 }
 function el(tag,text){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n}
 function oaiqEvent(name,props,opts){try{if(typeof window.oaiq!=='function')return false;window.oaiq('measure',name,props,opts);return true}catch{return false}}

@@ -14,7 +14,7 @@ export const onRequestGet=async({request,env,waitUntil})=>{
   if(!/^(?:cda|dtg)-[a-f0-9]{30}$/.test(ref))return response({error:'invalid_reference'},400);
   try{
     const result=await verifyAndFulfill(env,ref);
-    if(result.status!=='paid')return response({status:result.status});
+    if(result.status!=='paid')return response({status:result.status,...(result.status==='pending'?{provider_status:result.provider_status||'unknown'}:{})});
     waitUntil(dispatchPurchaseEmail(env,ref));
     const [telegram_channel_url,item]=await Promise.all([
       paidChannelLink(env),
