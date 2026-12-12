@@ -785,15 +785,13 @@ function unfinishedClear(){
   updateResumeButtons();
 }
 function openResume(ref){const u=unfinishedGet();ref=ref||u?.reference;if(!/^(?:dtg|cda)-[a-f0-9]{30}$/.test(ref||''))return;beginEnroll(u?.slug&&prices[u.slug]?u.slug:guideSlug);resumeReference=ref;document.getElementById('checkoutSummary').hidden=true;document.getElementById('modalText').hidden=false;document.getElementById('modalTitle').textContent='Continue your payment';document.getElementById('modalText').textContent='Enter the email used at checkout. We’ll check your payment first.';document.getElementById('buyerEmail').value=u?.reference===ref?u.email:'';document.getElementById('payButton').textContent='Check & continue payment';
-  if(location.hostname==='voicefornigeria.com'){
-    document.getElementById('modalText').hidden=true;
-    document.getElementById('emailHelp').textContent='Use the email from your original checkout.';
-    document.getElementById('checkoutReminderChoice').hidden=true;
-    document.getElementById('payHint').style.display='none';
-    document.getElementById('refundPolicyNotice').hidden=true;
-    document.getElementById('resumeRefundsLink').hidden=false;
-    document.getElementById('checkoutHelpLink').hidden=true;
-  }
+  document.getElementById('modalText').hidden=true;
+  document.getElementById('emailHelp').textContent='Use the email from your original checkout.';
+  document.getElementById('checkoutReminderChoice').hidden=true;
+  document.getElementById('payHint').style.display='none';
+  document.getElementById('refundPolicyNotice').hidden=true;
+  document.getElementById('resumeRefundsLink').hidden=false;
+  document.getElementById('checkoutHelpLink').hidden=true;
 }
 function showFinishButton(){const ref=new URLSearchParams(location.search).get('reference')||unfinishedGet()?.reference,b=document.getElementById('paymentFinish');if(!b||!/^(?:dtg|cda)-[a-f0-9]{30}$/.test(ref||''))return;b.href='/#resume='+encodeURIComponent(ref);b.classList.remove('hide')}
 function showPaymentTelegram(data){const tb=document.getElementById('paymentTelegram');const channel=typeof data?.telegram_channel_url==='string'&&data.telegram_channel_url.startsWith('https://t.me/')?data.telegram_channel_url:'';const support=cfg.community?.telegram_personal_url||'https://t.me/clefdigital';tb.href=channel||support;tb.target='_blank';tb.rel='noopener noreferrer';tb.textContent=channel?'Join our Telegram channel →':'Need help? Contact us';tb.classList.remove('hide')}
