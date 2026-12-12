@@ -782,6 +782,57 @@ function unfinishedClear(){
 function openResume(ref){const u=unfinishedGet();ref=ref||u?.reference;if(!/^(?:dtg|cda)-[a-f0-9]{30}$/.test(ref||''))return;beginEnroll(u?.slug&&prices[u.slug]?u.slug:guideSlug);resumeReference=ref;document.getElementById('checkoutSummary').hidden=true;document.getElementById('modalText').hidden=false;document.getElementById('modalTitle').textContent='Continue your payment';document.getElementById('modalText').textContent='Enter the email used at checkout. We’ll check your payment first.';document.getElementById('buyerEmail').value=u?.reference===ref?u.email:'';document.getElementById('payButton').textContent='Check & continue payment'}
 function showFinishButton(){const ref=new URLSearchParams(location.search).get('reference')||unfinishedGet()?.reference,b=document.getElementById('paymentFinish');if(!b||!/^(?:dtg|cda)-[a-f0-9]{30}$/.test(ref||''))return;b.href='/#resume='+encodeURIComponent(ref);b.classList.remove('hide')}
 function showPaymentTelegram(data){const tb=document.getElementById('paymentTelegram');const channel=typeof data?.telegram_channel_url==='string'&&data.telegram_channel_url.startsWith('https://t.me/')?data.telegram_channel_url:'';const support=cfg.community?.telegram_personal_url||'https://t.me/clefdigital';tb.href=channel||support;tb.target='_blank';tb.rel='noopener noreferrer';tb.textContent=channel?'Join our Telegram channel →':'Need help? Contact us';tb.classList.remove('hide')}
+const DECEMBER_META_PIXEL='277386131662358';
+function decemberMetaPurchase(ref,data){
+  const product=data?.product;
+  if(location.origin!=='https://digital-training.pages.dev'||location.pathname!=='/payment'||data?.status!=='paid'||
+     product?.slug!=='december-ai-video'||product.currency!=='NGN'||product.provider_mode!=='live'||
+     !Number.isSafeInteger(product.amount_kobo)||product.amount_kobo<=0||
+     navigator.globalPrivacyControl===true||navigator.doNotTrack==='1'||window.doNotTrack==='1')return;
+  // Do not initialize a third-party script on a potentially identifying referrer.
+  try{if(document.referrer&&new URL(document.referrer).href!==new URL(document.referrer).origin+'/')return;}catch{return}
+  const key='december-meta-opt:'+ref, done='december-meta-sent:';
+  let opt;
+  try{opt=JSON.parse(localStorage.getItem(key)||'null');}catch{return}
+  if(!opt||!(/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(opt.eventId))||
+     !Number.isFinite(opt.time)||Date.now()<opt.time||Date.now()-opt.time>86400000)return;
+  const send=()=>new Promise(resolve=>{
+    try{
+      if(localStorage.getItem(done+opt.eventId)||window.fbq||window._fbq){resolve();return;}
+      // Existing confirmation checks can still retry via first-party history state.
+      history.replaceState({...history.state,decemberMetaRef:ref},'', '/payment');
+      if(location.search||location.hash){resolve();return;}
+      const f=window.fbq=function(){f.callMethod?f.callMethod.apply(f,arguments):f.queue.push(arguments)};
+      window._fbq=f;f.push=f;f.loaded=true;f.version='2.0';f.queue=[];
+      const script=document.createElement('script');
+      script.async=true;script.referrerPolicy='no-referrer';script.src='https://connect.facebook.net/en_US/fbevents.js';
+      const timer=setTimeout(()=>script.onerror(),7000);
+      script.onload=()=>{
+        clearTimeout(timer);
+        try{
+          if(navigator.globalPrivacyControl===true||navigator.doNotTrack==='1'||window.doNotTrack==='1'||
+             location.pathname!=='/payment'||location.search||location.hash||localStorage.getItem(done+opt.eventId))return;
+          localStorage.setItem(done+opt.eventId,String(Date.now()));
+          localStorage.removeItem(key);
+          f('set','autoConfig',false,DECEMBER_META_PIXEL);
+          f('init',DECEMBER_META_PIXEL);
+          f('trackSingle',DECEMBER_META_PIXEL,'Purchase',{
+            value:product.amount_kobo/100,currency:product.currency,content_ids:['december-ai-video'],content_type:'product'
+          },{eventID:opt.eventId});
+        }catch{}finally{resolve()}
+      };
+      script.onerror=()=>{
+        clearTimeout(timer);
+        script.remove();
+        if(window.fbq===f)delete window.fbq;
+        if(window._fbq===f)delete window._fbq;
+        resolve();
+      };
+      document.head.appendChild(script);
+    }catch{resolve()}
+  });
+  if(navigator.locks?.request)navigator.locks.request(done+opt.eventId,()=>send()).catch(()=>{});else send();
+}
 let paymentCheckInFlight=false,paymentRetryTimer=0,paymentAutomaticChecks=0;
 async function verifyPayment(automatic=false){
   const title=document.getElementById('paymentTitle'),desc=document.getElementById('paymentDescription');
@@ -789,7 +840,7 @@ async function verifyPayment(automatic=false){
   clearTimeout(paymentRetryTimer);
   if(!automatic)paymentAutomaticChecks=0;
   const loader=document.getElementById('accessLoader'),cta=document.getElementById('paymentAccess');
-  const ref=new URLSearchParams(location.search).get('reference')||'';
+  const ref=new URLSearchParams(location.search).get('reference')||(location.origin==='https://digital-training.pages.dev'?history.state?.decemberMetaRef:'')||'';
   if(!/^(?:cda|dtg)-[a-f0-9]{30}$/.test(ref)){title.textContent='Transaction reference missing';desc.textContent='Open your Paystack confirmation email, or contact support if you were charged.';showFinishButton();return}
   paymentCheckInFlight=true;
   document.getElementById('paymentFinish')?.classList.add('hide');
@@ -803,6 +854,7 @@ async function verifyPayment(automatic=false){
       loader.style.display='none';
       unfinishedClear();
       oaiqPurchase(ref,data.product);
+      decemberMetaPurchase(ref,data);
       const isMentor=data.product.type==='mentorship';
       document.getElementById('paymentHeading').textContent='Welcome aboard 🎉';
       title.textContent='Payment confirmed ✓';
