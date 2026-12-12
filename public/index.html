@@ -700,18 +700,19 @@ async function beginEnroll(slug){
   const qa=new URLSearchParams(location.search).get('qa')==='1'&&cfg.status?.test_checkout_available;
   // Open immediately; the checkout endpoint still validates eligibility and availability.
   const info=prices[slug];
-  document.getElementById('modalTitle').textContent=qa?'QA Test Enrollment':slug===guideSlug?'Get the AI marketing guide':info.label;
-  document.getElementById('checkoutSummary').hidden=qa||slug!==guideSlug;
+  const compactGuide=!qa&&slug===guideSlug;
+  document.getElementById('modalTitle').textContent=qa?'QA Test Enrollment':slug===guideSlug?'AI Digital Marketing Guide':info.label;
+  document.getElementById('checkoutSummary').hidden=true;
   document.getElementById('checkoutReminderChoice').hidden=false;
-  document.getElementById('refundPolicyNotice').hidden=false;
-  document.getElementById('resumeRefundsLink').hidden=true;
-  document.getElementById('checkoutHelpLink').hidden=false;
-  document.getElementById('emailHelp').textContent=slug===guideSlug?'Your PDF access link will be sent to this email after payment.':'Use the email associated with your purchase.';
+  document.getElementById('refundPolicyNotice').hidden=compactGuide;
+  document.getElementById('resumeRefundsLink').hidden=!compactGuide;
+  document.getElementById('checkoutHelpLink').hidden=compactGuide;
+  document.getElementById('emailHelp').textContent=slug===guideSlug?'We’ll email your PDF link after payment.':'Use the email associated with your purchase.';
   document.getElementById('modalText').textContent=qa?'This is a test transaction for the approved QA email only. No real money will be charged.':info.note;
   document.getElementById('modalText').hidden=!qa&&slug===guideSlug;
   document.getElementById('payButton').textContent='Pay ₦'+info.naira.toLocaleString();
   document.getElementById('checkoutForm').style.display='block';
-  document.getElementById('payHint').style.display='block';
+  document.getElementById('payHint').style.display=compactGuide?'none':'block';
   document.querySelector('.fdCourse').classList.toggle('hide',slug==='youtube-automation-mentorship');
   document.querySelector('.fdMentor').classList.toggle('hide',slug!=='youtube-automation-mentorship');
   document.getElementById('modalBack').style.display='none';
