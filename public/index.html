@@ -567,14 +567,14 @@ body,.nav{background:#0b1220}
 <div class="checkout-summary" id="checkoutSummary" hidden><img src="/img/ai-marketing-cover-digital-training.webp" width="64" height="64" alt=""><div><strong>The Complete Beginner’s Guide to AI Digital Marketing</strong><small>89-page PDF · One-time payment</small><div class="checkout-price"><s data-guide-offer data-guide-regular-price hidden aria-label="Regular price">₦10,000</s><b data-course-price>₦10,000</b><span class="guide-discount" data-guide-offer data-guide-discount hidden>85% off</span></div><p class="guide-checkout-offer" data-guide-offer hidden>Save <span data-guide-saving>₦8,500</span>. Offer ends 13 December 2026 at 11:00 am (Lagos time).</p></div></div>
 <label for="buyerEmail">Your email address</label>
 <input id="buyerEmail" type="email" maxlength="254" required autocomplete="email" placeholder="you@example.com" inputmode="email" aria-describedby="emailHelp checkoutError"><p class="email-help" id="emailHelp">Enter your email to receive the PDF access link after successful payment.</p>
-<p class="reminder-note"><label><input type="checkbox" id="recoveryPreference"> Send me payment help and up to 5 enrollment reminders in 2 days (optional). Unsubscribe anytime.</label></p>
+<p class="reminder-note" id="checkoutReminderChoice"><label><input type="checkbox" id="recoveryPreference"> Send me payment help and up to 5 enrollment reminders in 2 days (optional). Unsubscribe anytime.</label></p>
 <div class="deadlineLine fdCourse" style="display:none"></div>
 <div class="deadlineLine fdMentor hide" style="display:none"></div>
 <button class="btn wide" id="payButton" type="submit" style="margin-top:14px">Continue to secure payment</button>
 <div class="err" id="checkoutError" role="alert"></div>
 <div class="checkout-meta" id="payHint" style="display:none"><strong>Secure payment via Paystack</strong><br>Bank transfer · OPay · USSD · Card</div>
 <p class="checkout-meta" id="refundPolicyNotice">Refund window for purchases from 12 December 2026: 5 hours after payment or receipt of usable access, whichever is later. Earlier purchase terms and legal rights remain unaffected. <a href="/refunds" style="color:#176181;text-decoration:underline">Refund policy</a>.</p>
-<div class="checkout-links"><a href="/terms" style="text-decoration:underline">Purchase terms</a><a class="modalTg" href="https://t.me/clefdigital" target="_blank" rel="noopener noreferrer">Payment help</a></div>
+<div class="checkout-links"><a href="/terms" style="text-decoration:underline">Purchase terms</a><a href="/refunds" id="resumeRefundsLink" style="text-decoration:underline" hidden>Refunds</a><a class="modalTg" id="checkoutHelpLink" href="https://t.me/clefdigital" target="_blank" rel="noopener noreferrer">Payment help</a></div>
 </form>
 <button class="btn ghost" id="modalBack" onclick="closeModal()" style="display:none">Maybe later</button>
 </div></div>
@@ -702,6 +702,10 @@ async function beginEnroll(slug){
   const info=prices[slug];
   document.getElementById('modalTitle').textContent=qa?'QA Test Enrollment':slug===guideSlug?'Get the AI marketing guide':info.label;
   document.getElementById('checkoutSummary').hidden=qa||slug!==guideSlug;
+  document.getElementById('checkoutReminderChoice').hidden=false;
+  document.getElementById('refundPolicyNotice').hidden=false;
+  document.getElementById('resumeRefundsLink').hidden=true;
+  document.getElementById('checkoutHelpLink').hidden=false;
   document.getElementById('emailHelp').textContent=slug===guideSlug?'Your PDF access link will be sent to this email after payment.':'Use the email associated with your purchase.';
   document.getElementById('modalText').textContent=qa?'This is a test transaction for the approved QA email only. No real money will be charged.':info.note;
   document.getElementById('modalText').hidden=!qa&&slug===guideSlug;
@@ -779,7 +783,17 @@ function unfinishedClear(){
   try{localStorage.removeItem('cda_unfinished')}catch{}
   updateResumeButtons();
 }
-function openResume(ref){const u=unfinishedGet();ref=ref||u?.reference;if(!/^(?:dtg|cda)-[a-f0-9]{30}$/.test(ref||''))return;beginEnroll(u?.slug&&prices[u.slug]?u.slug:guideSlug);resumeReference=ref;document.getElementById('checkoutSummary').hidden=true;document.getElementById('modalText').hidden=false;document.getElementById('modalTitle').textContent='Continue your payment';document.getElementById('modalText').textContent='Enter the email used at checkout. We’ll check your payment first.';document.getElementById('buyerEmail').value=u?.reference===ref?u.email:'';document.getElementById('payButton').textContent='Check & continue payment'}
+function openResume(ref){const u=unfinishedGet();ref=ref||u?.reference;if(!/^(?:dtg|cda)-[a-f0-9]{30}$/.test(ref||''))return;beginEnroll(u?.slug&&prices[u.slug]?u.slug:guideSlug);resumeReference=ref;document.getElementById('checkoutSummary').hidden=true;document.getElementById('modalText').hidden=false;document.getElementById('modalTitle').textContent='Continue your payment';document.getElementById('modalText').textContent='Enter the email used at checkout. We’ll check your payment first.';document.getElementById('buyerEmail').value=u?.reference===ref?u.email:'';document.getElementById('payButton').textContent='Check & continue payment';
+  if(location.hostname==='voicefornigeria.com'){
+    document.getElementById('modalText').hidden=true;
+    document.getElementById('emailHelp').textContent='Use the email from your original checkout.';
+    document.getElementById('checkoutReminderChoice').hidden=true;
+    document.getElementById('payHint').style.display='none';
+    document.getElementById('refundPolicyNotice').hidden=true;
+    document.getElementById('resumeRefundsLink').hidden=false;
+    document.getElementById('checkoutHelpLink').hidden=true;
+  }
+}
 function showFinishButton(){const ref=new URLSearchParams(location.search).get('reference')||unfinishedGet()?.reference,b=document.getElementById('paymentFinish');if(!b||!/^(?:dtg|cda)-[a-f0-9]{30}$/.test(ref||''))return;b.href='/#resume='+encodeURIComponent(ref);b.classList.remove('hide')}
 function showPaymentTelegram(data){const tb=document.getElementById('paymentTelegram');const channel=typeof data?.telegram_channel_url==='string'&&data.telegram_channel_url.startsWith('https://t.me/')?data.telegram_channel_url:'';const support=cfg.community?.telegram_personal_url||'https://t.me/clefdigital';tb.href=channel||support;tb.target='_blank';tb.rel='noopener noreferrer';tb.textContent=channel?'Join our Telegram channel →':'Need help? Contact us';tb.classList.remove('hide')}
 const DECEMBER_META_PIXEL='277386131662358';
