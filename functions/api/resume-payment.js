@@ -6,7 +6,22 @@ export const onRequestPost=async({request,env})=>{
   let body;try{body=await request.json()}catch{return response({error:'invalid_json'},400)}
   const ref=String(body.reference||''),email=emailAddress(body.email);
   if(!/^(?:dtg|cda)-[a-f0-9]{30}$/.test(ref)||!email)return response({error:'invalid_details'},400);
-  const o=await env.DB.prepare(`SELECT o.status,o.amount_kobo,o.product_id,p.slug,p.price_kobo,r.checkout_url FROM orders o JOIN products p ON p.id=o.product_id LEFT JOIN checkout_recovery r ON r.reference=o.reference WHERE o.reference=? AND o.buyer_email=? AND o.created_at>=datetime('now','-2 days')`).bind(ref,email).first();
+  // The final Guide reminder gets up to 24 hours from send acceptance, capped at 96 hours from checkout.
+  const o=await env.DB.prepare(`SELECT o.status,o.amount_kobo,o.product_id,p.slug,p.price_kobo,r.checkout_url FROM orders o JOIN products p ON p.id=o.product_id LEFT JOIN checkout_recovery r ON r.reference=o.reference WHERE o.reference=? AND o.buyer_email=? AND (
+    o.created_at>=datetime('now','-2 days')
+    OR (
+      p.slug='ai-digital-marketing-guide'
+      AND unixepoch(o.created_at)>=unixepoch('now')-96*3600
+      AND EXISTS (
+        SELECT 1 FROM email_outbox e
+        WHERE e.related_reference=o.reference
+          AND lower(e.recipient)=lower(o.buyer_email)
+          AND e.kind='checkout_followup_48h' AND e.status='sent'
+          AND unixepoch(e.delivered_at)>=unixepoch(o.created_at)+48*3600
+          AND unixepoch(e.delivered_at) BETWEEN unixepoch('now')-24*3600 AND unixepoch('now')
+      )
+    )
+  )`).bind(ref,email).first();
   if(!o)return response({error:'not_found',message:'Check the email used for your original enrollment.'},404);
   try{
     const d=await paystack(env,'/transaction/verify/'+encodeURIComponent(ref),{signal:AbortSignal.timeout(10000)});
