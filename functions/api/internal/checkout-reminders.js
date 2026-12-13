@@ -7,7 +7,7 @@ const deadlineFormatter = new Intl.DateTimeFormat('en-GB', {
   hour: 'numeric', minute: '2-digit', hour12: true
 });
 const courseDeadline=deadlineFormatter.format(COURSE_OFFER_END - 60000);
-const guideDeadline=deadlineFormatter.format(GUIDE_OFFER_END);
+const guideDeadline=deadlineFormatter.format(GUIDE_OFFER_END - 60000);
 const base=`p.status='published' AND o.status='pending' AND r.reminder_opt_in=1 AND NOT EXISTS(SELECT 1 FROM email_recovery_optouts u WHERE u.email=lower(o.buyer_email)) AND NOT EXISTS(SELECT 1 FROM orders x WHERE lower(x.buyer_email)=lower(o.buyer_email) AND x.product_id=o.product_id AND (x.status='paid' OR x.created_at>o.created_at OR (x.created_at=o.created_at AND x.reference>o.reference)))`;
 const prior=kind=>`EXISTS(SELECT 1 FROM email_outbox e JOIN orders x ON x.reference=e.related_reference WHERE e.kind='${kind}' AND lower(x.buyer_email)=lower(o.buyer_email) AND x.product_id=o.product_id AND e.created_at>=datetime('now','-3 days'))`;
 export const initialFilter=`${base} AND o.created_at>=datetime('now','-24 hours') AND NOT ${prior('checkout_reminder')}`;
