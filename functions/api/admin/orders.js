@@ -1,5 +1,6 @@
 import {response} from '../../../lib/academy.js';
 import {getAdmin} from '../../../lib/admin-auth.js';
+import {customAdminDates} from '../../../lib/admin-dates.js';
 
 // Paid orders are filtered by payment date; other orders by checkout creation date.
 export const onRequestGet=async({request,env})=>{
@@ -7,7 +8,9 @@ export const onRequestGet=async({request,env})=>{
   if(!env.DB)return response({error:'admin_unavailable'},503);
   const p=new URL(request.url).searchParams;
   const range=p.get('range')||'today',status=p.get('status')||'all',reminder=p.get('reminder')||'all';
-  if(!['today','yesterday','7d','all'].includes(range)||!['all','paid','pending','failed','refunded'].includes(status))return response({error:'invalid_filter'},400);
+  if(!['today','yesterday','7d','all','custom'].includes(range)||!['all','paid','pending','failed','refunded'].includes(status))return response({error:'invalid_filter'},400);
+  const custom=range==='custom'?customAdminDates(p):null;
+  if(range==='custom'&&!custom)return response({error:'invalid_filter'},400);
   const product=(p.get('product')||'').trim(),search=(p.get('q')||'').trim().slice(0,254);
   if(product&&!/^[a-z0-9-]{3,80}$/.test(product))return response({error:'invalid_product'},400);
   const page=Math.max(1,Math.min(100000,Math.trunc(Number(p.get('page'))||1))),limit=25;
@@ -19,8 +22,8 @@ export const onRequestGet=async({request,env})=>{
   if(!['all','sent','queued','failed','waiting','not_requested','expired'].includes(reminder))return response({error:'invalid_filter'},400);
   if(reminder!=='all'){conditions.push(`(${reminderState})=?`);args.push(reminder)}
   if(range!=='all'){
-    const from=range==='today'?start(0):range==='yesterday'?start(1):start(6);
-    const to=range==='yesterday'?start(0):start(-1);
+    const from=custom?.start??(range==='today'?start(0):range==='yesterday'?start(1):start(6));
+    const to=custom?.end??(range==='yesterday'?start(0):start(-1));
     conditions.push(`(${activity})>=? AND (${activity})<?`);args.push(from,to);
   }
   if(status!=='all'){conditions.push('o.status=?');args.push(status)}

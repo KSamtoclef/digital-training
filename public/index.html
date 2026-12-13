@@ -437,6 +437,10 @@ body,.nav{background:#0b1220}
 @media(max-width:480px){.page[data-page=home] .container{width:calc(100% - 30px)}.page[data-page=home] .hero{padding-top:22px}.page[data-page=home] .hero .heroMedia{max-width:180px}.page[data-page=home] .hero .income-headline{font-size:clamp(32px,8.6vw,44px)}}
 
 </style>
+<style>
+.page[data-page="home"] .hero .december-headline{display:block;color:var(--gold);font-size:.61em;line-height:1.15;letter-spacing:-.025em;margin-top:.26em;text-wrap:balance}
+.guide-use-case{max-width:680px;line-height:1.45;margin:14px auto 0;text-align:center;color:inherit;font-size:14px}
+</style>
 </head><body>
 <div class="notice" id="notice">DIGITAL TRAINING</div>
 
@@ -455,21 +459,21 @@ body,.nav{background:#0b1220}
 <div class="page" data-page="home">
 <div class="hero"><div class="container hero-grid">
   <div>
-    <p class="opening-label">AI DIGITAL MARKETING</p>
-    <h1 class="income-headline">Learn AI Digital Marketing.</h1>
-    <p class="sub">Create content, build digital products and learn to sell online.</p>
+    <p class="opening-label">THE COMPLETE BEGINNER’S GUIDE</p>
+    <h1 class="income-headline">Learn AI Digital Marketing<span class="december-headline">Build a product to sell<span data-guide-offer hidden> this December</span>.</span></h1>
+    <p class="sub">Create better content, turn what you know into a digital product, and learn how to sell it online.</p>
     <section class="final-hours" aria-label="Get the AI Digital Marketing guide">
-      <p class="final-kicker">THE COMPLETE BEGINNER’S GUIDE</p>
+      <p class="final-kicker" data-guide-offer hidden>DECEMBER OFFER</p>
       <div class="final-price"><span class="final-discount" data-guide-offer data-guide-discount hidden>85% off</span><s data-guide-offer data-guide-regular-price hidden aria-label="Regular price">₦10,000</s><strong data-course-price>₦10,000</strong></div>
       <p class="final-saving" data-guide-offer hidden>Save <span data-guide-saving>₦8,500</span></p>
       <div class="final-digits" data-guide-offer hidden role="timer" aria-live="off" aria-label="Time remaining until the offer ends"><div><b data-guide-days>00</b><small>DAYS</small></div><div><b data-guide-hours>00</b><small>HOURS</small></div><div><b data-guide-minutes>00</b><small>MINUTES</small></div><div><b data-guide-seconds>00</b><small>SECONDS</small></div></div>
       <p class="final-note" data-guide-offer hidden>Ends 31 December 2026 · 11:59 p.m. Lagos time.</p>
       <p class="final-note" data-guide-expired hidden>One-time price. Get the complete guide.</p>
-      <button class="btn lime final-buy" id="heroEnroll" type="button" data-action="course">Get instant access for <span data-course-price>₦10,000</span></button>
-      <small class="final-benefits">89-page PDF · One payment · Email delivery</small>
+      <button class="btn lime final-buy" id="heroEnroll" type="button" data-action="course">Start learning for <span data-course-price>₦10,000</span></button>
+      <small class="final-benefits">89-page PDF · One payment · Sent by email</small>
     </section>
     <button class="btn ghost hide" id="resumeEnrollment" type="button" onclick="openResume()">Continue payment</button>
-    <p class="hero-payment">Secure checkout with Paystack</p>
+    <p class="hero-payment">Pay securely with Paystack</p>
   </div>
   <div class="heroRight"><figure class="heroMedia">
     <img src="/img/ai-marketing-cover-digital-training.webp" width="1003" height="1568" alt="The Complete Beginner’s Guide to AI Digital Marketing by Digital Training" fetchpriority="high">
@@ -480,13 +484,14 @@ body,.nav{background:#0b1220}
 <section class="learn" id="learn"><div class="container">
   <div class="sec-head"><h2>What you’ll learn</h2></div>
   <div class="perks">
-    <div class="perk"><b>Create content with ChatGPT</b></div>
-    <div class="perk"><b>Design ebooks with Canva</b></div>
-    <div class="perk"><b>Build digital products</b></div>
-    <div class="perk"><b>Make faceless videos</b></div>
-    <div class="perk"><b>Market with WhatsApp</b></div>
-    <div class="perk"><b>Understand affiliate sales</b></div>
+    <div class="perk"><b>Create posts people want to read</b></div>
+    <div class="perk"><b>Design an ebook from scratch</b></div>
+    <div class="perk"><b>Build a digital product you can sell</b></div>
+    <div class="perk"><b>Make videos without showing your face</b></div>
+    <div class="perk"><b>Promote your offer on WhatsApp</b></div>
+    <div class="perk"><b>Get started with affiliate sales</b></div>
   </div>
+  <p class="guide-use-case"><strong>Try this:</strong> Turn the tips you already share on WhatsApp into a paid PDF, then write the post that introduces it.</p>
 </div></section>
 
 <section id="creator-journey"><div class="container">
@@ -515,8 +520,8 @@ body,.nav{background:#0b1220}
 </div></section>
 
 <div class="ctaBand"><div class="container">
-  <h2>Build your skills. Start today.</h2>
-  <button class="btn lime" type="button" data-action="course">Get the guide for <span data-course-price>₦10,000</span></button>
+  <h2>Make your first digital product.</h2>
+  <button class="btn lime" type="button" data-action="course">Start learning for <span data-course-price>₦10,000</span></button>
 </div></div>
 </div>
 
@@ -707,7 +712,7 @@ async function beginEnroll(slug){
   document.getElementById('refundPolicyNotice').hidden=compactGuide;
   document.getElementById('resumeRefundsLink').hidden=!compactGuide;
   document.getElementById('checkoutHelpLink').hidden=compactGuide;
-  document.getElementById('emailHelp').textContent=slug===guideSlug?'We’ll email your PDF link after payment.':'Use the email associated with your purchase.';
+  document.getElementById('emailHelp').textContent=slug===guideSlug?'Your PDF goes to this email.':'Use the email associated with your purchase.';
   document.getElementById('modalText').textContent=qa?'This is a test transaction for the approved QA email only. No real money will be charged.':info.note;
   document.getElementById('modalText').hidden=!qa&&slug===guideSlug;
   document.getElementById('payButton').textContent='Pay ₦'+info.naira.toLocaleString();

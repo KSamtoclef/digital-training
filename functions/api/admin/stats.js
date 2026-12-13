@@ -1,5 +1,6 @@
 import {response} from '../../../lib/academy.js';
 import {getAdmin} from '../../../lib/admin-auth.js';
+import {customAdminDates} from '../../../lib/admin-dates.js';
 import {initialFilter,finalFilter,recoveryFrom,FINAL_START} from '../internal/checkout-reminders.js';
 import {COURSE_OFFER_END} from '../../../lib/academy.js';
 // Range aware business stats in Lagos time (WAT, UTC+1).
@@ -7,8 +8,10 @@ import {COURSE_OFFER_END} from '../../../lib/academy.js';
 export const onRequestGet=async({request,env})=>{
   const user=await getAdmin(request,env);
   if(!user)return response({error:'forbidden'},403);
-  const range=new URL(request.url).searchParams.get('range')||'today';
-  if(!['today','yesterday','7d','all'].includes(range))return response({error:'bad_range'},400);
+  const params=new URL(request.url).searchParams,range=params.get('range')||'today';
+  if(!['today','yesterday','7d','all','custom'].includes(range))return response({error:'bad_range'},400);
+  const custom=range==='custom'?customAdminDates(params):null;
+  if(range==='custom'&&!custom)return response({error:'bad_range'},400);
   if(!env.DB)return response({error:'admin_unavailable'},503);
   const localDay=n=>new Date(Date.now()+3600e3-n*86400e3).toISOString().slice(0,10);
   const startOf=n=>{const t=Date.parse(localDay(n)+'T00:00:00Z')-3600e3;return new Date(t).toISOString().slice(0,10)+' 23:00:00'};
@@ -17,6 +20,7 @@ export const onRequestGet=async({request,env})=>{
   if(range==='today'){s=startOf(0);e=startOf(-1);ps=startOf(1);pe=s}
   else if(range==='yesterday'){s=startOf(1);e=startOf(0);ps=startOf(2);pe=s}
   else if(range==='7d'){s=startOf(6);e=startOf(-1);ps=startOf(13);pe=s}
+  else if(custom){s=custom.start;e=custom.end;ps=null;pe=null}
   else{s='1970-01-01 00:00:00';e=FAR;ps=null;pe=null}
   const q=sql=>env.DB.prepare(sql);
   try{
@@ -33,7 +37,7 @@ export const onRequestGet=async({request,env})=>{
       q("SELECT slug,COUNT(*) AS views,COUNT(DISTINCT ip_hash) AS visitors FROM events WHERE kind='view' AND bot=0 AND ts>=? AND ts<? GROUP BY slug ORDER BY views DESC LIMIT 6").bind(s,e).all(),
       q("SELECT COUNT(*) AS n FROM orders o WHERE o.status='pending' AND o.created_at>=? AND o.created_at<? AND o.created_at <= datetime('now','-30 minutes') AND NOT EXISTS (SELECT 1 FROM orders x WHERE x.buyer_email=o.buyer_email AND x.product_id=o.product_id AND x.status='paid')").bind(s,e).first(),
       q("SELECT COUNT(*) AS n FROM mentorship_applications WHERE created_at>=? AND created_at<?").bind(s,e).first(),
-      (range==='today'||range==='yesterday')
+      (range==='today'||range==='yesterday'||custom?.single)
         ? q("SELECT substr(datetime(ts,'+1 hour'),12,2) AS h,COUNT(DISTINCT ip_hash) AS visitors,COUNT(*) AS views FROM events WHERE kind='view' AND bot=0 AND ts>=? AND ts<? GROUP BY h ORDER BY h LIMIT 24").bind(s,e).all()
         : Promise.resolve({results:[]}),
       ps?q("SELECT COUNT(*) AS views,COUNT(DISTINCT ip_hash) AS visitors FROM events WHERE kind='view' AND bot=0 AND ts>=? AND ts<?").bind(ps,pe).first():Promise.resolve(null),
@@ -64,7 +68,7 @@ export const onRequestGet=async({request,env})=>{
       .map(d=>({d,visitors:dailyVis[d]?.visitors||0,views:dailyVis[d]?.views||0,
         started:dailyOrd[d]?.started||0,paid:dailyPaid[d]?.paid||0,revenue_kobo:dailyPaid[d]?.revenue_kobo||0}));
     return response({
-      range,recovery,pending_payment_statuses:paymentStatuses,
+      range,...(custom?{from:custom.from,to:custom.to}:{}),recovery,pending_payment_statuses:paymentStatuses,
       totals:{
         visitors:ev?.visitors||0,views:ev?.views||0,online:online?.a||0,
         started:ord?.started||0,pending:ord?.pending||0,paid:receipts?.paid||0,cohort_paid:ord?.paid||0,failed:ord?.failed||0,

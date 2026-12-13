@@ -119,17 +119,45 @@ function drawFunnelFallback(){
   $('statsUpdated').textContent='Today only · limited data';
   const sc=$('statsCard');if(sc)sc.classList.add('hide');
 }
-const RANGES={today:'Today',yesterday:'Yesterday','7d':'Last 7 days',all:'All time'};
-let statsRange='today',statsCache={};
+const WAT_DAY=86400000;
+const watToday=()=>new Date(Date.now()+3600000).toISOString().slice(0,10);
+function setDateIndicator(id,value){
+  const node=$(id+'Dates');
+  node.classList.toggle('is-custom',!!value);
+  node.querySelector('summary').textContent=value?'Dates · '+value.from+' to '+value.to:'Dates';
+  node.open=!!value;
+}
+function initDates(id,apply){
+  const section=$(id+'Dates'),form=$(id+'DateForm'),from=form.elements.namedItem('from'),to=form.elements.namedItem('to'),err=form.querySelector('.date-error');
+  const max=()=>{from.max=to.max=watToday()};
+  max();from.value=to.value=watToday();
+  section.addEventListener('toggle',max);
+  form.addEventListener('submit',event=>{
+    event.preventDefault();max();err.classList.add('hide');
+    if(!form.reportValidity())return;
+    if(from.value>to.value||Date.parse(to.value)-Date.parse(from.value)>365*WAT_DAY||to.value>watToday()){
+      err.textContent='Choose up to 366 days, ending no later than today.';err.classList.remove('hide');return;
+    }
+    apply({from:from.value,to:to.value});
+  });
+}
+let statsRange='today',statsCache={},statsDates=null;
 let statsRequest=0;
 function loadStats(range,refresh){
   statsRange=range;
   const request=++statsRequest;
   document.querySelectorAll('#rangeChips .chip-btn').forEach(b=>b.classList.toggle('on',b.dataset.range===range));
-  if(refresh)delete statsCache[range];
-  if(statsCache[range]){renderStats(statsCache[range]);return}
+  const query=new URLSearchParams({range,...(range==='custom'?statsDates:{})}).toString();
+  if(refresh)delete statsCache[query];
+  if(statsCache[query]){renderStats(statsCache[query]);return}
   $('statsUpdated').textContent='Refreshing…';
-  api('/api/admin/stats?range='+encodeURIComponent(range)).then(d=>{statsCache[range]=d;if(request===statsRequest)renderStats(d)}).catch(()=>{if(request===statsRequest){$('statsUpdated').textContent='Unable to refresh';drawFunnelFallback()}});
+  api('/api/admin/stats?'+query).then(d=>{statsCache[query]=d;if(request===statsRequest)renderStats(d)}).catch(()=>{
+    if(request!==statsRequest)return;
+    if(range==='today'){drawFunnelFallback();return}
+    $('statsUpdated').textContent='Unable to load selected dates';
+    for(const id of ['metrics','checkoutSteps','pendingPaymentStatuses','recoveryMetrics','prodStats','bars','barsHour'])$(id).replaceChildren();
+    $('onlineCount').textContent='—';$('recoveryStatus').textContent='';$('statsCard').classList.add('hide');
+  });
 }
 function pct(a,b){return b?Math.round(a/b*1000)/10:0}
 function delta(cur,prev,fmt){
@@ -172,7 +200,7 @@ function renderStats(d){
   const hrs=d.hourly||[];
   sc.classList.toggle('hide',!days.length&&!hrs.length&&!((d.products||[]).length));
   const hs=$('hourSection'),hw=$('hourWrap'),he=$('hourEmpty');
-  const hourly=d.range==='today'||d.range==='yesterday';
+  const hourly=d.range==='today'||d.range==='yesterday'||(d.range==='custom'&&d.from===d.to);
   $('dailySection').classList.toggle('hide',hourly);
   if(hs)hs.classList.toggle('hide',!hourly);
   if(hw){
@@ -221,7 +249,8 @@ function renderStats(d){
   }
   if(!(d.products||[]).length)ps.append(make('div','No product activity','empty'));
 }
-document.addEventListener('click',e=>{const b=e.target.closest('#rangeChips .chip-btn');if(b)loadStats(b.dataset.range,true)});
+initDates('stats',value=>{statsDates=value;setDateIndicator('stats',value);loadStats('custom',true)});
+document.addEventListener('click',e=>{const b=e.target.closest('#rangeChips .chip-btn');if(b){setDateIndicator('stats',null);loadStats(b.dataset.range,true)}});
 $('refreshStats').addEventListener('click',()=>loadStats(statsRange,true));
 
 function renderProducts(){
@@ -255,7 +284,7 @@ function renderProducts(){
   }
 }
 
-let activityRange='today',activityStatus='all',activityPage=1,activityRequest=0,activityTimer;
+let activityRange='today',activityStatus='all',activityPage=1,activityRequest=0,activityTimer,activityDates=null;
 function reminderLabel(o){
   const labels={sent:'Email sent',queued:'Email queued',failed:'Email failed',waiting:'Not sent',not_requested:'No opt-in',expired:'Expired'};
   return labels[o.reminder_status]||'—';
@@ -346,6 +375,7 @@ function shortName(n){
 function refreshOrders(){
   const request=++activityRequest;
   const params=new URLSearchParams({range:activityRange,status:activityStatus,reminder:$('reminderFilter').value,page:String(activityPage),product:$('productFilter').value,q:$('orderSearch').value.trim()});
+  if(activityRange==='custom'&&activityDates){params.set('from',activityDates.from);params.set('to',activityDates.to)}
   $('orderResults').textContent='Loading…';$('previousOrders').disabled=true;$('nextOrders').disabled=true;
   api('/api/admin/orders?'+params.toString()).then(result=>{
     if(request!==activityRequest)return;
@@ -360,9 +390,13 @@ function refreshOrders(){
   });
 }
 function changeActivity(){activityPage=1;$('orderRows').replaceChildren();refreshOrders()}
+initDates('activity',value=>{
+  activityDates=value;activityRange='custom';setDateIndicator('activity',value);
+  document.querySelectorAll('[data-activity-range]').forEach(x=>x.classList.remove('on'));changeActivity();
+});
 $('activityRanges').addEventListener('click',e=>{
   const b=e.target.closest('[data-activity-range]');if(!b)return;
-  activityRange=b.dataset.activityRange;
+  activityRange=b.dataset.activityRange;setDateIndicator('activity',null);
   document.querySelectorAll('[data-activity-range]').forEach(x=>x.classList.toggle('on',x===b));changeActivity();
 });
 $('orderStatusChips').addEventListener('click',e=>{
