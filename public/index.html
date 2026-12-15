@@ -469,11 +469,11 @@ body,.nav{background:#0b1220}
       <div class="final-digits" data-guide-offer hidden role="timer" aria-live="off" aria-label="Time remaining until the offer ends"><div><b data-guide-days>00</b><small>DAYS</small></div><div><b data-guide-hours>00</b><small>HOURS</small></div><div><b data-guide-minutes>00</b><small>MINUTES</small></div><div><b data-guide-seconds>00</b><small>SECONDS</small></div></div>
       <p class="final-note" data-guide-offer hidden>Ends 31 December 2026 · 11:59 p.m. Lagos time.</p>
       <p class="final-note" data-guide-expired hidden>One-time price. Get the complete guide.</p>
-      <button class="btn lime final-buy" id="heroEnroll" type="button" data-action="course">Start learning for <span data-course-price>₦10,000</span></button>
+      <a class="btn lime final-buy" id="heroEnroll" data-guide-selar href="https://selar.com/r4152127dd">Start learning for <span data-course-price>₦10,000</span></a>
       <small class="final-benefits">89-page PDF · One payment · Sent by email</small>
     </section>
     <button class="btn ghost hide" id="resumeEnrollment" type="button" onclick="openResume()">Continue payment</button>
-    <p class="hero-payment">Pay securely with Paystack</p>
+    <p class="hero-payment">Checkout on Selar · Bank transfer, OPay or card</p>
   </div>
   <div class="heroRight"><figure class="heroMedia">
     <img src="/img/ai-marketing-cover-digital-training.webp" width="1003" height="1568" alt="The Complete Beginner’s Guide to AI Digital Marketing by Digital Training" fetchpriority="high">
@@ -507,7 +507,7 @@ body,.nav{background:#0b1220}
     <img src="/lifestyle/personal.webp" alt="Digital Training creator photo" loading="lazy" decoding="async">
   </div>
   <p class="dt-results-note">Personal experiences. Individual results vary.</p>
-  <button class="btn lime dt-journey-buy" type="button" data-action="course">Get instant access for <span data-course-price>₦10,000</span></button>
+  <a class="btn lime dt-journey-buy" data-guide-selar href="https://selar.com/r4152127dd">Get instant access for <span data-course-price>₦10,000</span></a>
 </div></section>
 
 
@@ -515,13 +515,13 @@ body,.nav{background:#0b1220}
 <section><div class="container faq">
   <h2 style="font-size:clamp(24px,3vw,34px);margin:0 0 18px">Quick answers</h2>
   <details><summary>What will I receive?</summary><p>The complete 89-page AI Digital Marketing PDF guide by Digital Training.</p></details>
-  <details><summary>When do I get access?</summary><p>Your PDF link is emailed automatically after Paystack confirms payment.</p></details>
-  <details><summary>Is this a monthly payment?</summary><p>No. Pay once through Paystack.</p></details>
+  <details><summary>When do I get access?</summary><p>Selar sends your download link and receipt after payment confirmation.</p></details>
+  <details><summary>Is this a monthly payment?</summary><p>No. Pay once on Selar.</p></details>
 </div></section>
 
 <div class="ctaBand"><div class="container">
-  <h2>Make your first digital product.</h2>
-  <button class="btn lime" type="button" data-action="course">Start learning for <span data-course-price>₦10,000</span></button>
+  <h2>Turn what you know into a product you can sell.</h2>
+  <a class="btn lime" data-guide-selar href="https://selar.com/r4152127dd">Start learning for <span data-course-price>₦10,000</span></a>
 </div></div>
 </div>
 
@@ -560,7 +560,7 @@ body,.nav{background:#0b1220}
 
 <div class="sticky" id="sticky" hidden><div class="sticky-row">
 <p>AI Digital Marketing Guide<br><span style="color:var(--gold)"><s data-guide-offer data-guide-regular-price hidden style="color:#b6c9df;margin-right:7px">₦10,000</s><span data-course-price>₦10,000</span> one-time</span></p>
-<button class="btn lime" id="stickyEnroll" data-action="course">Get the guide</button>
+<a class="btn lime" id="stickyEnroll" data-guide-selar href="https://selar.com/r4152127dd">Get the guide</a>
 <button class="btn lime hide" id="stickyResume" type="button" onclick="openResume()">Continue payment</button>
 </div></div>
 
@@ -665,6 +665,7 @@ function showModal(type){document.getElementById('modalText').hidden=false;const
 function closeModal(){document.getElementById('modal').classList.remove('show');document.getElementById('checkoutForm').style.display='none';document.getElementById('modalBack').style.display='inline-flex'}
 document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+document.querySelectorAll('[data-guide-selar]').forEach(el=>el.addEventListener('click',()=>funnelEvent('course_click')));
 document.querySelectorAll('[data-action]').forEach(el=>el.addEventListener('click',()=>{
   const a=el.dataset.action;
   if(a==='course'){funnelEvent('course_click');beginEnroll(guideSlug);}
