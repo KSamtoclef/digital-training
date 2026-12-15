@@ -675,7 +675,7 @@ function showModal(type){document.getElementById('modalText').hidden=false;const
 function closeModal(){document.getElementById('modal').classList.remove('show');document.getElementById('checkoutForm').style.display='none';document.getElementById('modalBack').style.display='inline-flex'}
 document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
-document.querySelectorAll('[data-guide-selar]').forEach(el=>el.addEventListener('click',()=>funnelEvent('course_click')));
+document.querySelectorAll('[data-guide-selar]').forEach(el=>el.addEventListener('click',()=>funnelEvent('selar_click')));
 document.querySelectorAll('[data-action]').forEach(el=>el.addEventListener('click',()=>{
   const a=el.dataset.action;
   if(a==='course'){funnelEvent('course_click');beginEnroll(guideSlug);}

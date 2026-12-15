@@ -91,7 +91,7 @@ function paintTiles(items){
   const box=$('metrics');if(!box)return;
   box.replaceChildren(...items.map(t=>{
     const c=make('div',undefined,'tile'+(t.hl?' hl':''));
-    const l=make('div',t.l,'l');if(t.l==='Conversion')l.title='Paid orders divided by visitors';if(t.l==='Checkout conversion')l.title='Paid orders from the checkout cohort divided by checkout attempts';
+    const l=make('div',t.l,'l');if(t.l==='Clicked on Selar')l.title='Clicks on Guide buttons that open Selar. Repeat clicks count separately.';if(t.l==='Conversion')l.title='Paid orders divided by visitors';if(t.l==='Checkout conversion')l.title='Paid orders from the checkout cohort divided by checkout attempts';
     const v=make('div',undefined,'v');
     v.innerHTML=String(t.v)+(t.d||'');
     c.append(l,v);return c;
@@ -99,7 +99,7 @@ function paintTiles(items){
 }
 function renderOverview(){
   paintTiles([
-    {l:'Revenue',v:'—',hl:true},{l:'Paid orders',v:'—'},{l:'Visitors',v:'—'},{l:'Checkouts',v:'—'},{l:'Conversion',v:'—'},{l:'Checkout conversion',v:'—'},{l:'Abandoned',v:'—'},{l:'Page views',v:'—'}
+    {l:'Revenue',v:'—',hl:true},{l:'Paid orders',v:'—'},{l:'Visitors',v:'—'},{l:'Clicked on Selar',v:'—'},{l:'Checkouts',v:'—'},{l:'Conversion',v:'—'},{l:'Checkout conversion',v:'—'},{l:'Abandoned',v:'—'},{l:'Page views',v:'—'}
   ]);
   loadStats(statsRange);
 }
@@ -109,6 +109,7 @@ function drawFunnelFallback(){
     {l:'Revenue today',v:naira(f.revenue_kobo||0),hl:true},
     {l:'Paid today',v:String(f.paid||0)},
     {l:'Visitors today',v:String(f.visitors||0)},
+    {l:'Clicked on Selar',v:'—'},
     {l:'Checkouts',v:String(f.started||0)},
     {l:'Conversion',v:f.visitors?pct(f.paid,f.visitors)+'%':'—'},
     {l:'Checkout conversion',v:f.started?pct(f.cohort_paid??f.paid,f.started)+'%':'—'},
@@ -188,6 +189,7 @@ function renderStats(d){
     {l:'Revenue',v:naira(t.revenue_kobo||0),hl:true},
     {l:'Paid orders',v:String(t.paid||0)},
     {l:'Visitors',v:String(t.visitors||0)},
+    {l:'Clicked on Selar',v:String(steps.selar_click||0)},
     {l:'Checkouts',v:String(t.started||0)},
     {l:'Conversion',v:t.visitors?pct(t.paid,t.visitors)+'%':'—'},
     {l:'Checkout conversion',v:t.started?pct(t.cohort_paid??t.paid,t.started)+'%':'—'},

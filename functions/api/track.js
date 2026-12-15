@@ -8,7 +8,7 @@ export const onRequestPost = async ({ request, env }) => {
   const path = String(body?.p || '').slice(0, 80);
   if (!path.startsWith('/')) return response({ error: 'invalid_path' }, 400);
   const kind = body?.kind || 'view';
-  if (!['view','course_click','checkout_open','checkout_submit','checkout_redirect','checkout_error','preview_view'].includes(kind)) return response({error:'invalid_event'},400);
+  if (!['view','course_click','selar_click','checkout_open','checkout_submit','checkout_redirect','checkout_error','preview_view'].includes(kind)) return response({error:'invalid_event'},400);
   const diagnostic=['checkout_redirect','checkout_error'].includes(kind);
   const allowedReasons=['price_changed','checkout_not_ready','invalid_details','product_unavailable','delivery_not_ready','checkout_unavailable','test_checkout_restricted','invalid_origin','invalid_request','invalid_json','network_error','timeout','invalid_response','invalid_checkout_url','unknown'];
   const reason=kind==='checkout_error'?(allowedReasons.includes(body.reason)?body.reason:'unknown'):null;
