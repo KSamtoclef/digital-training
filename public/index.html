@@ -612,7 +612,7 @@ if(page==='home'){
 const guideSlug='ai-digital-marketing-guide';
 // One fixed offer for every visitor: through 31 December in Lagos.
 const GUIDE_OFFER_END=Date.parse('2026-12-31T23:00:00.000Z');
-const guideOffer={regularKobo:1000000,offerKobo:150000,currentKobo:Date.now()<GUIDE_OFFER_END?150000:1000000,endsAt:GUIDE_OFFER_END,catalogActive:null,clockOffset:0};
+const guideOffer={regularKobo:1000000,offerKobo:200000,currentKobo:Date.now()<GUIDE_OFFER_END?200000:1000000,endsAt:GUIDE_OFFER_END,catalogActive:null,clockOffset:0};
 const nairaLabel=amount=>'₦'+(amount/100).toLocaleString('en-NG');
 const positiveKobo=amount=>Number.isSafeInteger(amount)&&amount>0;
 function renderGuideOffer(){
