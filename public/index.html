@@ -442,6 +442,38 @@ body,.nav{background:#0b1220}
 .guide-use-case{max-width:680px;line-height:1.45;margin:14px auto 0;text-align:center;color:inherit;font-size:14px}
 .guide-preview{scroll-margin-top:85px;padding:18px 0 8px}.guide-preview-card{max-width:780px;margin:0 auto;padding:clamp(20px,4vw,36px);border:1px solid #383838;border-left:3px solid var(--gold);border-radius:16px;background:#161616;color:#f1f1f1}.guide-preview-card h2{font-size:clamp(24px,4vw,36px);line-height:1.12}.guide-preview-label{font-size:12px;font-weight:850;letter-spacing:.09em;color:#ff9a95;margin:0 0 10px}.guide-preview-card>p:not(.guide-preview-label){max-width:65ch;margin:12px 0 16px;color:#e1e1e1}.guide-preview-example{padding:12px 14px;border-radius:9px;background:#242424;max-width:68ch}.guide-preview-link{display:inline-block;color:#ff9a95;text-decoration:underline;text-underline-offset:3px;font-size:14px;padding:10px 0}.guide-preview-link:focus-visible{outline:2px solid #ff9a95;outline-offset:3px}
 </style>
+<style id="dt-editorial-sales">
+html:has(.dt-sales.active){scroll-behavior:smooth}
+.page[data-page=home].dt-sales{--sales-ink:#f8f1dd;--sales-note:#c7d5cd;--sales-accent:#f4cd74;--sales-rule:#3b554e;background:#0d1e1a;color:var(--sales-ink)}
+.dt-sales .dt-editorial{width:min(100% - 36px,790px);margin-inline:auto}
+.dt-sales .dt-hero-new{padding:clamp(36px,7vw,92px) 0 clamp(34px,5vw,58px);background:radial-gradient(ellipse at 50% 0,#284739 0,#0d1e1a 65%);text-align:center}
+.dt-sales .dt-label{margin:0 0 12px;color:var(--sales-accent);font-size:.76rem;font-weight:850;letter-spacing:.14em;text-transform:uppercase}
+.dt-sales h1.dt-big{margin:0 auto;max-width:880px;color:var(--sales-ink);font-size:clamp(2.2rem,7.4vw,5.15rem);line-height:1.02;font-weight:900;letter-spacing:-.055em;text-wrap:balance}
+.dt-sales .dt-big em{color:var(--sales-accent);font-family:Georgia,serif;font-weight:600}
+.dt-sales .dt-lede{max-width:600px;margin:18px auto 27px;color:var(--sales-note);font-size:clamp(1rem,2vw,1.23rem);line-height:1.6;text-wrap:pretty}
+.dt-sales .dt-hero-inner{max-width:760px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);align-items:center;gap:clamp(18px,5vw,55px)}
+.dt-sales .dt-cover{margin:0 auto;display:block;width:min(100%,218px);height:auto;border-radius:6px;box-shadow:0 22px 50px #0008}
+.page[data-page=home].dt-sales .dt-hero-new .final-hours{background:#152b24;border:1px solid #5f6847;margin:0 auto 8px;padding:18px 13px;max-width:405px;border-radius:13px;box-shadow:none}
+.dt-sales .hero-payment{margin:9px 0 0}
+.dt-sales .guide-preview-link{display:inline-block;margin:12px 0 0;color:var(--sales-accent)}
+.dt-sales .dt-strip{margin:0 auto;display:flex;flex-wrap:wrap;justify-content:center;gap:10px 21px;padding:17px 0;border-block:1px solid var(--sales-rule);color:var(--sales-note);font-weight:750;font-size:.88rem}
+.dt-sales section.dt-chapter{padding:clamp(34px,6vw,74px) 0;border-bottom:1px solid var(--sales-rule)}
+.dt-sales .dt-chapter h2,.dt-sales #guide-preview h2,.dt-sales #creator-journey h2{color:var(--sales-ink);font-size:clamp(1.85rem,5vw,3.15rem);font-weight:850;letter-spacing:-.045em;line-height:1.1;margin:0 0 16px;text-wrap:balance}
+.dt-sales .dt-chapter p:not(.dt-label){color:var(--sales-note);line-height:1.65;max-width:65ch}
+.dt-sales .dt-lessons{list-style:none;margin:23px 0 0;padding:0;counter-reset:dtlesson}
+.dt-sales .dt-lessons li{counter-increment:dtlesson;position:relative;padding:16px 0 16px 52px;border-top:1px solid var(--sales-rule)}
+.dt-sales .dt-lessons li::before{content:counter(dtlesson,decimal-leading-zero);position:absolute;top:17px;left:0;color:var(--sales-accent);font-size:1.05rem;font-weight:800}
+.dt-sales .dt-lessons h3{margin:0 0 4px;color:var(--sales-ink);font-size:1.17rem;line-height:1.25}
+.dt-sales .dt-lessons p{margin:0}
+.dt-sales .dt-example{padding:16px 20px;margin:20px 0 0;border-left:3px solid var(--sales-accent);background:#183329;color:var(--sales-ink);line-height:1.55}
+.page[data-page=home].dt-sales #guide-preview{padding:36px 0}
+.dt-sales #guide-preview .guide-preview-card{background:#152b24;border-color:#52705f;border-left-color:var(--sales-accent)}
+.dt-sales .dt-faq details{padding:12px 0;border-top:1px solid var(--sales-rule)}
+.dt-sales .dt-faq summary{cursor:pointer;font-weight:750;min-height:30px}
+.dt-sales .dt-faq details p{margin:8px 0 0}
+@media(max-width:620px){.dt-sales .dt-hero-inner{grid-template-columns:1fr;gap:18px}.dt-sales .dt-cover{width:104px}.dt-sales .dt-hero-inner>div{grid-row:1}.dt-sales .dt-strip{font-size:.8rem}}
+@media(prefers-reduced-motion:reduce){html:has(.dt-sales.active){scroll-behavior:auto}}
+</style>
 </head><body>
 <div class="notice" id="notice">DIGITAL TRAINING</div>
 
@@ -457,13 +489,12 @@ body,.nav{background:#0b1220}
 
 <main>
 
-<div class="page" data-page="home">
-<div class="hero"><div class="container hero-grid">
-  <div>
-    <p class="opening-label">THE COMPLETE BEGINNER’S GUIDE</p>
-    <h1 class="income-headline">Learn AI Digital Marketing<span class="december-headline">Build a product to sell<span data-guide-offer hidden> this December</span>.</span></h1>
-    <p class="sub">Create better content, turn what you know into a digital product, and learn how to sell it online.</p>
-    <section class="final-hours" aria-label="Get the AI Digital Marketing guide">
+<div class="page dt-sales" data-page="home">
+<div class="dt-hero-new"><div class="dt-editorial">
+<p class="dt-label">The Complete Beginner’s Guide to AI Digital Marketing</p>
+<h1 class="dt-big">Build a digital product with AI. <em>Learn how to sell it.</em></h1>
+<p class="dt-lede">Turn one idea into an ebook, create content around it, and learn how to reach buyers online.</p>
+<div class="dt-hero-inner"><img class="dt-cover" src="/img/ai-marketing-cover-digital-training.webp" width="1003" height="1568" alt="The Complete Beginner’s Guide to AI Digital Marketing by Digital Training" fetchpriority="high"><div><section class="final-hours" aria-label="Get the AI Digital Marketing guide">
       <p class="final-kicker" data-guide-offer hidden>DECEMBER OFFER</p>
       <div class="final-price"><span class="final-discount" data-guide-offer data-guide-discount hidden>85% off</span><s data-guide-offer data-guide-regular-price hidden aria-label="Regular price">₦10,000</s><strong data-course-price>₦10,000</strong></div>
       <p class="final-saving" data-guide-offer hidden>Save <span data-guide-saving>₦8,500</span></p>
@@ -474,15 +505,14 @@ body,.nav{background:#0b1220}
       <small class="final-benefits">89-page PDF · One payment · Sent by email</small>
     </section>
     <button class="btn ghost hide" id="resumeEnrollment" type="button" onclick="openResume()">Continue payment</button>
-    <p class="hero-payment">Checkout on Selar · Bank transfer, OPay or card</p>
-    <a class="guide-preview-link" href="#guide-preview">Read a sample from the guide ↓</a>
-  </div>
-  <div class="heroRight"><figure class="heroMedia">
-    <img src="/img/ai-marketing-cover-digital-training.webp" width="1003" height="1568" alt="The Complete Beginner’s Guide to AI Digital Marketing by Digital Training" fetchpriority="high">
-    <figcaption>BY DIGITAL TRAINING</figcaption>
-  </figure></div>
+    <p class="hero-payment">Checkout on Selar · Bank transfer, OPay or card</p><a class="guide-preview-link" href="#guide-preview">Read a page from the guide ↓</a></div></div>
 </div></div>
-
+<div class="dt-strip dt-editorial"><span>89-page PDF</span><span>Made for beginners</span><span>One-time payment</span></div>
+<section class="dt-chapter" aria-labelledby="dt-start-title"><div class="dt-editorial">
+<p class="dt-label">Start with one idea</p><h2 id="dt-start-title">What would someone pay you to solve?</h2>
+<p>Start with a problem you know how to help with. The guide takes you from choosing an audience to making a useful product and putting it in front of people.</p>
+<div class="dt-example"><strong>Picture this:</strong> You know how to plan meals on a budget. Turn that into a short meal-planning ebook, make a sample page, then write a WhatsApp post that shows exactly who it helps.</div>
+</div></section>
 <section class="guide-preview" id="guide-preview" aria-labelledby="guide-preview-title"><div class="container">
   <div class="guide-preview-card">
     <p class="guide-preview-label">INSIDE THE GUIDE · PAGE 16</p>
@@ -491,21 +521,18 @@ body,.nav{background:#0b1220}
     <div class="guide-preview-example"><strong>Try it:</strong> Instead of writing for everyone, write for a home baker who wants more weekend orders on WhatsApp.</div>
   </div>
 </div></section>
-<section class="learn" id="learn"><div class="container">
-  <div class="sec-head"><h2>What you’ll learn</h2></div>
-  <div class="perks">
-    <div class="perk"><b>Create posts people want to read</b></div>
-    <div class="perk"><b>Design an ebook from scratch</b></div>
-    <div class="perk"><b>Build a digital product you can sell</b></div>
-    <div class="perk"><b>Make videos without showing your face</b></div>
-    <div class="perk"><b>Promote your offer on WhatsApp</b></div>
-    <div class="perk"><b>Get started with affiliate sales</b></div>
-  </div>
-  
-</div></section>
-
+<section class="dt-chapter" id="learn" aria-labelledby="dt-lessons-title"><div class="dt-editorial">
+<p class="dt-label">Inside the 89-page guide</p><h2 id="dt-lessons-title">From your first idea to your first offer.</h2>
+<ol class="dt-lessons">
+<li><h3>Find your audience</h3><p>Pick a clear problem and the people you want to help.</p></li>
+<li><h3>Write content with AI</h3><p>Use AI to draft posts, then shape them around what your buyers need.</p></li>
+<li><h3>Build your ebook</h3><p>Outline your idea and turn it into a digital product you can offer.</p></li>
+<li><h3>Make faceless videos</h3><p>Create short videos without needing to speak on camera.</p></li>
+<li><h3>Promote your offer</h3><p>Use WhatsApp to show what buyers get and give them a clear next step.</p></li>
+<li><h3>Explore affiliate sales</h3><p>Learn how affiliate offers work and how to get started.</p></li>
+</ol></div></section>
 <section id="creator-journey"><div class="container">
-  <div class="sec-head"><p class="dt-eyebrow">MY JOURNEY</p><h2>Small steps. Real progress.</h2></div>
+  <div class="sec-head"><p class="dt-eyebrow">BEHIND DIGITAL TRAINING</p><h2>A little of my journey.</h2></div>
   <div class="lifestyle-grid">
     <figure class="dt-clip"><video id="dt-clip-0" controls muted loop playsinline preload="none" poster="/lifestyle/journey-poster.webp" aria-label="A glimpse of my journey"><source src="/lifestyle/journey.mp4" type="video/mp4"></video><button class="dt-playback" type="button" aria-controls="dt-clip-0" hidden>Pause</button></figure>
     <figure class="dt-clip"><video id="dt-clip-1" controls muted loop playsinline preload="none" poster="/lifestyle/drive-poster.webp" aria-label="Evening drive"><source src="/lifestyle/evening-drive.mp4" type="video/mp4"></video><button class="dt-playback" type="button" aria-controls="dt-clip-1" hidden>Pause</button></figure>
@@ -516,21 +543,18 @@ body,.nav{background:#0b1220}
     <img src="/lifestyle/everyday.webp" alt="Digital Training lifestyle photo" loading="lazy" decoding="async">
     <img src="/lifestyle/personal.webp" alt="Digital Training creator photo" loading="lazy" decoding="async">
   </div>
-  <p class="dt-results-note">Personal experiences. Individual results vary.</p>
+  
   <a class="btn lime dt-journey-buy" data-guide-selar href="https://selar.com/r4152127dd?quickcheckout=1">Get instant access for <span data-course-price>₦10,000</span></a>
 </div></section>
-
-
-
-<section><div class="container faq">
-  <h2 style="font-size:clamp(24px,3vw,34px);margin:0 0 18px">Quick answers</h2>
-  <details><summary>What will I receive?</summary><p>The complete 89-page AI Digital Marketing PDF guide by Digital Training.</p></details>
-  <details><summary>When do I get access?</summary><p>Selar sends your download link and receipt after payment confirmation.</p></details>
-  <details><summary>Is this a monthly payment?</summary><p>No. Pay once on Selar.</p></details>
+<section class="dt-chapter dt-faq" aria-labelledby="dt-faq-title"><div class="dt-editorial">
+<p class="dt-label">Before you buy</p><h2 id="dt-faq-title">Quick answers.</h2>
+<details><summary>Can I start as a beginner?</summary><p>Yes. The guide starts with picking an audience and works through content, product creation and promotion.</p></details>
+<details><summary>What will I receive?</summary><p>The complete 89-page AI Digital Marketing PDF guide by Digital Training.</p></details>
+<details><summary>How do I get the guide after paying?</summary><p>Your download link is sent to your email after payment is confirmed.</p></details>
+<details><summary>Is it a subscription?</summary><p>No. You pay once.</p></details>
 </div></section>
-
 <div class="ctaBand"><div class="container">
-  <h2>Turn what you know into a product you can sell.</h2>
+  <h2>Ready to build your first digital product?</h2>
   <a class="btn lime" data-guide-selar href="https://selar.com/r4152127dd?quickcheckout=1">Start learning for <span data-course-price>₦10,000</span></a>
 </div></div>
 </div>
