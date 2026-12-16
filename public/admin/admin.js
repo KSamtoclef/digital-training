@@ -118,6 +118,7 @@ function drawFunnelFallback(){
   ]);
   $('onlineCount').textContent=String(f.online||0);
   $('statsUpdated').textContent='Today only · limited data';
+  renderGuideCountries(null);
   const sc=$('statsCard');if(sc)sc.classList.add('hide');
 }
 const WAT_DAY=86400000;
@@ -157,6 +158,7 @@ function loadStats(range,refresh){
     if(range==='today'){drawFunnelFallback();return}
     $('statsUpdated').textContent='Unable to load selected dates';
     for(const id of ['metrics','checkoutSteps','pendingPaymentStatuses','recoveryMetrics','prodStats','bars','barsHour'])$(id).replaceChildren();
+    renderGuideCountries(null);
     $('onlineCount').textContent='—';$('recoveryStatus').textContent='';$('statsCard').classList.add('hide');
   });
 }
@@ -168,7 +170,26 @@ function delta(cur,prev,fmt){
   const t=(v>0?'+':'-')+fmt(Math.abs(v));
   return ' <b class="dlt '+(v>0?'up':'down')+'">'+t+'</b>';
 }
+function renderGuideCountries(rows){
+  const host=$('guideCountryRows');
+  if(!host)return;
+  const labels=[['NG','Nigeria'],['GH','Ghana'],['KE','Kenya'],['ZA','South Africa'],['OTHER','Other'],['UNKNOWN','Unknown']];
+  if(!Array.isArray(rows)||!rows.length){
+    const cell=make('td',Array.isArray(rows)?'No country data for these dates.':'Country data is unavailable.');
+    cell.colSpan=3;
+    const tr=make('tr');tr.append(cell);host.replaceChildren(tr);
+    return;
+  }
+  const byCode=new Map(rows.map(row=>[row.country,row]));
+  host.replaceChildren(...labels.map(([code,label])=>{
+    const row=byCode.get(code)||{}, tr=make('tr'), head=make('th',label);
+    head.scope='row';
+    tr.append(head,make('td',Number(row.visitors||0).toLocaleString('en-NG')),make('td',Number(row.selar_clicks||0).toLocaleString('en-NG')));
+    return tr;
+  }));
+}
 function renderStats(d){
+  renderGuideCountries(d.guide_country_traffic);
   const t=d.totals||{};
   const steps=d.checkout_steps||{};
   $('checkoutSteps').replaceChildren(...[['Course clicks','course_click'],['Opened','checkout_open'],['Submitted','checkout_submit'],['Payment opened','checkout_redirect'],['Errors','checkout_error'],['Previews','preview_view']].map(([label,key])=>{const node=make('div',undefined,'activity-metric');node.append(make('span',label),make('b',String(steps[key]||0)));return node}));

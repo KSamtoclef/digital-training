@@ -19,8 +19,19 @@ export const onRequestPost = async ({ request, env }) => {
   const ip_hash = await sha256(ip + '|' + day + '|dt-funnel');
   const bot = BOT.test(ua) ? 1 : 0;
   try {
-    await env.DB.prepare('INSERT INTO events(day,kind,slug,ip_hash,bot) VALUES(?,?,?,?,?)')
+    const record = () => env.DB.prepare('INSERT INTO events(day,kind,slug,ip_hash,bot) VALUES(?,?,?,?,?)')
       .bind(day, kind, path, ip_hash, bot).run();
+    if (!bot && path === '/' && (kind === 'view' || kind === 'selar_click')) {
+      const c = request.cf?.country;
+      const country = ['NG','GH','KE','ZA'].includes(c) ? c : (typeof c === 'string' && /^[A-Z]{2}$/.test(c) && c !== 'XX' ? 'OTHER' : 'UNKNOWN');
+      try {
+        await env.DB.prepare('INSERT INTO events(day,kind,slug,ip_hash,bot,country_bucket) VALUES(?,?,?,?,?,?)')
+          .bind(day, kind, path, ip_hash, bot, country).run();
+      } catch (error) {
+        if (!/no (?:such )?column[^\n]*country_bucket|no column named country_bucket/i.test(String(error?.message || error))) throw error;
+        await record();
+      }
+    } else { await record(); }
     if(diagnostic&&(elapsed!==null||reason!==null)){
       await env.DB.prepare('INSERT INTO checkout_diagnostics(kind,reason,elapsed_ms,bot) VALUES(?,?,?,?)').bind(kind,reason,elapsed,bot).run().catch(()=>{});
     }

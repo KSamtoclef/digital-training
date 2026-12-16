@@ -96,3 +96,12 @@ button:focus-visible,a:focus-visible,summary:focus-visible,tr:focus-visible{outl
 @media(max-width:760px){.top .tabs{grid-template-columns:repeat(4,minmax(0,1fr))}.top .tab{padding:8px 3px;font-size:12px}.refund-card{padding:12px}}
 
 .date-block{margin:0 0 12px}.date-block>summary{width:max-content;padding:3px 4px;cursor:pointer;color:var(--blue);font-weight:650}.date-block.is-custom>summary{font-weight:750}.date-form{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:5px 0 2px}.date-form label{display:flex;align-items:center;gap:5px;color:var(--muted);font-size:12px;font-weight:650}.date-form .f{width:auto;min-width:0;max-width:100%;background:#fff}.date-error{flex-basis:100%;color:#b42318;font-size:12px}.date-form button:focus-visible,.date-block summary:focus-visible{outline:2px solid var(--blue);outline-offset:2px}@media(max-width:480px){.date-form label{flex:1 1 125px;min-width:0;display:grid}.date-form .f{width:100%}}
+
+/* Guide country traffic follows the overview date filter. */
+.guide-country-traffic{padding-bottom:22px;margin-bottom:20px;border-bottom:1px solid var(--line,#dbe5e6)}
+.guide-country-table-wrap{overflow-x:auto}
+.guide-country-table{width:100%;border-collapse:collapse;text-align:left;font-size:.9rem}
+.guide-country-table th,.guide-country-table td{padding:9px 10px;border-bottom:1px solid var(--line,#dbe5e6)}
+.guide-country-table th:last-child,.guide-country-table td:last-child,.guide-country-table th:nth-child(2),.guide-country-table td:nth-child(2){text-align:right;font-variant-numeric:tabular-nums}
+.guide-country-table thead th{white-space:nowrap}
+.guide-country-table td[colspan]{text-align:left}

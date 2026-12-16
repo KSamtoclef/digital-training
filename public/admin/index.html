@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0b2635">
 <meta name="robots" content="noindex,nofollow">
 <title>Digital Training Admin</title>
-<link rel="stylesheet" href="/admin/admin.css?v=dates12">
+<link rel="stylesheet" href="/admin/admin.css?v=country-traffic1">
 </head>
 <body>
 <header class="top">
@@ -46,6 +46,14 @@
       <p class="muted">Confirmed Selar payments: <a href="https://selar.com/v2/me/dashboard/sales/allsales">Selar Sales</a>. Payment totals here are from Paystack.</p>
       <div class="dashboard-grid">
       <div class="card" id="statsCard">
+        <section class="guide-country-traffic" aria-labelledby="guideCountryTitle">
+          <div class="rowhead"><h2 id="guideCountryTitle">Guide traffic by country</h2></div>
+          <p class="muted">Approximate visitors and Selar button clicks from the guide page for the selected dates. Country tracking starts with this update and does not show paid orders.</p>
+          <div class="guide-country-table-wrap"><table class="guide-country-table">
+            <thead><tr><th scope="col">Country</th><th scope="col">Visitors</th><th scope="col">Selar clicks</th></tr></thead>
+            <tbody id="guideCountryRows" aria-live="polite"><tr><td colspan="3">Loading…</td></tr></tbody>
+          </table></div>
+        </section>
         <div id="hourSection" class="hide">
           <div class="rowhead"><h2>Traffic by hour</h2></div>
           <div id="hourWrap" class="hide">
@@ -129,6 +137,6 @@
     <div class="foot" id="orderActions"></div>
   </div>
 </div>
-<script src="/admin/admin.js?v=selar-clicks1" defer></script>
+<script src="/admin/admin.js?v=country-traffic1" defer></script>
 </body>
 </html>

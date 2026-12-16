@@ -45,6 +45,7 @@ export const onRequestGet=async({request,env})=>{
       ps?q("SELECT COUNT(*) AS paid,COALESCE(SUM(amount_kobo),0) AS revenue_kobo FROM orders WHERE status='paid' AND COALESCE(paid_at,created_at)>=? AND COALESCE(paid_at,created_at)<?").bind(ps,pe).first():Promise.resolve(null)
     ]);
     const buyerEmails=await q("SELECT COUNT(DISTINCT buyer_email) AS b FROM orders WHERE status='paid' AND COALESCE(paid_at,created_at)>=? AND COALESCE(paid_at,created_at)<?").bind(s,e).first();
+    const countries = await q("SELECT country_bucket AS country,COUNT(DISTINCT CASE WHEN kind='view' THEN ip_hash END) AS visitors,SUM(CASE WHEN kind='selar_click' THEN 1 ELSE 0 END) AS selar_clicks FROM events WHERE slug='/' AND bot=0 AND kind IN ('view','selar_click') AND country_bucket IS NOT NULL AND ts>=? AND ts<? GROUP BY country_bucket").bind(s,e).all().then(r=>r.results||[]).catch(()=>null);
     const steps=await q("SELECT kind,COUNT(*) AS n FROM events WHERE bot=0 AND kind IN ('course_click','selar_click','checkout_open','checkout_submit','checkout_redirect','checkout_error','preview_view') AND ts>=? AND ts<? GROUP BY kind").bind(s,e).all();
     const paymentStatuses=await q(`SELECT COALESCE(c.provider_status,'unchecked') AS status,COUNT(*) AS n
       FROM orders o JOIN products p ON p.id=o.product_id
@@ -68,6 +69,7 @@ export const onRequestGet=async({request,env})=>{
       .map(d=>({d,visitors:dailyVis[d]?.visitors||0,views:dailyVis[d]?.views||0,
         started:dailyOrd[d]?.started||0,paid:dailyPaid[d]?.paid||0,revenue_kobo:dailyPaid[d]?.revenue_kobo||0}));
     return response({
+      guide_country_traffic:countries,
       range,...(custom?{from:custom.from,to:custom.to}:{}),recovery,pending_payment_statuses:paymentStatuses,
       totals:{
         visitors:ev?.visitors||0,views:ev?.views||0,online:online?.a||0,
