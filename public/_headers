@@ -2,3 +2,6 @@
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 /testimonials/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/telegram/starter-guide.pdf
+  X-Robots-Tag: noindex, noarchive
