@@ -11,6 +11,11 @@ export const onRequest = async (context) => {
     const status = method === 'GET' || method === 'HEAD' ? 301 : 308;
     return Response.redirect(url.toString(), status);
   }
+  if (url.hostname === 'voicefornigeria.com' && url.pathname === '/telegram/december-story.pdf' && ['GET','HEAD'].includes(context.request.method.toUpperCase())) {
+    const target = new URL('https://digital-training.pages.dev/free-guide');
+    target.search = url.search;
+    return Response.redirect(target.toString(), 302);
+  }
   if (url.hostname !== 'digital-training.pages.dev') return context.next();
   const method = context.request.method;
   if (url.pathname === pushFile && (method === 'GET' || method === 'HEAD')) {
