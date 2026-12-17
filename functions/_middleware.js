@@ -23,6 +23,14 @@ export const onRequest = async (context) => {
       },
     });
   }
+  if ((url.pathname === '/free-guide' || url.pathname === '/free-guide/') && (method === 'GET' || method === 'HEAD')) {
+    const pdf = new URL(url);
+    pdf.pathname = '/telegram/december-story.pdf';
+    const file = await context.env.ASSETS.fetch(new Request(pdf, context.request));
+    const headers = new Headers(file.headers);
+    headers.set('X-Robots-Tag','noindex');
+    return new Response(file.body,{status:file.status,statusText:file.statusText,headers});
+  }
   // Only this hostname's homepage shows the approved join-only page.
   // Serve the same asset without redirecting ad visitors or dropping query parameters.
   if (url.pathname === '/' && (method === 'GET' || method === 'HEAD')) {
