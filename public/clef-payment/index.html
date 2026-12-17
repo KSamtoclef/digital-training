@@ -19,6 +19,13 @@ button{margin-top:15px;width:100%;min-height:54px;border:0;border-radius:10px;ba
 .foot{border-top:1px solid #ecd8ce;margin-top:19px;padding-top:13px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;color:#654b46;font-size:.8rem}.foot span{display:inline-flex;gap:6px;align-items:center}.foot a{color:#812438;text-underline-offset:2px}.foot svg{width:13px;height:13px}
 @media(max-width:345px){.order{grid-template-columns:1fr auto}.cover{display:none}}
 </style>
+<script>
+(function(w,d){if(location.hostname!=='digital-training.pages.dev'||w.oaiq)return;
+ var q=function(){q.q.push(arguments)};q.q=[];w.oaiq=q;
+ var js=d.createElement('script');js.async=true;js.src='https://bzrcdn.openai.com/sdk/oaiq.min.js';(d.head||d.documentElement).appendChild(js);
+ q('init',{pixelId:'3xTiLwN2hmsy2M7Ct2dHJv'});
+})(window,document);
+</script>
 </head>
 <body>
 <main>
@@ -26,15 +33,15 @@ button{margin-top:15px;width:100%;min-height:54px;border:0;border-radius:10px;ba
 <h1>Complete your order</h1>
 <div class="order">
 <img class="cover" src="/img/ai-marketing-cover-digital-training.webp" alt="" width="46" height="58">
-<div><div class="product">AI Digital Marketing Guide</div><div class="type">PDF · December offer</div></div>
-<span class="price">₦1,500</span>
+<div><div class="product">AI Digital Marketing Guide</div><div class="type">PDF + Smartphone Ebook Creation video course</div></div>
+<span class="price">₦2,000</span>
 </div>
 <form id="checkout" method="post">
 <label for="email">Email address</label>
 <input id="email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" placeholder="you@example.com" required aria-describedby="delivery error">
-<p class="hint" id="delivery">Your guide will be sent to this email after payment.</p>
+<p class="hint" id="delivery">Your guide and bonus course links will be sent to this email after payment.</p>
 <p class="status" id="error" role="alert" aria-live="polite"></p>
-<button id="pay" type="submit" disabled>Confirm &amp; pay ₦1,500</button>
+<button id="pay" type="submit" disabled>Confirm &amp; pay ₦2,000</button>
 <noscript><p class="status">Enable JavaScript to open Paystack Checkout.</p></noscript>
 </form>
 <div class="foot">
@@ -45,14 +52,15 @@ button{margin-top:15px;width:100%;min-height:54px;border:0;border-radius:10px;ba
 <script>
 'use strict';
 const form=document.querySelector('#checkout'), btn=document.querySelector('#pay'), error=document.querySelector('#error');
-const idle='Confirm & pay ₦1,500';
+let checkoutMeasured=false;
+const idle='Confirm & pay ₦2,000';
 const expiry=Date.parse('2027-01-01T00:00:00+01:00');
 function track(kind,more={}){
   fetch('/api/track',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({p:'/payment',kind,...more}),keepalive:true}).catch(()=>{});
 }
 function restore(){
   const ended=Date.now()>=expiry;btn.disabled=ended;btn.textContent=ended?'December offer ended':idle;
-  if(ended)error.textContent='The ₦1,500 December offer has ended.';
+  if(ended)error.textContent='The ₦2,000 December offer has ended.';
 }
 track('view');restore();
 form.elements.email.addEventListener('input',()=>track('checkout_open'),{once:true});
@@ -66,11 +74,15 @@ form.addEventListener('submit',async(e)=>{
   let timer;
   try{
     const email=form.elements.email.value.trim();
+    if(!checkoutMeasured&&typeof window.oaiq==='function'){
+      checkoutMeasured=true;
+      window.oaiq('measure','checkout_started',{type:'contents',amount:200000,currency:'NGN',contents:[{id:'ai-digital-marketing-guide',name:'AI Digital Marketing Guide',quantity:1,amount:200000,currency:'NGN'}]});
+    }
     const controller=new AbortController();
     timer=setTimeout(()=>controller.abort(),25000);
-    const r=await fetch('/api/checkout',{method:'POST',signal:controller.signal,headers:{'content-type':'application/json'},body:JSON.stringify({slug:'ai-digital-marketing-guide',email,expected_amount_kobo:150000,checkout_context:'clef-free-guide',recovery_policy:'v3',reminder_opt_in:false})});
+    const r=await fetch('/api/checkout',{method:'POST',signal:controller.signal,headers:{'content-type':'application/json'},body:JSON.stringify({slug:'ai-digital-marketing-guide',email,expected_amount_kobo:200000,checkout_context:'clef-free-guide',recovery_policy:'v3',reminder_opt_in:false})});
     const d=await r.json();
-    if(!r.ok||d.amount_kobo!==150000||!/^https:\/\/checkout\.paystack\.com\/[A-Za-z0-9_/?&=%-]+$/.test(d.checkout_url||''))throw Error(d.message||'Could not open Paystack. If you were charged, check your receipt before trying again.');
+    if(!r.ok||d.amount_kobo!==200000||!/^https:\/\/checkout\.paystack\.com\/[A-Za-z0-9_/?&=%-]+$/.test(d.checkout_url||''))throw Error(d.message||'Could not open Paystack. If you were charged, check your receipt before trying again.');
     track('checkout_redirect',{elapsed_ms:Math.round(performance.now()-started)});go=true;location.assign(d.checkout_url);
   }catch(e){track('checkout_error',{elapsed_ms:Math.round(performance.now()-started)});error.textContent=e.name==='AbortError'?'Paystack took too long. If you were charged, check your receipt before trying again.':e.message}
   finally{clearTimeout(timer);if(!go)restore()}

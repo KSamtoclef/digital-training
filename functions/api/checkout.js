@@ -72,7 +72,7 @@ export const onRequestPost = async ({ request, env }) => {
   if((expected!==undefined&&Number(expected)!==amountKobo)||((expiredOffer||item.slug===DECEMBER_VIDEO_SLUG)&&expected===undefined)){
     return response({error:'price_changed',amount_kobo:amountKobo,message:'The course price has changed. Review the updated amount before continuing.'},409);
   }
-  const ref=clefDirect?'dtg-c1ef'+randomToken(13):'dtg-'+randomToken(15);
+  const ref=clefDirect?'dtg-c1e2'+randomToken(13):'dtg-'+randomToken(15);
   try {
     await env.DB.prepare(
       "INSERT INTO orders(reference,product_id,buyer_email,amount_kobo,currency,status) VALUES(?,?,?,?,?,'pending')"

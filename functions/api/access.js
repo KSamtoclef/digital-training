@@ -1,4 +1,4 @@
-import {response,verifyAndFulfill,deliveryUrlFor,mentorshipTarget,dispatchPurchaseEmail,isTelegramUrl} from '../../lib/academy.js';
+import {response,verifyAndFulfill,deliveryUrlFor,mentorshipTarget,dispatchPurchaseEmail,isTelegramUrl,clefBonusUrlFor} from '../../lib/academy.js';
 // Instant post-payment handoff. The buyer's unguessable order reference is
 // re-verified against Paystack server-side before any resource URL is returned.
 async function paidChannelLink(env){
@@ -31,6 +31,7 @@ export const onRequestGet=async({request,env,waitUntil})=>{
       redirect_ready:true,
       product:{slug:item.slug,name:item.name,type:item.type,amount_kobo:Number(item.amount_kobo)||0,...(new URL(request.url).hostname==='digital-training.pages.dev'&&item.slug==='december-ai-video'?{currency:item.currency,provider_mode:result.provider_mode}:{})},
       redirect_url:url,
+      ...(clefBonusUrlFor(item,ref)?{bonus_url:clefBonusUrlFor(item,ref)}:{}),
       telegram_channel_url
     });
   }catch{

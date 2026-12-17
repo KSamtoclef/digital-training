@@ -14,7 +14,7 @@ test('checkout entry serves the dedicated form only before Paystack returns',asy
   assert.equal(await result.text(),'original callback');
  }
 });
-test('the server charges 150000 kobo only for this offer and keeps the existing callback',async(t)=>{
+test('the server charges 200000 kobo only for this offer and keeps the existing callback',async(t)=>{
  t.mock.method(Date,'now',()=>Date.parse('2026-12-17T03:00:00Z'));
  const orders=[],provider=[];
  t.mock.method(globalThis,'fetch',async(url,init)=>{
@@ -23,7 +23,7 @@ test('the server charges 150000 kobo only for this offer and keeps the existing 
  });
  const env={DB:{prepare(sql){return{bind(...args){return{first:async()=>guide,run:async()=>{if(sql.startsWith('INSERT INTO orders'))orders.push(args)}}}}}},
   PAYSTACK_MODE:'live',PAYSTACK_SECRET_KEY:'sk_live_mock',LIVE_PAYMENTS_APPROVED:'true',CHECKOUT_ENABLED:'true',COURSE_DELIVERY_READY:'true',RESEND_API_KEY:'mock',EMAIL_FROM:'checkout@example.com'};
- const post=(over={}, origin=host)=>onRequestPost({request:new Request(host+'/api/checkout',{method:'POST',headers:{'origin':origin,'content-type':'application/json'},body:JSON.stringify({slug:guide.slug,email:'test@example.com',checkout_context:'clef-free-guide',expected_amount_kobo:150000,...over})}),env});
+ const post=(over={}, origin=host)=>onRequestPost({request:new Request(host+'/api/checkout',{method:'POST',headers:{'origin':origin,'content-type':'application/json'},body:JSON.stringify({slug:guide.slug,email:'test@example.com',checkout_context:'clef-free-guide',expected_amount_kobo:200000,...over})}),env});
  assert.equal((await post({expected_amount_kobo:1})).status,400);
  assert.equal((await post({slug:'youtube-automation'})).status,400);
  assert.equal((await post({},'https://voicefornigeria.com')).status,400);
@@ -31,8 +31,8 @@ test('the server charges 150000 kobo only for this offer and keeps the existing 
  const ok=await post();
  assert.equal(ok.status,200);
  assert.equal(provider[0].callback_url,host+'/payment');
- assert.match(provider[0].reference,/^dtg-c1ef[a-f0-9]{26}$/);
- assert.equal(provider[0].amount,150000);assert.equal(orders[0][3],150000);
+ assert.match(provider[0].reference,/^dtg-c1e2[a-f0-9]{26}$/);
+ assert.equal(provider[0].amount,200000);assert.equal(orders[0][3],200000);
  assert.equal((await post({checkout_context:undefined,expected_amount_kobo:200000})).status,200);
  assert.equal(provider[1].amount,200000);
 });
@@ -47,4 +47,32 @@ test('historical Clef checkout references remain recognizable',async()=>{
   assert.equal(isClefDirectPayment({...guide,amount_kobo:250000},ref),true);
   assert.equal(isClefDirectPayment({...guide,amount_kobo:150000},ref),true);
   assert.equal(isClefDirectPayment({...guide,amount_kobo:200000},ref),false);
+});
+test('the bonus is only for the new paid guide offer, with no retroactive entitlement',async(t)=>{
+  const {clefBonusUrlFor,dispatchPurchaseEmail}=await import('../lib/academy.js');
+  const ref='dtg-c1e2'+'f'.repeat(26);
+  const old='dtg-c1ef'+'a'.repeat(26);
+  const item={...guide,amount_kobo:200000};
+  const url=clefBonusUrlFor(item,ref);
+  assert.match(url,/^https:\/\/drive\.google\.com\/drive\/folders\//);
+  assert.equal(clefBonusUrlFor(item,old),null);
+  assert.equal(clefBonusUrlFor({...item,amount_kobo:150000},ref),null);
+  assert.equal(clefBonusUrlFor({...item,slug:'youtube-automation'},ref),null);
+  const mail=[];
+  t.mock.method(globalThis,'fetch',async(u,init)=>{
+    assert.equal(u,'https://api.resend.com/emails');
+    mail.push(JSON.parse(init.body));
+    return Response.json({id:'mail-mock'});
+  });
+  let paid=false;
+  const env={EMAIL_FROM:'guide@example.com',RESEND_API_KEY:'mock',DB:{prepare(sql){return{
+    bind(){return {first:async()=>{assert.match(sql,/o.status='paid'/);return paid?{...item,id:'mock-outbox-id',recipient:'buyer@example.com',status:'pending'}:null;},run:async()=>({})}}
+  }}}};
+  await dispatchPurchaseEmail(env,ref);
+  assert.equal(mail.length,0);
+  paid=true;
+  await dispatchPurchaseEmail(env,ref);
+  assert.equal(mail.length,1);
+  assert(mail[0].html.includes(url));
+  assert(mail[0].html.includes(guide.resource_url));
 });

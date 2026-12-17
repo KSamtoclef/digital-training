@@ -780,6 +780,7 @@ html.guide-local-checkout .dt-chicago .jg-total[data-guide-local-label]{display:
 <p id="paymentDescription" style="color:var(--muted)">Do not close this page.</p>
 <div class="access-loader" id="accessLoader"></div>
 <a class="btn wide hide" id="paymentAccess" href="#" rel="noopener">Open my purchase</a>
+<a class="btn wide hide" id="paymentBonus" href="#" target="_blank" rel="noopener noreferrer" style="margin-top:10px">Open Smartphone Ebook Creation</a>
 <a class="btn ghost wide hide" id="paymentTelegram" href="#" rel="noopener" style="margin-top:10px">Join our Telegram channel</a>
 <a class="btn wide hide" id="paymentFinish" href="#" style="margin-top:10px">Continue payment</a>
 <button class="btn ghost wide" id="paymentRetry" style="margin-top:10px" onclick="verifyPayment()">Check Again</button>
@@ -1116,7 +1117,7 @@ async function verifyPayment(automatic=false){
   paymentCheckInFlight=true;
   document.getElementById('paymentFinish')?.classList.add('hide');
   title.textContent='Verifying payment…';desc.textContent='We are checking your transaction directly with Paystack.';
-  loader.style.display='block';cta.classList.add('hide');
+  loader.style.display='block';cta.classList.add('hide');document.getElementById('paymentBonus')?.classList.add('hide');
   const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),18000);
   try{
     const r=await fetch('/api/access?reference='+encodeURIComponent(ref),{cache:'no-store',signal:controller.signal});
@@ -1140,6 +1141,10 @@ async function verifyPayment(automatic=false){
         desc.textContent=data.product.type==='ebook'?'Your guide is ready. Open the PDF below or check your email for the access link.':'Your course is ready. Open it below or return through My Learning anytime.';
         cta.textContent=data.product.type==='ebook'?'Open my PDF guide':'Open my course';
         cta.href=data.redirect_url;cta.target='_blank';cta.rel='noopener noreferrer';
+        const bonusButton=document.getElementById('paymentBonus');
+        if(bonusButton&&/^https:\/\/drive\.google\.com\/drive\/folders\/[A-Za-z0-9_-]+$/.test(data.bonus_url||'')){
+          bonusButton.href=data.bonus_url;bonusButton.classList.remove('hide');desc.textContent='Your guide and bonus course are ready. Open them below or check your email for the links.';
+        }
       }
     }else if(data.status==='paid'){
       loader.style.display='none';
