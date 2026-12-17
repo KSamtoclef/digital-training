@@ -29,11 +29,12 @@ export const onRequest = async (context) => {
     });
   }
   if ((url.pathname === '/free-guide' || url.pathname === '/free-guide/') && (method === 'GET' || method === 'HEAD')) {
-    const pdf = new URL(url);
-    pdf.pathname = '/telegram/december-story.pdf';
-    const file = await context.env.ASSETS.fetch(new Request(pdf, context.request));
+    const reader = new URL(url);
+    reader.pathname = '/guide-reader/';
+    const file = await context.env.ASSETS.fetch(new Request(reader, context.request));
     const headers = new Headers(file.headers);
     headers.set('X-Robots-Tag','noindex');
+    headers.set('Cache-Control','no-store');
     return new Response(file.body,{status:file.status,statusText:file.statusText,headers});
   }
   // A bare /payment is checkout. Paystack callbacks and older recovery links still use the receipt page.
