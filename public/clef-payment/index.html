@@ -63,14 +63,17 @@ form.addEventListener('submit',async(e)=>{
   if(Date.now()>=expiry){restore();return}
   const started=performance.now();track('checkout_submit');btn.disabled=true;btn.textContent='Opening Paystack…';error.textContent='';
   let go=false;
+  let timer;
   try{
     const email=form.elements.email.value.trim();
-    const r=await fetch('/api/checkout',{method:'POST',signal:AbortSignal.timeout(25000),headers:{'content-type':'application/json'},body:JSON.stringify({slug:'ai-digital-marketing-guide',email,expected_amount_kobo:250000,checkout_context:'clef-free-guide',recovery_policy:'v3',reminder_opt_in:false})});
+    const controller=new AbortController();
+    timer=setTimeout(()=>controller.abort(),25000);
+    const r=await fetch('/api/checkout',{method:'POST',signal:controller.signal,headers:{'content-type':'application/json'},body:JSON.stringify({slug:'ai-digital-marketing-guide',email,expected_amount_kobo:250000,checkout_context:'clef-free-guide',recovery_policy:'v3',reminder_opt_in:false})});
     const d=await r.json();
     if(!r.ok||d.amount_kobo!==250000||!/^https:\/\/checkout\.paystack\.com\/[A-Za-z0-9_/?&=%-]+$/.test(d.checkout_url||''))throw Error(d.message||'Could not open Paystack. If you were charged, check your receipt before trying again.');
     track('checkout_redirect',{elapsed_ms:Math.round(performance.now()-started)});go=true;location.assign(d.checkout_url);
-  }catch(e){track('checkout_error',{elapsed_ms:Math.round(performance.now()-started)});error.textContent=e.name==='TimeoutError'?'Paystack took too long. If you were charged, check your receipt before trying again.':e.message}
-  finally{if(!go)restore()}
+  }catch(e){track('checkout_error',{elapsed_ms:Math.round(performance.now()-started)});error.textContent=e.name==='AbortError'?'Paystack took too long. If you were charged, check your receipt before trying again.':e.message}
+  finally{clearTimeout(timer);if(!go)restore()}
 });
 </script>
 </body>
