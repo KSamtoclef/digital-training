@@ -47,6 +47,14 @@ export const onRequestGet=async({request,env})=>{
     const buyerEmails=await q("SELECT COUNT(DISTINCT buyer_email) AS b FROM orders WHERE status='paid' AND COALESCE(paid_at,created_at)>=? AND COALESCE(paid_at,created_at)<?").bind(s,e).first();
     const countries = await q("SELECT country_bucket AS country,COUNT(DISTINCT CASE WHEN kind='view' THEN ip_hash END) AS visitors,SUM(CASE WHEN kind='selar_click' THEN 1 ELSE 0 END) AS selar_clicks FROM events WHERE slug='/' AND bot=0 AND kind IN ('view','selar_click') AND country_bucket IS NOT NULL AND ts>=? AND ts<? GROUP BY country_bucket").bind(s,e).all().then(r=>r.results||[]).catch(()=>null);
     const steps=await q("SELECT kind,COUNT(*) AS n FROM events WHERE bot=0 AND kind IN ('course_click','selar_click','checkout_open','checkout_submit','checkout_redirect','checkout_error','preview_view') AND ts>=? AND ts<? GROUP BY kind").bind(s,e).all();
+    const clefCheckout=await (async()=>{try{
+      const [flow,orders]=await Promise.all([
+        q("SELECT slug,kind,COUNT(*) AS n FROM events WHERE bot=0 AND slug IN ('/payment','/telegram-funnel') AND ts>=? AND ts<? GROUP BY slug,kind").bind(s,e).all(),
+        q("SELECT COUNT(CASE WHEN o.created_at>=? AND o.created_at<? THEN 1 END) AS orders,SUM(CASE WHEN o.created_at>=? AND o.created_at<? AND o.status='pending' THEN 1 ELSE 0 END) AS pending,SUM(CASE WHEN o.status='paid' AND COALESCE(o.paid_at,o.created_at)>=? AND COALESCE(o.paid_at,o.created_at)<? THEN 1 ELSE 0 END) AS paid,COALESCE(SUM(CASE WHEN o.status='paid' AND COALESCE(o.paid_at,o.created_at)>=? AND COALESCE(o.paid_at,o.created_at)<? THEN o.amount_kobo ELSE 0 END),0) AS revenue_kobo FROM orders o JOIN products p ON p.id=o.product_id WHERE p.slug='ai-digital-marketing-guide' AND o.amount_kobo=250000 AND o.reference LIKE 'dtg-c1ef%'").bind(s,e,s,e,s,e,s,e).first()
+      ]);
+      const counts=Object.fromEntries((flow.results||[]).map(v=>[v.slug+':'+v.kind,Number(v.n)||0]));
+      return {landing_views:counts['/telegram-funnel:view']||0,telegram_clicks:counts['/telegram-funnel:course_click']||0,payment_views:counts['/payment:view']||0,form_starts:counts['/payment:checkout_open']||0,submits:counts['/payment:checkout_submit']||0,paystack_opened:counts['/payment:checkout_redirect']||0,orders:orders?.orders||0,pending:orders?.pending||0,paid:orders?.paid||0,revenue_kobo:orders?.revenue_kobo||0};
+    }catch{return null}})();
     const paymentStatuses=await q(`SELECT COALESCE(c.provider_status,'unchecked') AS status,COUNT(*) AS n
       FROM orders o JOIN products p ON p.id=o.product_id
       LEFT JOIN payment_provider_checks c ON c.reference=o.reference
@@ -69,7 +77,7 @@ export const onRequestGet=async({request,env})=>{
       .map(d=>({d,visitors:dailyVis[d]?.visitors||0,views:dailyVis[d]?.views||0,
         started:dailyOrd[d]?.started||0,paid:dailyPaid[d]?.paid||0,revenue_kobo:dailyPaid[d]?.revenue_kobo||0}));
     return response({
-      guide_country_traffic:countries,
+      guide_country_traffic:countries,clef_direct_checkout:clefCheckout,
       range,...(custom?{from:custom.from,to:custom.to}:{}),recovery,pending_payment_statuses:paymentStatuses,
       totals:{
         visitors:ev?.visitors||0,views:ev?.views||0,online:online?.a||0,

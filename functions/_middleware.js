@@ -36,6 +36,17 @@ export const onRequest = async (context) => {
     headers.set('X-Robots-Tag','noindex');
     return new Response(file.body,{status:file.status,statusText:file.statusText,headers});
   }
+  // A bare /payment is checkout. Paystack callbacks and older recovery links still use the receipt page.
+  if ((url.pathname === '/payment' || url.pathname === '/payment/') && (method === 'GET' || method === 'HEAD') &&
+      !['reference','trxref','resume'].some(key=>url.searchParams.has(key))) {
+    const payment = new URL(url);
+    payment.pathname = '/clef-payment/';
+    const page = await context.env.ASSETS.fetch(new Request(payment, context.request));
+    const headers = new Headers(page.headers);
+    headers.set('Cache-Control','no-store');
+    headers.set('X-Robots-Tag','noindex');
+    return new Response(page.body,{status:page.status,statusText:page.statusText,headers});
+  }
   // Only this hostname's homepage shows the approved join-only page.
   // Serve the same asset without redirecting ad visitors or dropping query parameters.
   if (url.pathname === '/' && (method === 'GET' || method === 'HEAD')) {

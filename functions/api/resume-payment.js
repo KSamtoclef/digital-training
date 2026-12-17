@@ -1,4 +1,4 @@
-import {response,emailAddress,sameOrigin,paystack,effectiveCoursePrice} from '../../lib/academy.js';
+import {response,emailAddress,sameOrigin,paystack,effectiveCoursePrice,isClefDirectPayment} from '../../lib/academy.js';
 
 // Require the checkout reference AND the original email. Never expose buyer details.
 export const onRequestPost=async({request,env})=>{
@@ -32,10 +32,10 @@ export const onRequestPost=async({request,env})=>{
     // Never resume the old offer at a different price or initialize a second charge while payment is processing.
     if(['pending','processing','queued'].includes(d.status))return response({status:'processing'});
     if(d.status==='ongoing'){
-      if(o.amount_kobo===effectiveCoursePrice(o)&&/^https:\/\/checkout\.paystack\.com\//.test(o.checkout_url||''))return response({status:'resume',checkout_url:o.checkout_url});
+      if((isClefDirectPayment(o,ref)||o.amount_kobo===effectiveCoursePrice(o))&&/^https:\/\/checkout\.paystack\.com\//.test(o.checkout_url||''))return response({status:'resume',checkout_url:o.checkout_url});
       return response({status:'processing'});
     }
-    if(['abandoned','failed'].includes(d.status))return response({status:'retry',slug:o.slug});
+    if(['abandoned','failed'].includes(d.status))return response({status:'retry',slug:o.slug,...(isClefDirectPayment(o,ref)?{retry_path:'/payment'}:{})});
     return response({status:'support'});
   }catch{return response({status:'verification_pending',message:'We could not check your existing payment. Please try again or contact support.'},503)}
 };

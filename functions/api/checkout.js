@@ -1,4 +1,4 @@
-import { response,emailAddress,sameOrigin,ready,paystack,randomToken,deliveryUrlFor,mentorshipTarget,effectiveCoursePrice,COURSE_OFFER_END,GUIDE_OFFER_END,DECEMBER_VIDEO_SLUG,isDecemberVideoResource } from '../../lib/academy.js';
+import { response,emailAddress,sameOrigin,ready,paystack,randomToken,deliveryUrlFor,mentorshipTarget,effectiveCoursePrice,COURSE_OFFER_END,GUIDE_OFFER_END,DECEMBER_VIDEO_SLUG,isDecemberVideoResource,CLEF_DIRECT_PAYMENT_KOBO } from '../../lib/academy.js';
 
 // Only store fixed diagnostic categories; never store or display raw provider messages.
 export function classifyCheckoutError(e){
@@ -31,6 +31,8 @@ export const onRequestPost = async ({ request, env }) => {
   const email=emailAddress(body?.email);
   const slug=typeof body?.slug==='string'?body.slug.trim():'';
   if(!email || !/^[a-z0-9-]{3,80}$/.test(slug))return response({error:'invalid_details'},400);
+  const clefDirect=body?.checkout_context==='clef-free-guide';
+  if(clefDirect && (new URL(request.url).origin!=='https://digital-training.pages.dev'||request.headers.get('origin')!=='https://digital-training.pages.dev'||slug!=='ai-digital-marketing-guide'||body.expected_amount_kobo!==CLEF_DIRECT_PAYMENT_KOBO))return response({error:'invalid_offer'},400);
   if(env.PAYSTACK_MODE==='test' && (!env.QA_ALLOWED_EMAIL || email!==emailAddress(env.QA_ALLOWED_EMAIL))){
     return response({error:'test_checkout_restricted'},403);
   }
@@ -54,7 +56,9 @@ export const onRequestPost = async ({ request, env }) => {
     return response({error:'delivery_not_ready',message:'Email delivery is being configured.'},503);
   }
   const pricingNow=Date.now();
-  let amountKobo=effectiveCoursePrice(item,pricingNow);
+  if(clefDirect&&pricingNow>=GUIDE_OFFER_END)return response({error:'offer_ended',message:'The December offer has ended.'},409);
+  if(clefDirect&&(item.type!=='ebook'||item.currency!=='NGN'))return response({error:'product_unavailable'},404);
+  let amountKobo=clefDirect?CLEF_DIRECT_PAYMENT_KOBO:effectiveCoursePrice(item,pricingNow);
   if(item.slug!==DECEMBER_VIDEO_SLUG&&item.slug!=='ai-digital-marketing-guide'&&item.slug!=='youtube-automation'&&item.slug!=='youtube-automation-mentorship')try{
     const sr=await env.DB.prepare("SELECT key,value FROM site_settings WHERE key IN ('bf_start','bf_end','bf_price_kobo')").all();
     const s2={};for(const r of (sr.results||[]))s2[r.key]=String(r.value||'').trim();
@@ -68,7 +72,7 @@ export const onRequestPost = async ({ request, env }) => {
   if((expected!==undefined&&Number(expected)!==amountKobo)||((expiredOffer||item.slug===DECEMBER_VIDEO_SLUG)&&expected===undefined)){
     return response({error:'price_changed',amount_kobo:amountKobo,message:'The course price has changed. Review the updated amount before continuing.'},409);
   }
-  const ref='dtg-'+randomToken(15);
+  const ref=clefDirect?'dtg-c1ef'+randomToken(13):'dtg-'+randomToken(15);
   try {
     await env.DB.prepare(
       "INSERT INTO orders(reference,product_id,buyer_email,amount_kobo,currency,status) VALUES(?,?,?,?,?,'pending')"
@@ -83,7 +87,7 @@ export const onRequestPost = async ({ request, env }) => {
         reference:ref,
         // Keep the buyer on the site where their first-party attribution cookies were set.
         callback_url:new URL('/payment',request.url).href,
-        metadata:{course_slug:item.slug,brand:item.slug==='creator-bundle'?'Clevdata':'Digital Training'}
+        metadata:{course_slug:item.slug,brand:item.slug==='creator-bundle'?'Clevdata':'Digital Training',...(clefDirect?{checkout_context:'clef-free-guide'}:{})}
       })
     });
     if(!/^https:\/\/checkout\.paystack\.com\//.test(pay?.authorization_url||'')){

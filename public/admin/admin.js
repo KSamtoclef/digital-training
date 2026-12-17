@@ -191,6 +191,12 @@ function renderGuideCountries(rows){
 function renderStats(d){
   renderGuideCountries(d.guide_country_traffic);
   const t=d.totals||{};
+  const clef=d.clef_direct_checkout;
+  const clefNode=$('clefCheckout');
+  if(clefNode){
+    if(!clef){clefNode.replaceChildren(make('span','Tracking unavailable.'))}
+    else clefNode.replaceChildren(...[['Landing views','landing_views'],['Telegram clicks','telegram_clicks'],['Checkout views','payment_views'],['Started form','form_starts'],['Submitted','submits'],['Paystack opened','paystack_opened'],['Orders started','orders'],['Pending','pending'],['Paid','paid']].map(([label,key])=>{const node=make('div',undefined,'activity-metric');node.append(make('strong',String(clef[key]||0)),make('span',label));return node;}));
+  }
   const steps=d.checkout_steps||{};
   $('checkoutSteps').replaceChildren(...[['Course clicks','course_click'],['Opened','checkout_open'],['Submitted','checkout_submit'],['Payment opened','checkout_redirect'],['Errors','checkout_error'],['Previews','preview_view']].map(([label,key])=>{const node=make('div',undefined,'activity-metric');node.append(make('span',label),make('b',String(steps[key]||0)));return node}));
   const statuses = d.pending_payment_statuses;
