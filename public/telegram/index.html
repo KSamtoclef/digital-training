@@ -35,21 +35,16 @@ footer{color:var(--body);padding:17px 0;text-align:center;font-size:.77rem;backg
 <main>
 <section class="hero" aria-labelledby="headline"><div class="wrap">
 <span class="badge">Free PDF on Telegram</span>
-<h1 id="headline">Create your first <em>digital product with AI.</em></h1>
-<p class="lede">In the free guide, I share how I got started, what I sold, and one step you can try today.</p>
-<a class="cta" data-telegram-join href="https://t.me/clefdigital1">Join Telegram &amp; Get the Free Guide <span aria-hidden="true">→</span></a>
+<h1 id="headline">Join Clef Digital <em>on Telegram.</em></h1>
+<p class="lede">Get your free AI digital marketing guide when you join.</p>
+<a class="cta" data-telegram-join href="https://t.me/clefdigital1">Join Telegram <span aria-hidden="true">→</span></a>
 <p class="small">Tap <strong>Join</strong> in Telegram, then open the free PDF from the welcome message.</p>
-<p class="small" id="paid-price">The starter PDF is free. The optional full guide is ₦2,500 through 31 December.</p>
 </div></section>
 </main>
 <footer>Clef Digital · Digital Training</footer>
 <script>
 (function(){
   const path='/telegram-funnel';
-  if(Date.now()>=Date.parse('2027-01-01T00:00:00+01:00')){
-    const price=document.querySelector('#paid-price');
-    if(price)price.textContent='The starter PDF is free. The December offer for the full guide has ended.';
-  }
   const track=(kind)=>fetch('/api/track',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({p:path,kind}),keepalive:true}).catch(()=>{});
   track('view');
   document.querySelectorAll('[data-telegram-join]').forEach(el=>el.addEventListener('click',()=>track('course_click')));
