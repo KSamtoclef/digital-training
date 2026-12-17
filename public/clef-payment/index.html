@@ -27,14 +27,14 @@ button{margin-top:15px;width:100%;min-height:54px;border:0;border-radius:10px;ba
 <div class="order">
 <img class="cover" src="/img/ai-marketing-cover-digital-training.webp" alt="" width="46" height="58">
 <div><div class="product">AI Digital Marketing Guide</div><div class="type">PDF · December offer</div></div>
-<span class="price">₦2,500</span>
+<span class="price">₦1,500</span>
 </div>
 <form id="checkout" method="post">
 <label for="email">Email address</label>
 <input id="email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" placeholder="you@example.com" required aria-describedby="delivery error">
 <p class="hint" id="delivery">Your guide will be sent to this email after payment.</p>
 <p class="status" id="error" role="alert" aria-live="polite"></p>
-<button id="pay" type="submit" disabled>Confirm &amp; pay ₦2,500</button>
+<button id="pay" type="submit" disabled>Confirm &amp; pay ₦1,500</button>
 <noscript><p class="status">Enable JavaScript to open Paystack Checkout.</p></noscript>
 </form>
 <div class="foot">
@@ -45,14 +45,14 @@ button{margin-top:15px;width:100%;min-height:54px;border:0;border-radius:10px;ba
 <script>
 'use strict';
 const form=document.querySelector('#checkout'), btn=document.querySelector('#pay'), error=document.querySelector('#error');
-const idle='Confirm & pay ₦2,500';
+const idle='Confirm & pay ₦1,500';
 const expiry=Date.parse('2027-01-01T00:00:00+01:00');
 function track(kind,more={}){
   fetch('/api/track',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({p:'/payment',kind,...more}),keepalive:true}).catch(()=>{});
 }
 function restore(){
   const ended=Date.now()>=expiry;btn.disabled=ended;btn.textContent=ended?'December offer ended':idle;
-  if(ended)error.textContent='The ₦2,500 December offer has ended.';
+  if(ended)error.textContent='The ₦1,500 December offer has ended.';
 }
 track('view');restore();
 form.elements.email.addEventListener('input',()=>track('checkout_open'),{once:true});
@@ -68,9 +68,9 @@ form.addEventListener('submit',async(e)=>{
     const email=form.elements.email.value.trim();
     const controller=new AbortController();
     timer=setTimeout(()=>controller.abort(),25000);
-    const r=await fetch('/api/checkout',{method:'POST',signal:controller.signal,headers:{'content-type':'application/json'},body:JSON.stringify({slug:'ai-digital-marketing-guide',email,expected_amount_kobo:250000,checkout_context:'clef-free-guide',recovery_policy:'v3',reminder_opt_in:false})});
+    const r=await fetch('/api/checkout',{method:'POST',signal:controller.signal,headers:{'content-type':'application/json'},body:JSON.stringify({slug:'ai-digital-marketing-guide',email,expected_amount_kobo:150000,checkout_context:'clef-free-guide',recovery_policy:'v3',reminder_opt_in:false})});
     const d=await r.json();
-    if(!r.ok||d.amount_kobo!==250000||!/^https:\/\/checkout\.paystack\.com\/[A-Za-z0-9_/?&=%-]+$/.test(d.checkout_url||''))throw Error(d.message||'Could not open Paystack. If you were charged, check your receipt before trying again.');
+    if(!r.ok||d.amount_kobo!==150000||!/^https:\/\/checkout\.paystack\.com\/[A-Za-z0-9_/?&=%-]+$/.test(d.checkout_url||''))throw Error(d.message||'Could not open Paystack. If you were charged, check your receipt before trying again.');
     track('checkout_redirect',{elapsed_ms:Math.round(performance.now()-started)});go=true;location.assign(d.checkout_url);
   }catch(e){track('checkout_error',{elapsed_ms:Math.round(performance.now()-started)});error.textContent=e.name==='AbortError'?'Paystack took too long. If you were charged, check your receipt before trying again.':e.message}
   finally{clearTimeout(timer);if(!go)restore()}

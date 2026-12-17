@@ -48,11 +48,11 @@ export const onRequest = async (context) => {
     headers.set('X-Robots-Tag','noindex');
     return new Response(page.body,{status:page.status,statusText:page.statusText,headers});
   }
-  // Only this hostname's homepage shows the approved join-only page.
+  // Only the Pages hostname switches to the direct sales page.
   // Serve the same asset without redirecting ad visitors or dropping query parameters.
   if (url.pathname === '/' && (method === 'GET' || method === 'HEAD')) {
     const landing = new URL(context.request.url);
-    landing.pathname = '/telegram/';
+    landing.pathname = '/buy/';
     return context.env.ASSETS.fetch(new Request(landing, context.request));
   }
 
