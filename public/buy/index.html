@@ -39,6 +39,12 @@ footer{color:var(--body);padding:17px 0;text-align:center;font-size:.77rem;backg
 .deal-clock{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(4px,1.4vw,10px)}.deal-clock>div{background:#fffdf9;border:1px solid #ead3c6;border-radius:10px;overflow:hidden}.deal-clock b{font-size:clamp(1.25rem,6vw,2.1rem);line-height:1.14;padding:7px 2px;display:block;color:#6c2117;font-variant-numeric:tabular-nums}.deal-clock span{display:block;background:#f7e8df;color:#694032;padding:4px 0;font-size:clamp(.57rem,2.1vw,.71rem);font-weight:800;letter-spacing:.02em}.deal .deadline{margin:10px 0 14px}.deal .cta{width:100%;max-width:none}.deal .small{margin-top:9px}[hidden]{display:none!important}
 .story-steps{max-width:780px;margin:0 0 22px}.story-steps .card{border-left:3px solid #eab9a8}.story-steps .kicker,.learn-cards .kicker{margin:0 0 5px}.learn-cards{margin-bottom:19px}.feature-shot{float:right;margin:0 0 17px 20px;width:min(26%,185px);border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--white)}.feature-shot img{display:block;width:100%;height:auto}.feature-shot figcaption{padding:7px 9px;font-size:.73rem;color:var(--body)}.story-lead{display:flow-root}.faq details{border-bottom:1px solid var(--line);padding:12px 0}.faq details:first-of-type{margin-top:11px}.faq summary{cursor:pointer;font-weight:760}.faq details p{color:var(--body);margin:7px 0 0}.cta[aria-disabled="true"]{cursor:default;box-shadow:none;opacity:.85}
 
+
+main{padding-bottom:0}
+.opening-proof{border-block:1px solid var(--line);background:var(--paper)}.opening-proof .wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:13px 0}.opening-proof a{display:grid;gap:4px;align-content:start;text-align:center;text-decoration:none;padding:4px 5px;color:var(--body);font-size:.76rem;line-height:1.22;border-inline-end:1px solid var(--line)}.opening-proof a:last-child{border:none}.opening-proof strong{font-size:clamp(.99rem,4.4vw,1.61rem);color:var(--red);line-height:1.12;letter-spacing:-.025em;font-variant-numeric:tabular-nums}.opening-proof a:hover strong{text-decoration:underline}
+.path-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:20px 0}.try-step{display:block;border-top:1px solid var(--line);padding-top:8px;margin-top:10px;color:#89271a;font-size:.84rem;font-weight:760}.sample-box{margin:20px 0;padding:18px;border:1px solid var(--line);border-radius:13px;background:#fff9f4}.sample-box p{margin-top:7px;color:var(--body)}.sample-box blockquote{margin:10px 0 0;border-left:3px solid #cf6b50;padding-left:12px;color:var(--ink)}.offer-recap{display:grid;align-items:center;gap:20px;grid-template-columns:minmax(125px,210px) minmax(0,1fr);max-width:780px;margin:auto}.offer-recap img{max-width:100%;height:auto;border-radius:8px;box-shadow:0 12px 23px #29140b25;display:block}.offer-recap ul{margin:10px 0 16px;padding-inline-start:20px;color:var(--body)}.offer-recap li+li{margin-top:5px}.offer-recap .small{margin-top:8px}.fit{background:var(--paper)}.fit .cards{margin-bottom:0}.foot-links{display:flex;justify-content:center;flex-wrap:wrap;gap:7px 17px;margin-top:8px}.foot-links a{color:var(--body)}
+.choice-close{text-align:center;border-top:1px solid var(--line);background:radial-gradient(ellipse at 50% 105%,#f6dccf,transparent 76%),var(--paper)}.choice-copy{max-width:650px;margin:16px auto 25px;color:var(--body);font-size:clamp(.98rem,2.2vw,1.14rem)}.choice-copy p+p{margin-top:10px}.choice-deal{position:relative;overflow:hidden;max-width:500px;padding:26px clamp(15px,5vw,34px);background:#fffaf2}.choice-deal:before{content:"";position:absolute;inset:0 0 auto;height:4px;background:linear-gradient(90deg,#c32318,#e8ac56,#c32318)}.choice-deal .deal-price strong{font-size:clamp(2.7rem,9vw,4rem)}.choice-deal .deal-price{margin-bottom:10px}.choice-deal .deadline{margin-top:14px}.choice-deal .small:first-of-type{margin-bottom:12px}
+.mobile-buy{display:none}@media(max-width:680px){.path-grid{grid-template-columns:1fr}.offer-recap{grid-template-columns:1fr;text-align:center}.offer-recap img{width:min(42%,156px);margin:auto}.offer-recap ul{text-align:left;width:fit-content;margin-inline:auto}.mobile-buy:not([hidden]){position:fixed;z-index:10;inset:auto 0 0;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fffaf3;border-top:1px solid var(--line);padding:7px max(13px,env(safe-area-inset-right)) calc(7px + env(safe-area-inset-bottom)) max(13px,env(safe-area-inset-left));box-shadow:0 -8px 24px #60342115}.mobile-buy .cta{min-height:44px;padding:8px 13px;box-shadow:none}.mobile-buy b{display:block;font-size:1.06rem;line-height:1.21}.mobile-buy .small{font-size:.66rem}}
 </style>
 </head>
 <body>
@@ -61,8 +67,12 @@ footer{color:var(--body);padding:17px 0;text-align:center;font-size:.77rem;backg
 </section>
 <p class="small">Secure Paystack checkout</p>
 </div></section>
-
-<section class="band proof-story" aria-labelledby="december-title"><div class="wrap">
+<div class="opening-proof" aria-label="December sales at a glance"><div class="wrap">
+  <a href="#proof"><strong>₦76,500</strong><span>Gross guide sales in two days</span></a>
+  <a href="#proof"><strong>₦303,000</strong><span>Gross sales, Dec 1–17</span></a>
+  <a href="#proof"><strong>151</strong><span>Paid orders, Dec 1–17</span></a>
+</div></div>
+<section id="proof" class="band proof-story" aria-labelledby="december-title"><div class="wrap">
   <span class="kicker">Inside my December sales</span>
   <div class="story-lead">
     <figure class="feature-shot"><img src="/buy/creator-lifestyle.jpg" width="720" height="900" alt="Personal photo from the Clef Digital Training founder’s journey" loading="lazy"><figcaption>Behind Clef Digital Training</figcaption></figure>
@@ -88,30 +98,53 @@ footer{color:var(--body);padding:17px 0;text-align:center;font-size:.77rem;backg
   </div>
 </div></section>
 <section class="band band--soft" aria-labelledby="learn-title"><div class="wrap">
-  <p class="kicker">Inside the guide</p><h2 id="learn-title">What could you put up for sale first?</h2>
-  <p class="section-copy">A clothing seller once asked me for help. They didn’t need a fancy ad. They needed people who liked the clothes to message on WhatsApp. Start there: one person, one problem, one useful thing you can make.</p>
-  <div class="cards learn-cards">
-    <article class="card"><p class="kicker">01 · Choose</p><h3>Pick one buyer and one problem</h3><p>Use what you already know to choose an idea worth building.</p></article>
-    <article class="card"><p class="kicker">02 · Create</p><h3>Build your first ebook with AI</h3><p>Outline it, draft it and edit it so it sounds like you.</p></article>
-    <article class="card"><p class="kicker">03 · Show</p><h3>Make content without showing your face</h3><p>Turn the idea into posts and short videos that show what buyers get.</p></article>
-    <article class="card"><p class="kicker">04 · Sell</p><h3>Give interested buyers a next step</h3><p>Write a clear offer and learn how to promote it on WhatsApp.</p></article>
+  <p class="kicker">How to use the guide</p><h2 id="learn-title">Go from an idea to something you can put in front of buyers.</h2>
+  <p class="section-copy">A clothing seller once asked me for help. They didn’t need a fancy ad. They needed people who liked the clothes to message on WhatsApp. That’s where I’d start: with one person and a problem they already want solved.</p>
+  <div class="path-grid">
+<article class="card"><p class="kicker">01 · Pick your idea</p><h3>Find a buyer before you build</h3><p>Work out who you want to help, what they need, and what you could make that they’d use.</p><span class="try-step">Try it: Name one buyer and one problem.</span></article>
+<article class="card"><p class="kicker">02 · Write</p><h3>Draft it with ChatGPT</h3><p>Turn what you know into an outline and a usable first draft. Edit it in your own voice.</p><span class="try-step">Try it: Draft the first three sections.</span></article>
+<article class="card"><p class="kicker">03 · Package</p><h3>Design it in Canva</h3><p>Create a simple cover and lay out the pages so they’re easy to read on a phone.</p><span class="try-step">Try it: Make a cover and one finished page.</span></article>
+<article class="card"><p class="kicker">04 · Create content</p><h3>Get people’s attention</h3><p>Use short posts and faceless videos for platforms such as TikTok and Instagram.</p><span class="try-step">Try it: Write one caption that shows what your product helps with.</span></article>
+<article class="card"><p class="kicker">05 · Sell on WhatsApp</p><h3>Make it easy to buy</h3><p>Write an offer people can understand and give interested buyers a simple next step.</p><span class="try-step">Try it: Tell buyers what they get, the price and how to order.</span></article>
+<article class="card"><p class="kicker">06 · Beyond your first product</p><h3>Explore affiliate marketing</h3><p>Learn how promoting another product can work alongside selling your own.</p><span class="try-step">Try it: Compare a product you could create with one you could recommend.</span></article>
   </div>
-  <a class="cta" data-guide-pay href="/payment">Get the full guide for ₦1,500 <span aria-hidden="true">→</span></a>
+  <div class="sample-box"><p class="kicker">Try one step before you buy</p><h3>Who are you making this for?</h3><p>Instead of “I’m writing for business owners,” try “I’m helping a home baker get more weekend orders on WhatsApp.” Then give AI that specific person and problem:</p><blockquote>Give me three short WhatsApp posts a home baker could use to get more weekend orders. Each post should make it clear what’s on the menu and how to order.</blockquote></div>
+  <a class="cta" data-guide-pay href="/payment">Start learning for ₦1,500 <span aria-hidden="true">→</span></a>
+</div></section>
+<section class="band" aria-labelledby="recap-title"><div class="wrap offer-recap">
+  <img src="/img/ai-marketing-cover-digital-training.webp" width="1003" height="1568" alt="The Complete Beginner’s Guide to AI Digital Marketing cover" loading="lazy" decoding="async">
+  <div><p class="kicker">What you get</p><h2 id="recap-title">The full 89-page beginner’s guide.</h2>
+  <ul><li>AI-assisted writing and ebook design with ChatGPT and Canva</li><li>Faceless content ideas for TikTok and Instagram</li><li>Steps for getting leads, making an offer and selling on WhatsApp</li><li>An introduction to affiliate marketing and digital products</li></ul>
+  <a class="cta" data-guide-pay href="/payment">Get the full guide for ₦1,500 <span aria-hidden="true">→</span></a><p class="small">Pay once. The PDF is sent by email after payment.</p></div>
+</div></section>
+<section class="band fit" aria-labelledby="fit-title"><div class="wrap"><h2 id="fit-title">Is this right for you?</h2>
+  <div class="cards"><article class="card"><h3>Start here if…</h3><p>You’re new to digital marketing, want to create an ebook or sell a product you already have, and want steps you can practise on your phone or laptop.</p></article>
+  <article class="card"><h3>Skip it if…</h3><p>You’re looking for ready-made downloads to resell, a done-for-you business, or guaranteed income. This is a guide you work through yourself.</p></article></div>
 </div></section>
 <section class="band faq" aria-labelledby="faq-title"><div class="wrap">
   <h2 id="faq-title">Quick answers</h2>
   <details><summary>What do I get?</summary><p>The Complete Beginner’s Guide to AI Digital Marketing, an 89-page PDF you can read on your phone.</p></details>
+  <details><summary>Do I need a laptop or experience?</summary><p>No. The guide starts with the basics and you can read it on your phone. A laptop is optional.</p></details>
+  <details><summary>Can I use it if I already sell something?</summary><p>Yes. Start with the content and WhatsApp sections to practise describing what you sell and giving buyers a clear next step.</p></details>
   <details><summary>How do I get it after paying?</summary><p>The download link is sent to your email after payment is confirmed.</p></details>
   <details><summary>Is this a monthly payment?</summary><p>No. It’s a one-time ₦1,500 payment through Paystack during the December offer.</p></details>
 </div></section>
-<section class="band close" aria-labelledby="join-title"><div class="wrap">
-  <h2 id="join-title">Make something useful. Learn how to sell it.</h2>
-  <p class="lede">The full AI Digital Marketing Guide shows you where to start and what to do next.</p>
-  <a class="cta" data-guide-pay href="/payment">Get the guide for ₦1,500 <span aria-hidden="true">→</span></a>
-  <p class="small">Secure Paystack checkout.</p>
+<section id="choose" class="band choice-close" aria-labelledby="join-title"><div class="wrap">
+  <h2 id="join-title">Keep watching. <em>Or start building.</em></h2>
+  <div class="choice-copy">
+    <p><strong>Option 1:</strong> Keep collecting tips and watching other people put their ideas up for sale.</p>
+    <p><strong>Option 2:</strong> Pick one idea, give it a real buyer and start making something you can show them. <strong>The guide walks you through that first step and what to do next.</strong></p>
+  </div>
+  <div class="deal choice-deal">
+    <div class="deal-price" data-offer-live><s aria-label="Regular price ₦10,000">₦10,000</s><strong>₦1,500</strong></div>
+    <p class="small deadline" data-offer-live>December offer ends 31 December at 11:59 p.m. Lagos time.</p>
+    <a class="cta" data-guide-pay href="/payment">Yes, I’m ready to start <span aria-hidden="true">→</span></a>
+    <p class="small">One payment · Secure Paystack checkout · Guide delivered by email</p>
+  </div>
 </div></section>
 </main>
-<footer><div class="wrap"><figure class="cac-proof"><img src="/telegram/cac-certificate-crop.jpg" width="759" height="465" alt="Cropped certificate of registration identifying Clef Digital Training, business registration number 10073935." decoding="async"><figcaption>Registered with Nigeria’s Corporate Affairs Commission · Business No. 10073935</figcaption></figure>Clef Digital · Digital Training</div></footer>
+<footer><div class="wrap"><figure class="cac-proof"><img src="/telegram/cac-certificate-crop.jpg" width="759" height="465" alt="Cropped certificate of registration identifying Clef Digital Training, business registration number 10073935." decoding="async"><figcaption>Registered with Nigeria’s Corporate Affairs Commission · Business No. 10073935</figcaption></figure>© 2026 Clef Digital Training<nav class="foot-links" aria-label="Site policies"><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/refunds.html">Refunds</a></nav></div></footer>
+<aside class="mobile-buy" data-offer-live id="mobile-buy" hidden aria-label="Get the guide"><div><p class="small">DECEMBER OFFER</p><b>₦1,500</b></div><a class="cta" data-guide-pay href="/payment">Get the guide <span aria-hidden="true">→</span></a></aside>
 <script>
 (function(){
   const path='/';
@@ -130,6 +163,14 @@ footer{color:var(--body);padding:17px 0;text-align:center;font-size:.77rem;backg
     const s=Math.ceil(remaining/1000);
     [Math.floor(s/86400),Math.floor(s/3600)%24,Math.floor(s/60)%60,s%60].forEach((n,i)=>{tiles[i].textContent=String(n).padStart(2,'0');});
   }
+  const sticky=document.getElementById('mobile-buy');
+  const heroBuy=document.querySelector('.hero [data-guide-pay]');
+  const finalOffer=document.querySelector('.choice-deal');
+  function updateSticky(){
+    if(Date.now()>=deadline||!sticky||!heroBuy||!finalOffer)return;
+    sticky.hidden=!(heroBuy.getBoundingClientRect().bottom<0&&finalOffer.getBoundingClientRect().top>innerHeight-65);
+  }
+  if(sticky&&heroBuy&&finalOffer){addEventListener('scroll',updateSticky,{passive:true});addEventListener('resize',updateSticky);updateSticky();}
   timer=setInterval(updateClock,1000);
   updateClock();
   if(location.hostname==='digital-training.pages.dev')track('view');
