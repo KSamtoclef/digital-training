@@ -12,6 +12,36 @@ const base=`p.status='published' AND o.status='pending' AND r.reminder_opt_in=1 
 const prior=kind=>`EXISTS(SELECT 1 FROM email_outbox e JOIN orders x ON x.reference=e.related_reference WHERE e.kind='${kind}' AND lower(x.buyer_email)=lower(o.buyer_email) AND x.product_id=o.product_id AND e.created_at>=datetime('now','-3 days'))`;
 export const initialFilter=`${base} AND o.created_at>=datetime('now','-24 hours') AND NOT ${prior('checkout_reminder')}`;
 export const finalFilter=`${base} AND r.policy_version=2 AND p.slug='youtube-automation' AND o.created_at>=datetime('now','-3 days') AND EXISTS(SELECT 1 FROM email_outbox e JOIN orders x ON x.reference=e.related_reference WHERE e.kind='checkout_reminder' AND e.status='sent' AND e.delivered_at<=datetime('now','-30 minutes') AND e.created_at>=datetime('now','-3 days') AND lower(x.buyer_email)=lower(o.buyer_email) AND x.product_id=o.product_id) AND NOT ${prior('checkout_final')}`;
+
+const CLEF_START='2026-12-18 16:05:00';
+const clefStages=['clef-initial','clef-later','clef-morning'];
+const clefScope=`p.slug='ai-digital-marketing-guide' AND r.policy_version=3 AND o.created_at>= '${CLEF_START}'`;
+const clefKinds={'clef-initial':'clef_guide_checkout_initial','clef-later':'clef_guide_checkout_later','clef-morning':'clef_guide_checkout_morning'};
+const clefCopies={
+  'clef-initial': ['Need help finishing checkout?', 'Hi, it’s Clef. If you still want the ₦2,000 AI Digital Marketing Guide, you can finish your checkout here.', 'Finish your checkout', 'Already paid? Please don’t pay again.'],
+  'clef-later': ['What’s inside the guide', 'Hi, it’s Clef. The guide shows you how to use AI to create your first ebook and find people who want to buy it. The Smartphone Ebook Creation video course is included.', 'Get both for ₦2,000', ''],
+  'clef-morning': ['Ready to get started?', 'Good morning, it’s Clef. If you’re ready to create your first digital product, you can get the guide and video course for ₦2,000.', 'Get the guide and video course for ₦2,000', '']
+};
+export function clefReminderContent(stage, unsubscribe){
+  const [subject, message, cta, note]=clefCopies[stage];
+  const payUrl='https://digital-training.pages.dev/payment';
+  const signature='Clef from Clef Digital Training';
+  const footer='You agreed to checkout reminders. Unsubscribe';
+  return {subject, text:[message,cta+': '+payUrl,note,signature,footer+': '+unsubscribe].filter(Boolean).join('\n\n'),
+    html:`<p>${escapeHtml(message)}</p><p><a href="${payUrl}">${escapeHtml(cta)}</a></p>${note?'<p>'+escapeHtml(note)+'</p>':''}<p>${signature}</p><p>You agreed to checkout reminders. <a href="${escapeHtml(unsubscribe)}">Unsubscribe</a></p>`};
+}
+const clefPrevious=(stage,at)=>`(SELECT MAX(COALESCE(e.delivered_at,e.created_at)) FROM email_outbox e WHERE e.related_reference=o.reference AND e.kind='${clefKinds[stage]}' AND e.status='sent' AND COALESCE(e.delivered_at,e.created_at) <= ${at})`;
+export function clefReminderFilter(stage, now="datetime('now')"){
+  const common=`${base} AND ${clefScope} AND o.created_at>=datetime(${now},'-2 days') AND NOT ${prior(clefKinds[stage])}`;
+  const initial=clefPrevious('clef-initial',now);
+  const later=clefPrevious('clef-later',now);
+  // Lagos is UTC+1. 08:00 UTC is 09:00 on the next Lagos calendar day.
+  const nextMorning=`datetime(date(${initial},'+1 hour','+1 day'),'08:00')`;
+  if(stage==='clef-initial')return `${common} AND o.created_at<=datetime(${now},'-20 minutes') AND o.created_at>=datetime(${now},'-2 hours')`;
+  if(stage==='clef-later')return `${common} AND ${now} BETWEEN datetime(${initial},'+5 hours') AND datetime(${initial},'+6 hours')`;
+  return `${common} AND ${now} BETWEEN ${nextMorning} AND datetime(${nextMorning},'+2 hours') AND ${later}<=datetime(${now},'-2 hours')`;
+}
+
 export const recoveryFrom='FROM orders o JOIN checkout_recovery r ON r.reference=o.reference JOIN products p ON p.id=o.product_id';
 
 // The price and deadline come from the same rule as checkout, not the old order amount.
@@ -66,15 +96,19 @@ export const onRequestPost=async({request,env})=>{
   if(!env.RESEND_API_KEY||!env.EMAIL_FROM||env.RECOVERY_REMINDERS_ENABLED!=='true')return response({status:'sender_not_configured'},503);
   let leads={sent:0};try{leads=await processLeadFollowups(env)}catch{leads={sent:0,error:true}}
   let sent=0,checked=0,failed=0;
-  for(const stage of ['final','initial','3h','12h','24h','48h']){
+  for(const stage of ['final','initial','3h','12h','24h','48h',...clefStages]){
+    const clef=clefStages.includes(stage);
+    if(clef&&Date.now()>=GUIDE_OFFER_END)continue;
     const final=stage==='final';
     if(final&&(Date.now()<FINAL_START||Date.now()>=COURSE_OFFER_END))continue;
     const extra=!final&&stage!=='initial';
-    const kind=final?'checkout_final':extra?'checkout_followup_'+stage:'checkout_reminder';
+    const kind=clef?clefKinds[stage]:final?'checkout_final':extra?'checkout_followup_'+stage:'checkout_reminder';
     const hours={'3h':3,'12h':12,'24h':24,'48h':48}[stage];
     const previous={'3h':'checkout_reminder','12h':'checkout_followup_3h','24h':'checkout_followup_12h','48h':'checkout_followup_24h'}[stage];
-    const filter=final?finalFilter:extra?`${base} AND r.policy_version=3 AND o.created_at>=datetime('now','-3 days') AND o.created_at<=datetime('now','-${hours} hours') AND NOT ${prior(kind)} AND EXISTS(SELECT 1 FROM email_outbox e JOIN orders x ON x.reference=e.related_reference WHERE e.kind='${previous}' AND e.status='sent' AND e.delivered_at<=datetime('now','-2 hours') AND lower(x.buyer_email)=lower(o.buyer_email) AND x.product_id=o.product_id AND e.created_at>=datetime('now','-3 days'))`:initialFilter;
-    const {results=[]}=await env.DB.prepare(`SELECT o.reference,o.buyer_email,o.product_id,p.name,p.slug,p.price_kobo,r.policy_version,r.unsubscribe_token ${recoveryFrom} WHERE ${filter} AND o.created_at<=datetime('now','-30 minutes') ORDER BY o.created_at LIMIT 25`).all();
+    const legacyFilter=final?finalFilter:extra?`${base} AND r.policy_version=3 AND o.created_at>=datetime('now','-3 days') AND o.created_at<=datetime('now','-${hours} hours') AND NOT ${prior(kind)} AND EXISTS(SELECT 1 FROM email_outbox e JOIN orders x ON x.reference=e.related_reference WHERE e.kind='${previous}' AND e.status='sent' AND e.delivered_at<=datetime('now','-2 hours') AND lower(x.buyer_email)=lower(o.buyer_email) AND x.product_id=o.product_id AND e.created_at>=datetime('now','-3 days'))`:initialFilter;
+    const filter=clef?clefReminderFilter(stage):`(${legacyFilter}) AND NOT (${clefScope})`;
+    const minAge=clef?20:30;
+    const {results=[]}=await env.DB.prepare(`SELECT o.reference,o.buyer_email,o.product_id,p.name,p.slug,p.price_kobo,r.policy_version,r.unsubscribe_token ${recoveryFrom} WHERE ${filter} AND o.created_at<=datetime('now','-${minAge} minutes') ORDER BY o.created_at LIMIT 25`).all();
     checked+=results.length;
     for(const o of results){
     try{
@@ -82,8 +116,9 @@ export const onRequestPost=async({request,env})=>{
       let eligible=attempts.some(a=>a.reference===o.reference);
       for(const a of attempts){const d=await paystack(env,'/transaction/verify/'+encodeURIComponent(a.reference),{signal:AbortSignal.timeout(8000)});if(!['abandoned','failed'].includes(d.status)){eligible=false;break}}
       if(!eligible)continue;
+      if(clef&&(Date.now()>=GUIDE_OFFER_END||effectiveCoursePrice(o,Date.now())!==200000))continue;
       if(final&&Date.now()>=COURSE_OFFER_END)continue;
-      const id=final?'final:'+await sha256(o.buyer_email.toLowerCase()+':'+o.product_id+':'+COURSE_OFFER_END):extra?'followup:'+stage+':'+o.reference:'reminder:'+o.reference;
+      const id=clef?kind+':'+o.reference:final?'final:'+await sha256(o.buyer_email.toLowerCase()+':'+o.product_id+':'+COURSE_OFFER_END):extra?'followup:'+stage+':'+o.reference:'reminder:'+o.reference;
       await env.DB.prepare('UPDATE checkout_recovery SET unsubscribe_token=? WHERE reference=? AND unsubscribe_token IS NULL').bind(randomToken(24),o.reference).run();
       const token=await env.DB.prepare('SELECT unsubscribe_token FROM checkout_recovery WHERE reference=?').bind(o.reference).first();
       const unsubscribe=siteOrigin(env)+'/api/recovery-unsubscribe?token='+token.unsubscribe_token;
@@ -91,8 +126,11 @@ export const onRequestPost=async({request,env})=>{
       if(!claim.meta?.changes)continue;
       const link=siteOrigin(env)+'/#resume='+encodeURIComponent(o.reference);
       try{
-        if(final&&Date.now()>=COURSE_OFFER_END)throw Error('offer_expired');
-        const r=await fetch('https://api.resend.com/emails',{method:'POST',signal:AbortSignal.timeout(10000),headers:{authorization:'Bearer '+env.RESEND_API_KEY,'content-type':'application/json','Idempotency-Key':id},body:JSON.stringify({from:env.EMAIL_FROM,to:[o.buyer_email],...reminderContent(o,link,Date.now(),unsubscribe,final)})});
+        if(final&&Date.now()>=COURSE_OFFER_END||clef&&Date.now()>=GUIDE_OFFER_END)throw Error('offer_expired');
+        const mailbox=env.EMAIL_FROM.match(/<([^<>]+)>\s*$/)?.[1]??env.EMAIL_FROM;
+        if(clef&&!/^[^\s@<>]+@[^\s@<>]+$/.test(mailbox))throw Error('invalid_sender');
+        const content=clef?clefReminderContent(stage,unsubscribe):reminderContent(o,link,Date.now(),unsubscribe,final);
+        const r=await fetch('https://api.resend.com/emails',{method:'POST',signal:AbortSignal.timeout(10000),headers:{authorization:'Bearer '+env.RESEND_API_KEY,'content-type':'application/json','Idempotency-Key':id},body:JSON.stringify({from:clef?'Clef from Clef Digital Training <'+mailbox+'>':env.EMAIL_FROM,to:[o.buyer_email],...content})});
         if(!r.ok)throw Error('mail_failed');
         await env.DB.prepare("UPDATE email_outbox SET status='sent',delivered_at=datetime('now') WHERE id=?").bind(id).run();sent++;
       }catch{failed++;await env.DB.prepare("UPDATE email_outbox SET status='failed' WHERE id=?").bind(id).run()}
