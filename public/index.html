@@ -780,6 +780,7 @@ html.guide-local-checkout .dt-chicago .jg-total[data-guide-local-label]{display:
 <p id="paymentDescription" style="color:var(--muted)">Do not close this page.</p>
 <div class="access-loader" id="accessLoader"></div>
 <a class="btn wide hide" id="paymentAccess" href="#" rel="noopener">Open my purchase</a>
+<a class="btn wide hide" id="paymentLibrary" href="/learning#skillspark" style="margin-top:10px">Sign in to My Learning</a>
 <a class="btn wide hide" id="paymentBonus" href="#" target="_blank" rel="noopener noreferrer" style="margin-top:10px">Open Smartphone Ebook Creation</a>
 <a class="btn ghost wide hide" id="paymentTelegram" href="#" rel="noopener" style="margin-top:10px">Join our Telegram channel</a>
 <a class="btn wide hide" id="paymentFinish" href="#" style="margin-top:10px">Continue payment</a>
@@ -1117,7 +1118,7 @@ async function verifyPayment(automatic=false){
   paymentCheckInFlight=true;
   document.getElementById('paymentFinish')?.classList.add('hide');
   title.textContent='Verifying payment…';desc.textContent='We are checking your transaction directly with Paystack.';
-  loader.style.display='block';cta.classList.add('hide');document.getElementById('paymentBonus')?.classList.add('hide');
+  loader.style.display='block';cta.classList.add('hide');document.getElementById('paymentBonus')?.classList.add('hide');document.getElementById('paymentLibrary')?.classList.add('hide');
   const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),18000);
   try{
     const r=await fetch('/api/access?reference='+encodeURIComponent(ref),{cache:'no-store',signal:controller.signal});
@@ -1141,6 +1142,10 @@ async function verifyPayment(automatic=false){
         desc.textContent=data.product.type==='ebook'?'Your guide is ready. Open the PDF below or check your email for the access link.':'Your course is ready. Open it below or return through My Learning anytime.';
         cta.textContent=data.product.type==='ebook'?'Open my PDF guide':'Open my course';
         cta.href=data.redirect_url;cta.target='_blank';cta.rel='noopener noreferrer';
+        if(data.learning_url==='/learning#skillspark'){
+          document.getElementById('paymentLibrary')?.classList.remove('hide');
+          desc.textContent='Your payment is confirmed. Sign in with the email you used to pay to open your 14 courses.';
+        }
         const bonusButton=document.getElementById('paymentBonus');
         if(bonusButton&&/^https:\/\/drive\.google\.com\/drive\/folders\/[A-Za-z0-9_-]+$/.test(data.bonus_url||'')){
           bonusButton.href=data.bonus_url;bonusButton.classList.remove('hide');desc.textContent='Your guide and bonus course are ready. Open them below or check your email for the links.';
@@ -1186,6 +1191,19 @@ async function populateLearning(){
     const data=await r.json();
     target.replaceChildren();
     target.append(el('h2','Welcome to My Learning'),el('p','Signed in as '+data.student.email));
+    if(Array.isArray(data.skillspark_library)&&data.skillspark_library.length){
+      const section=el('section');section.id='skillspark';section.append(el('h2','Clef SkillSpark Library'),el('p','Choose a course to open its lessons in Google Drive.'));
+      for(const group of data.skillspark_library){
+        section.append(el('h3',group.group));
+        for(const course of group.courses||[]){
+          if(!/^https:\/\/drive\.google\.com\/drive\/folders\/[A-Za-z0-9_-]+$/.test(course.url||''))continue;
+          const row=el('div');row.className='dashitem';
+          const open=el('a','Open course');open.className='btn';open.href=course.url;open.target='_blank';open.rel='noopener noreferrer';
+          row.append(el('strong',course.title),open);section.append(row);
+        }
+      }
+      target.append(section);
+    }
     const courses=data.courses||[];
     if(!courses.length)target.append(el('p','You do not have any purchases linked to this account yet.'));
     for(const c of courses){

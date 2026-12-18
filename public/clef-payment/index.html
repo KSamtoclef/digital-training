@@ -66,13 +66,19 @@ button{margin-top:15px;width:100%;min-height:54px;border:0;border-radius:10px;ba
 'use strict';
 const form=document.querySelector('#checkout'), btn=document.querySelector('#pay'), error=document.querySelector('#error');
 let checkoutMeasured=false;
+const skillSpark=new URL(location.href).searchParams.get('offer')==='skillspark';
+if(skillSpark){
+  document.querySelector('.product').textContent='Clef SkillSpark Library';
+  document.querySelector('.type').textContent='14 course folders + AI Digital Marketing Guide';
+  document.querySelector('#delivery').textContent='After payment, use this email to sign in to My Learning and open your courses.';
+}
 const idle='Confirm & pay ₦2,000';
 const expiry=Date.parse('2027-01-01T00:00:00+01:00');
 function track(kind,more={}){
   fetch('/api/track',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({p:'/payment',kind,...more}),keepalive:true}).catch(()=>{});
 }
 function restore(){
-  const ended=Date.now()>=expiry;btn.disabled=ended;btn.textContent=ended?'December offer ended':idle;
+  const ended=!skillSpark&&Date.now()>=expiry;btn.disabled=ended;btn.textContent=ended?'December offer ended':idle;
   if(ended)error.textContent='The ₦2,000 December offer has ended.';
 }
 const feedback=document.querySelectorAll('[data-pay-reason]'), feedbackStatus=document.querySelector('#pay-feedback-status');
@@ -106,7 +112,7 @@ form.addEventListener('submit',async(e)=>{
     }
     const controller=new AbortController();
     timer=setTimeout(()=>controller.abort(),25000);
-    const r=await fetch('/api/checkout',{method:'POST',signal:controller.signal,headers:{'content-type':'application/json'},body:JSON.stringify({slug:'ai-digital-marketing-guide',email,expected_amount_kobo:200000,checkout_context:'clef-free-guide',recovery_policy:'v3',reminder_opt_in:false})});
+    const r=await fetch('/api/checkout',{method:'POST',signal:controller.signal,headers:{'content-type':'application/json'},body:JSON.stringify({slug:'ai-digital-marketing-guide',email,expected_amount_kobo:200000,checkout_context:skillSpark?'clef-skillspark':'clef-free-guide',recovery_policy:'v3',reminder_opt_in:false})});
     const d=await r.json();
     if(!r.ok||d.amount_kobo!==200000||!/^https:\/\/checkout\.paystack\.com\/[A-Za-z0-9_/?&=%-]+$/.test(d.checkout_url||''))throw Error(d.message||'Could not open Paystack. If you were charged, check your receipt before trying again.');
     track('checkout_redirect',{elapsed_ms:Math.round(performance.now()-started)});go=true;location.assign(d.checkout_url);
