@@ -63,6 +63,9 @@ main{padding-bottom:0}
 .intro-video button:focus-visible{outline:3px solid white;outline-offset:-6px}
 .intro-video button span{display:grid;place-items:center;width:clamp(54px,10vw,78px);aspect-ratio:1;border-radius:50%;border:3px solid white;background:rgba(36,15,11,.72);box-shadow:0 8px 26px #0007,0 0 0 7px #a7272235}
 .intro-video button:hover span{background:#a6271d}.intro-video button svg{width:38%;margin-left:4px}
+.hero-registration{margin:9px auto 0;font-size:.79rem;line-height:1.35;color:var(--body);font-weight:700}.hero-registration a{color:inherit;text-underline-offset:3px}
+.hero-sales{width:min(100%,780px);margin:0 auto 20px;text-align:left}.hero-sales h2{font-size:clamp(1.4rem,3.9vw,2.25rem);text-align:center}.hero-sales .proof-stats{margin-top:13px}.hero-sales .proof-tile a{display:block;background:#fff}.hero-sales .proof-tile img{object-fit:contain}.hero-sales .proof-note{text-align:center}.hero-sales .proof-tile figcaption{min-height:78px}.lifestyle-intro{max-width:680px;margin:-1px 0 14px;color:var(--body)}
+@media(max-width:620px){.hero-sales .proof-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.hero-sales .proof-tile figcaption{padding:8px;min-height:93px}.hero-sales .proof-tile strong{font-size:clamp(1.24rem,5.65vw,1.7rem)}.hero-sales .proof-tile figcaption span{font-size:.72rem;line-height:1.35}}
 </style>
 <script>
 (function(w,d){if(location.hostname!=='digital-training.pages.dev'||w.oaiq)return;
@@ -77,7 +80,8 @@ main{padding-bottom:0}
 <main>
 <section class="hero" aria-labelledby="headline"><div class="wrap">
 <span class="badge">AI Digital Marketing for Beginners</span>
-<h1 id="headline">I made ₦303,000 selling a digital product this December. <em>I’ll show you how I did it.</em></h1>
+<p class="hero-registration"><a href="#registration">Clef Digital Training is registered with Nigeria’s CAC</a> · BN 10073935</p>
+<h1 id="headline">I made ₦303,000 in December sales. <em>Here’s how I got started.</em></h1>
 <p class="lede">Use AI to make your first ebook. Then learn how to get people to see it and buy it.</p>
 <div class="intro-video">
   <video id="clef-intro" controls playsinline preload="none" width="1280" height="720" poster="/buy/digital-training-intro.webp" src="/buy/digital-training-web.mp4" aria-label="How I made and sold my first digital product"></video>
@@ -101,6 +105,14 @@ main{padding-bottom:0}
   });
 })();
 </script>
+<section class="hero-sales" aria-labelledby="hero-sales-title">
+  <h2 id="hero-sales-title">Here’s what came in on Paystack</h2>
+  <div class="proof-stats">
+    <figure class="proof-tile"><figcaption><strong>₦303,000</strong><span>AI guide + YouTube course · Dec 1–17 snapshot</span></figcaption><a href="/telegram/paystack-proof/proof-1.webp" aria-label="Open full Paystack screenshot for ₦303,000"><img src="/telegram/paystack-proof/proof-1.webp" alt="Paystack screenshot showing ₦303,000 in sales across the AI guide and YouTube course" width="680" height="680" loading="lazy" decoding="async"></a></figure>
+    <figure class="proof-tile"><figcaption><strong>₦76,500</strong><span>AI guide only · Dec 11–12 (UTC)</span></figcaption><a href="/telegram/paystack-proof/proof-5.webp" aria-label="Open full Paystack screenshot for ₦76,500"><img src="/telegram/paystack-proof/proof-5.webp" alt="Paystack screenshot showing ₦76,500 in AI guide sales on December 11 and 12" width="680" height="680" loading="lazy" decoding="async"></a></figure>
+  </div>
+  <p class="proof-note">Sales before costs. The ₦76,500 is part of the ₦303,000. Tap either screenshot to see it full size.</p>
+</section>
 <section class="deal" aria-label="December offer">
   <p class="kicker" data-offer-live>December offer</p>
   <div class="deal-price" data-offer-live><span class="deal-chip">80% off</span><s aria-label="Regular price ₦10,000">₦10,000</s><strong>₦2,000</strong></div>
@@ -117,9 +129,9 @@ main{padding-bottom:0}
 <section class="opening-proof" aria-label="My December sales and what you get"><div class="wrap">
   <p class="opening-line">You can start with your phone. <strong>I’ll show you how to make one thing people need and tell them where to buy it.</strong> You’ll learn how to do it with ChatGPT, Canva and WhatsApp.</p>
   <div class="opening-cards">
-    <a href="#proof"><strong>₦303,000</strong><span>I made in sales from Dec 1 to 17</span></a>
-    <a href="#proof"><strong>₦76,500</strong><span>came in over two of those days</span></a>
-    <a href="#proof"><strong>151</strong><span>paid orders from Dec 1 to 17</span></a>
+    <a href="#proof"><strong>₦303,000</strong><span>in sales across two products</span></a>
+    <a href="#proof"><strong>₦76,500</strong><span>from my AI guide in two days</span></a>
+    <a href="#proof"><strong>151</strong><span>paid orders across both products</span></a>
     <a href="#bonus-title"><strong>10 videos</strong><span>to help you make an ebook on your phone</span></a>
   </div>
 </div></section>
@@ -131,13 +143,8 @@ main{padding-bottom:0}
   </div>
   <div class="cards story-steps">
     <article class="card"><p class="kicker">What clicked</p><h3>What could I make that someone would buy?</h3><p>That was the question that helped me stop watching videos and start making something.</p></article>
-    <article class="card"><p class="kicker">What the payments showed</p><h3>It came in one sale at a time.</h3><p>From Dec 1 to 17, I got 151 paid orders. The total on Paystack was ₦303,000. Here’s what the payments looked like.</p></article>
+    <article class="card"><p class="kicker">What the payments showed</p><h3>It came in one sale at a time.</h3><p>In that December 1–17 Paystack snapshot, 151 paid orders brought in ₦303,000 before costs. That was ₦147,000 from my AI guide and ₦156,000 from my YouTube course. In the guide, I show you how to make your first product and start looking for buyers. What you make will depend on what you sell and how you market it.</p></article>
   </div>
-  <div class="proof-stats">
-    <figure class="proof-tile"><figcaption><strong>₦76,500</strong><span>Dec 11–12, 2026 · Two days of sales</span></figcaption><img src="/telegram/paystack-proof/proof-5.webp" alt="Paystack revenue report showing ₦76,500 for December 11–12, 2026" width="680" height="680" loading="lazy" decoding="async"></figure>
-    <figure class="proof-tile"><figcaption><strong>₦303,000</strong><span>Dec 1–17, 2026 · December so far</span></figcaption><img src="/telegram/paystack-proof/proof-1.webp" alt="Paystack revenue report showing ₦303,000 for December 1–17, 2026" width="680" height="680" loading="lazy" decoding="async"></figure>
-  </div>
-  <p class="proof-note">This is what buyers paid me, before I took out my costs. The ₦76,500 is part of the ₦303,000.</p>
   <details class="receipt-box"><summary>See individual Paystack receipts</summary><p class="small">Swipe or scroll to see more. Buyer details are hidden.</p>
   <div class="proof-strip" role="region" tabindex="0" aria-label="Scrollable screenshots of successful December payments">
     <figure><img src="/telegram/paystack-proof/proof-6.webp" alt="December 12 · two successful payments; buyer details and references removed" width="680" height="680" loading="lazy" decoding="async"><figcaption>December 12 · two successful payments</figcaption></figure>
@@ -148,11 +155,12 @@ main{padding-bottom:0}
   </div>
   </details>
   <div class="lifestyle-story" aria-labelledby="life-heading">
-    <h3 id="life-heading">Behind Clef Digital Training</h3>
+    <h3 id="life-heading">A little of my life outside the work</h3>
+    <p class="lifestyle-intro">You’ve seen the receipts. Here’s the part you don’t see on Paystack: me heading out one evening, travelling, and sitting down for a meal. These are a few moments from my life outside Clef Digital Training.</p>
     <div class="lifestyle-gallery">
-      <figure><img src="/buy/creator-story-small.webp" width="360" height="432" alt="Personal photo outside beside a car at night" loading="lazy" decoding="async"><figcaption>Out for the evening</figcaption></figure>
-      <figure><img src="/lifestyle/travel.webp" width="688" height="900" alt="A personal photo taken while travelling" loading="lazy" decoding="async"><figcaption>On the road</figcaption></figure>
-      <figure><img src="/lifestyle/dining.webp" width="681" height="900" alt="A meal out, photographed at the table" loading="lazy" decoding="async"><figcaption>A meal out</figcaption></figure>
+      <figure><img src="/buy/creator-story-small.webp" width="360" height="432" alt="Personal photo outside beside a car at night" loading="lazy" decoding="async"><figcaption>One evening when I was heading out.</figcaption></figure>
+      <figure><img src="/lifestyle/travel.webp" width="688" height="900" alt="A personal photo taken while travelling" loading="lazy" decoding="async"><figcaption>A photo from one of my trips.</figcaption></figure>
+      <figure><img src="/lifestyle/dining.webp" width="681" height="900" alt="A meal out, photographed at the table" loading="lazy" decoding="async"><figcaption>A moment from a meal out.</figcaption></figure>
     </div>
   </div>
 </div></section>
@@ -170,7 +178,7 @@ main{padding-bottom:0}
   <div class="sample-box"><p class="kicker">Try one step before you buy</p><h3>Who are you making this for?</h3><p>Instead of “I’m writing for business owners,” try “I’m helping a home baker get more weekend orders on WhatsApp.” Then give AI that specific person and problem:</p><blockquote>Give me three short WhatsApp posts a home baker could use to get more weekend orders. Each post should make it clear what’s on the menu and how to order.</blockquote></div>
   <a class="cta" data-guide-pay href="/payment">Start learning for ₦2,000 <span aria-hidden="true">→</span></a>
 </div></section>
-<section class="band" aria-labelledby="recap-title"><div class="wrap offer-recap">
+<section class="band" id="what-you-get" aria-labelledby="recap-title"><div class="wrap offer-recap">
   <img src="/buy/guide-cover-small.webp" width="352" height="550" alt="The Complete Beginner’s Guide to AI Digital Marketing cover" loading="lazy" decoding="async">
   <div><p class="kicker">What you get</p><h2 id="recap-title">Your 89-page AI Marketing Ebook</h2>
   <ul><li>Write with ChatGPT and design in Canva</li><li>Make TikTok and Instagram posts without showing your face</li><li>Find interested people and sell on WhatsApp</li><li>Learn how you can earn a commission when you sell someone else’s product</li></ul>
@@ -208,7 +216,7 @@ main{padding-bottom:0}
   </div>
 </div></section>
 </main>
-<footer><div class="wrap"><figure class="cac-proof"><img src="/telegram/cac-certificate-crop.jpg" width="759" height="465" alt="Cropped certificate of registration identifying Clef Digital Training, business registration number 10073935." loading="lazy" decoding="async"><figcaption>Registered with Nigeria’s Corporate Affairs Commission · Business No. 10073935</figcaption></figure>© 2026 Clef Digital Training<nav class="foot-links" aria-label="Site policies"><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/refunds.html">Refunds</a></nav></div></footer>
+<footer><div class="wrap"><figure class="cac-proof" id="registration"><img src="/telegram/cac-certificate-crop.jpg" width="759" height="465" alt="Cropped certificate of registration identifying Clef Digital Training, business registration number 10073935." loading="lazy" decoding="async"><figcaption>Registered with Nigeria’s Corporate Affairs Commission · Business No. 10073935</figcaption></figure>© 2026 Clef Digital Training<nav class="foot-links" aria-label="Site policies"><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/refunds.html">Refunds</a></nav></div></footer>
 <aside class="mobile-buy" data-offer-live id="mobile-buy" hidden aria-label="Get instant access"><div><p class="small">DECEMBER OFFER</p><b>₦2,000</b></div><a class="cta" data-guide-pay href="/payment">Get access <span aria-hidden="true">→</span></a></aside>
 <script>
 (function(){
