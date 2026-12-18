@@ -46,7 +46,7 @@ export const onRequestGet=async({request,env})=>{
     ]);
     const buyerEmails=await q("SELECT COUNT(DISTINCT buyer_email) AS b FROM orders WHERE status='paid' AND COALESCE(paid_at,created_at)>=? AND COALESCE(paid_at,created_at)<?").bind(s,e).first();
     const countries = await q("SELECT country_bucket AS country,COUNT(DISTINCT CASE WHEN kind='view' THEN ip_hash END) AS visitors,SUM(CASE WHEN kind='selar_click' THEN 1 ELSE 0 END) AS selar_clicks FROM events WHERE slug='/' AND bot=0 AND kind IN ('view','selar_click') AND country_bucket IS NOT NULL AND ts>=? AND ts<? GROUP BY country_bucket").bind(s,e).all().then(r=>r.results||[]).catch(()=>null);
-    const steps=await q("SELECT kind,COUNT(*) AS n FROM events WHERE bot=0 AND kind IN ('course_click','selar_click','checkout_open','checkout_submit','checkout_redirect','checkout_error','preview_view') AND ts>=? AND ts<? GROUP BY kind").bind(s,e).all();
+    const steps=await q("SELECT kind,COUNT(*) AS n FROM events WHERE bot=0 AND kind IN ('course_click','selar_click','checkout_open','checkout_submit','checkout_redirect','checkout_error','preview_view','checkout_feedback_payment','checkout_feedback_price','checkout_feedback_course','checkout_feedback_browsing') AND ts>=? AND ts<? GROUP BY kind").bind(s,e).all();
     const clefCheckout=await (async()=>{try{
       const [flow,orders]=await Promise.all([
         q("SELECT slug,kind,COUNT(*) AS n FROM events WHERE bot=0 AND slug IN ('/payment','/telegram-funnel') AND ts>=? AND ts<? GROUP BY slug,kind").bind(s,e).all(),

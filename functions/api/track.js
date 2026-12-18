@@ -1,5 +1,6 @@
 // Privacy-light visit counter. Stores only a daily-rotating hash of the IP; rows auto-purge after 60 days.
 import { response, sameOrigin, sha256 } from '../../lib/academy.js';
+const feedbackKinds=new Set(['checkout_feedback_payment','checkout_feedback_price','checkout_feedback_course','checkout_feedback_browsing']);
 const BOT = /bot|crawl|spider|slurp|curl|wget|python|httpie|headless|lighthouse|phantomjs|facebookexternalhit|whatsapp|telegrambot|chatgpt|gptb|claude|perplexity|anthropic|coingecko/i;
 
 export const onRequestPost = async ({ request, env }) => {
@@ -8,6 +9,17 @@ export const onRequestPost = async ({ request, env }) => {
   const path = String(body?.p || '').slice(0, 80);
   if (!path.startsWith('/')) return response({ error: 'invalid_path' }, 400);
   const kind = body?.kind || 'view';
+  if (feedbackKinds.has(kind)) {
+    if (path!=='/payment') return response({error:'invalid_path'},400);
+    const bot=BOT.test(request.headers.get('user-agent')||'');
+    if (bot) return response({ok:true});
+    try {
+      const day=new Date().toISOString().slice(0,10);
+      const result=await env.DB.prepare('INSERT INTO events(day,kind,slug,ip_hash,bot) VALUES(?,?,?,NULL,0)').bind(day,kind,path).run();
+      if (result?.success===false) return response({error:'feedback_unavailable'},503);
+      return response({ok:true});
+    } catch { return response({error:'feedback_unavailable'},503); }
+  }
   if (!['view','course_click','selar_click','checkout_open','checkout_submit','checkout_redirect','checkout_error','preview_view'].includes(kind)) return response({error:'invalid_event'},400);
   const diagnostic=['checkout_redirect','checkout_error'].includes(kind);
   const allowedReasons=['price_changed','checkout_not_ready','invalid_details','product_unavailable','delivery_not_ready','checkout_unavailable','test_checkout_restricted','invalid_origin','invalid_request','invalid_json','network_error','timeout','invalid_response','invalid_checkout_url','unknown'];

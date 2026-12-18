@@ -157,7 +157,7 @@ function loadStats(range,refresh){
     if(request!==statsRequest)return;
     if(range==='today'){drawFunnelFallback();return}
     $('statsUpdated').textContent='Unable to load selected dates';
-    for(const id of ['metrics','checkoutSteps','pendingPaymentStatuses','recoveryMetrics','prodStats','bars','barsHour'])$(id).replaceChildren();
+    for(const id of ['metrics','checkoutSteps','checkoutFeedback','pendingPaymentStatuses','recoveryMetrics','prodStats','bars','barsHour'])$(id).replaceChildren();
     renderGuideCountries(null);
     $('onlineCount').textContent='—';$('recoveryStatus').textContent='';$('statsCard').classList.add('hide');
   });
@@ -199,6 +199,7 @@ function renderStats(d){
   }
   const steps=d.checkout_steps||{};
   $('checkoutSteps').replaceChildren(...[['Course clicks','course_click'],['Opened','checkout_open'],['Submitted','checkout_submit'],['Payment opened','checkout_redirect'],['Errors','checkout_error'],['Previews','preview_view']].map(([label,key])=>{const node=make('div',undefined,'activity-metric');node.append(make('span',label),make('b',String(steps[key]||0)));return node}));
+  $('checkoutFeedback').replaceChildren(...[['Payment trouble','checkout_feedback_payment'],['Price','checkout_feedback_price'],['Course question','checkout_feedback_course'],['Just browsing','checkout_feedback_browsing']].map(([label,key])=>{const node=make('div',undefined,'activity-metric');node.append(make('span',label),make('b',String(steps[key]||0)));return node;}));
   const statuses = d.pending_payment_statuses;
   const statusCards = (statuses || []).map(({ status, n }) => {
     const card = make('div', undefined, 'activity-metric');
