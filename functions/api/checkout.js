@@ -108,7 +108,7 @@ export const onRequestPost = async ({ request, env }) => {
         reference:ref,
         // Keep the buyer on the site where their first-party attribution cookies were set.
         callback_url:new URL(debbie?'/debbie/checkout/':screen?'/screen/checkout/':'/payment',request.url).href,
-        metadata:{course_slug:item.slug,...(screen?{checkout_context:'clef-screen'}:{}),...(customFields.length?{custom_fields:customFields}:{}),brand:debbie?'Debbie Digital':item.slug==='creator-bundle'?'Clevdata':'Digital Training',...(clefDirect?{checkout_context:skillSpark?'clef-skillspark':'clef-free-guide'}:{})}
+        metadata:{course_slug:item.slug,...(screen?{checkout_context:'clef-screen'}:{}),...(customFields.length?{custom_fields:customFields}:{}),brand:debbie?'Clef Digital Training':item.slug==='creator-bundle'?'Clevdata':'Digital Training',...(clefDirect?{checkout_context:skillSpark?'clef-skillspark':'clef-free-guide'}:{})}
       })
     });
     if(!/^https:\/\/checkout\.paystack\.com\//.test(pay?.authorization_url||'')){

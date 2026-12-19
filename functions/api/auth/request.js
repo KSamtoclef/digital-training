@@ -33,7 +33,7 @@ export const onRequestPost=async({request,env})=>{
   const link=(debbie?'https://digital-training.pages.dev':siteOrigin(env))+'/api/auth/confirm?token='+token+(debbie?'&next=debbie':isAdmin?'&next=admin':'');
   try{
     await sendMail(env,email,'Your secure Digital Training sign-in link',
-      '<h2>Sign in to '+(debbie?'Debbie Digital':'Digital Training')+'</h2><p>This one-time link expires in 15 minutes.</p><p><a href="'+link+'">'+(debbie?'Open your recorded courses':'Access My Learning')+'</a></p><p>If you did not request it, ignore this email.</p>');
+      '<h2>Sign in to '+(debbie?'Clef Digital Training':'Digital Training')+'</h2><p>This one-time link expires in 15 minutes.</p><p><a href="'+link+'">'+(debbie?'Open your recorded courses':'Access My Learning')+'</a></p><p>If you did not request it, ignore this email.</p>');
   }catch{
     await env.DB.prepare("DELETE FROM login_tokens WHERE token_hash=?").bind(hash).run().catch(()=>{});
     return response({error:'email_unavailable',message:'Please try again later.'},503);
