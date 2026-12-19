@@ -1,4 +1,4 @@
-import { response,emailAddress,sameOrigin,ready,paystack,randomToken,deliveryUrlFor,mentorshipTarget,effectiveCoursePrice,COURSE_OFFER_END,GUIDE_OFFER_END,DECEMBER_VIDEO_SLUG,isDecemberVideoResource,CLEF_DIRECT_PAYMENT_KOBO } from '../../lib/academy.js';
+import { response,emailAddress,sameOrigin,ready,paystack,randomToken,deliveryUrlFor,mentorshipTarget,effectiveCoursePrice,COURSE_OFFER_END,GUIDE_OFFER_END,DECEMBER_VIDEO_SLUG,isDecemberVideoResource,CLEF_DIRECT_PAYMENT_KOBO,isScreenLibrary } from '../../lib/academy.js';
 
 // Only store fixed diagnostic categories; never store or display raw provider messages.
 export function classifyCheckoutError(e){
@@ -31,6 +31,13 @@ export const onRequestPost = async ({ request, env }) => {
   const email=emailAddress(body?.email);
   const slug=typeof body?.slug==='string'?body.slug.trim():'';
   if(!email || !/^[a-z0-9-]{3,80}$/.test(slug))return response({error:'invalid_details'},400);
+  const screen=slug==='screen-youtube-18';
+  const screenOrigin=new URL(request.url).origin;
+  if((screen||body?.checkout_context==='clef-screen')&&(!screen||body?.checkout_context!=='clef-screen'||screenOrigin!=='https://digital-training.pages.dev'||request.headers.get('origin')!==screenOrigin||body.expected_amount_kobo!==350000))return response({error:'invalid_offer'},400);
+  const nameField=value=>typeof value==='string'?value.normalize('NFC').trim().replace(/\s+/g,' '):'';
+  const firstName=screen?nameField(body.first_name):'', lastName=screen?nameField(body.last_name):'';
+  if(screen&&[firstName,lastName].some(name=>!name||name.length>70||!/^[\p{L}\p{M} .’'-]+$/u.test(name)))return response({error:'invalid_details',message:'Enter your first and last name.'},400);
+  if(screen){const gate=await env.DB.prepare("SELECT value FROM site_settings WHERE key='screen_delivery_ready'").first().catch(()=>null);if(gate?.value!=='true')return response({error:'delivery_not_ready'},503);}
   const skillSpark=body?.checkout_context==='clef-skillspark';
   const clefDirect=skillSpark||body?.checkout_context==='clef-free-guide';
   if(clefDirect && (new URL(request.url).origin!=='https://digital-training.pages.dev'||request.headers.get('origin')!=='https://digital-training.pages.dev'||slug!=='ai-digital-marketing-guide'||body.expected_amount_kobo!==CLEF_DIRECT_PAYMENT_KOBO))return response({error:'invalid_offer'},400);
@@ -41,6 +48,7 @@ export const onRequestPost = async ({ request, env }) => {
     "SELECT id,slug,name,type,price_kobo,currency,resource_url FROM products WHERE slug=? AND status='published'"
   ).bind(slug).first();
   if(!item || !['course','mentorship','ebook'].includes(item.type))return response({error:'product_unavailable'},404);
+  if(screen&&(!isScreenLibrary(item)||item.currency!=='NGN'||Number(item.price_kobo)!==350000||!env.RESEND_API_KEY||!env.EMAIL_FROM))return response({error:'delivery_not_ready'},503);
   // Do not charge until this product's delivery destination is configured.
   // Mentorship has no delivery link: it falls back to the admin's Telegram links.
   const deliverable=item.type==='mentorship'
@@ -60,7 +68,7 @@ export const onRequestPost = async ({ request, env }) => {
   if(clefDirect&&!skillSpark&&pricingNow>=GUIDE_OFFER_END)return response({error:'offer_ended',message:'The December offer has ended.'},409);
   if(clefDirect&&(item.type!=='ebook'||item.currency!=='NGN'))return response({error:'product_unavailable'},404);
   let amountKobo=clefDirect?CLEF_DIRECT_PAYMENT_KOBO:effectiveCoursePrice(item,pricingNow);
-  if(item.slug!==DECEMBER_VIDEO_SLUG&&item.slug!=='ai-digital-marketing-guide'&&item.slug!=='youtube-automation'&&item.slug!=='youtube-automation-mentorship')try{
+  if(!screen&&item.slug!==DECEMBER_VIDEO_SLUG&&item.slug!=='ai-digital-marketing-guide'&&item.slug!=='youtube-automation'&&item.slug!=='youtube-automation-mentorship')try{
     const sr=await env.DB.prepare("SELECT key,value FROM site_settings WHERE key IN ('bf_start','bf_end','bf_price_kobo')").all();
     const s2={};for(const r of (sr.results||[]))s2[r.key]=String(r.value||'').trim();
     const bp=Number(s2.bf_price_kobo||0);
@@ -73,7 +81,7 @@ export const onRequestPost = async ({ request, env }) => {
   if((expected!==undefined&&Number(expected)!==amountKobo)||((expiredOffer||item.slug===DECEMBER_VIDEO_SLUG)&&expected===undefined)){
     return response({error:'price_changed',amount_kobo:amountKobo,message:'The course price has changed. Review the updated amount before continuing.'},409);
   }
-  const ref=clefDirect?(skillSpark?'dtg-c1e3':'dtg-c1e2')+randomToken(13):'dtg-'+randomToken(15);
+  const ref=screen?'dtg-c1e4'+randomToken(13):clefDirect?(skillSpark?'dtg-c1e3':'dtg-c1e2')+randomToken(13):'dtg-'+randomToken(15);
   try {
     await env.DB.prepare(
       "INSERT INTO orders(reference,product_id,buyer_email,amount_kobo,currency,status) VALUES(?,?,?,?,?,'pending')"
@@ -87,8 +95,8 @@ export const onRequestPost = async ({ request, env }) => {
         currency:item.currency,
         reference:ref,
         // Keep the buyer on the site where their first-party attribution cookies were set.
-        callback_url:new URL('/payment',request.url).href,
-        metadata:{course_slug:item.slug,brand:item.slug==='creator-bundle'?'Clevdata':'Digital Training',...(clefDirect?{checkout_context:skillSpark?'clef-skillspark':'clef-free-guide'}:{})}
+        callback_url:new URL(screen?'/screen/checkout/':'/payment',request.url).href,
+        metadata:{course_slug:item.slug,...(screen?{checkout_context:'clef-screen',custom_fields:[{display_name:'First name',variable_name:'first_name',value:firstName},{display_name:'Last name',variable_name:'last_name',value:lastName}]}:{}),brand:item.slug==='creator-bundle'?'Clevdata':'Digital Training',...(clefDirect?{checkout_context:skillSpark?'clef-skillspark':'clef-free-guide'}:{})}
       })
     });
     if(!/^https:\/\/checkout\.paystack\.com\//.test(pay?.authorization_url||'')){
