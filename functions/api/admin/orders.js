@@ -20,12 +20,13 @@ export const onRequestGet=async({request,env})=>{
   const start=(n)=>new Date(Date.parse(date(n)+'T00:00:00+01:00')).toISOString().slice(0,19).replace('T',' ');
   const activity="CASE WHEN o.status='paid' THEN COALESCE(o.paid_at,o.created_at) ELSE o.created_at END";
   const conditions=[],args=[];
+  let from,to;
   const reminderState="CASE WHEN e.status IS NOT NULL THEN e.status WHEN o.status<>'pending' THEN 'none' WHEN COALESCE(r.reminder_opt_in,0)=0 THEN 'not_requested' WHEN o.created_at<datetime('now','-24 hours') THEN 'expired' ELSE 'waiting' END";
   if(!['all','sent','queued','failed','waiting','not_requested','expired'].includes(reminder))return response({error:'invalid_filter'},400);
   if(reminder!=='all'){conditions.push(`(${reminderState})=?`);args.push(reminder)}
   if(range!=='all'){
-    const from=custom?.start??(range==='today'?start(0):range==='yesterday'?start(1):start(6));
-    const to=custom?.end??(range==='yesterday'?start(0):start(-1));
+    from=custom?.start??(range==='today'?start(0):range==='yesterday'?start(1):start(6));
+    to=custom?.end??(range==='yesterday'?start(0):start(-1));
     conditions.push(`(${activity})>=? AND (${activity})<?`);args.push(from,to);
   }
   if(status!=='all'){conditions.push('o.status=?');args.push(status)}
@@ -38,7 +39,18 @@ export const onRequestGet=async({request,env})=>{
       const found=await env.DB.prepare("SELECT status FROM products WHERE slug=?").bind(product).first();
       if(!found)return response({available:false});
       const totals=await env.DB.prepare("SELECT COUNT(*) AS orders,COALESCE(SUM(o.status=\x27paid\x27),0) AS paid,COALESCE(SUM(o.status=\x27pending\x27),0) AS pending,COALESCE(SUM(o.status=\x27failed\x27),0) AS failed,COALESCE(SUM(o.status=\x27refunded\x27),0) AS refunded,COALESCE(SUM(CASE WHEN o.status=\x27paid\x27 THEN o.amount_kobo ELSE 0 END),0) AS revenue_kobo FROM orders o JOIN products p ON p.id=o.product_id"+where).bind(...args).first();
-      return response({available:true,status:found.status,totals});
+      // Traffic belongs to a landing path, not to the order cohort. Do not mix the home and Screen.
+      const paths=product==='ai-digital-marketing-guide'?['/']:product==='screen-youtube-18'?['/screen','/screen/']:null;
+      let traffic=null;
+      if(paths){
+        const bounded=range!=='all';
+        const whereTraffic=" WHERE kind='view' AND bot=0 AND slug IN ("+paths.map(()=>'?').join(',')+")"+(bounded?" AND ts>=? AND ts<?":"");
+        try{
+          const row=await env.DB.prepare("SELECT COUNT(*) AS views,COUNT(DISTINCT ip_hash) AS visitors FROM events"+whereTraffic).bind(...paths,...(bounded?[from,to]:[])).first();
+          traffic={views:Number(row?.views||0),visitors:Number(row?.visitors||0)};
+        }catch{/* An unavailable traffic query does not hide checkout totals. */}
+      }
+      return response({available:true,status:found.status,totals,traffic});
     }
     const countQuery=env.DB.prepare("SELECT COUNT(*) AS total,COALESCE(SUM(CASE WHEN o.status='paid' THEN o.amount_kobo ELSE 0 END),0) AS revenue_kobo"+join+where);
     const [count,rows]=await Promise.all([

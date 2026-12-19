@@ -191,6 +191,7 @@ function loadStats(range,refresh){
   if(workspace){
     $('statsUpdated').textContent='Refreshing…';
     $('workspaceSummaryNote').textContent='';
+    $('workspaceTrafficNote').textContent='';
     $('metrics').replaceChildren();
     const params=new URLSearchParams(query);params.set('product',workspace);params.set('summary','1');
     api('/api/admin/orders?'+params).then(d=>{
@@ -200,7 +201,14 @@ function loadStats(range,refresh){
       const t=d.totals||{};
       paintTiles([{l:'Paystack revenue',v:naira(t.revenue_kobo),hl:true},...[
         ['Order records','orders'],['Paid','paid'],['Pending','pending'],['Failed','failed'],['Refunded','refunded']
-      ].map(([l,k])=>({l,v:String(Number(t[k])||0)}))]);
+      ].map(([l,k])=>({l,v:String(Number(t[k])||0)})),...((workspace===MAIN_OFFER||workspace===SCREEN_OFFER)?[
+        {l:'Page views',v:d.traffic?String(Number(d.traffic.views)||0):'—'},
+        {l:'Visitors',v:d.traffic?String(Number(d.traffic.visitors)||0):'—'}
+      ]:[])]);
+      if(workspace===MAIN_OFFER||workspace===SCREEN_OFFER){
+        const page=workspace===MAIN_OFFER?'Main landing page only.':'Screen landing page only.';
+        $('workspaceTrafficNote').textContent=d.traffic?page+' Visitors are approximate.'+(workspace===SCREEN_OFFER?' Tracking starts with this update.':''):page+' Traffic is currently unavailable.';
+      }
       $('workspaceSummaryNote').textContent=(d.status==='draft'?'Draft · checkout closed. ':d.status==='paused'?'Paused · checkout closed. ':'')+'Paid orders use payment date; other orders use checkout date. Selar sales are not included.';
     }).catch(err=>{
       if(request!==statsRequest)return;

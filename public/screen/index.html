@@ -33,5 +33,14 @@
 <section class="section registration" aria-label="Business registration"><div class="wrap"><figure class="registration-card" id="registration-title"><img src="/telegram/cac-certificate-crop.jpg" width="759" height="465" alt="CAC Certificate of Registration for Clef Digital Training, BN 10073935" loading="lazy" decoding="async"><figcaption>CAC registered · BN 10073935</figcaption></figure></div></section></main><footer class="foot"><div class="wrap">© Clef Digital Training · BN 10073935</div></footer>
 <aside class="dock" aria-label="Offer shortcut"><strong>18 courses · ₦3,500</strong><a class="btn" href="/screen/checkout/">Get all 18 courses</a></aside>
 <script>
+(function(){
+  if(!['/screen','/screen/'].includes(location.pathname)||window.screenViewTracked)return;
+  window.screenViewTracked=true;
+  const key='trk:/screen/';
+  try{if(sessionStorage.getItem(key))return;sessionStorage.setItem(key,'1')}catch{}
+  const body=JSON.stringify({p:'/screen/',kind:'view'});
+  try{if(navigator.sendBeacon?.('/api/track',body))return}catch{}
+  try{fetch('/api/track',{method:'POST',body,keepalive:true,credentials:'same-origin'}).catch(()=>{})}catch{}
+})();
 const results=document.getElementById('youtube-results');const nav=document.querySelector('.proof-nav');if(results&&nav){nav.hidden=false;nav.addEventListener('click',e=>{const button=e.target.closest('button[data-scroll]');if(!button)return;const width=results.querySelector('figure').getBoundingClientRect().width+12;results.scrollBy({left:Number(button.dataset.scroll)*width,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});});}
 </script></body></html>
