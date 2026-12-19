@@ -105,3 +105,5 @@ button:focus-visible,a:focus-visible,summary:focus-visible,tr:focus-visible{outl
 .guide-country-table th:last-child,.guide-country-table td:last-child,.guide-country-table th:nth-child(2),.guide-country-table td:nth-child(2){text-align:right;font-variant-numeric:tabular-nums}
 .guide-country-table thead th{white-space:nowrap}
 .guide-country-table td[colspan]{text-align:left}
+
+.workspace-picker{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}.workspace-picker label{margin:0}.workspace-picker .f{max-width:100%}.workspace-refunds,#workspaceOwn p{margin-bottom:10px}#workspaceOwn a{text-decoration:underline}.workspace-picker .muted:empty{display:none}

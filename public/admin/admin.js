@@ -5,6 +5,42 @@ const make=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefi
 const data={overview:null,products:[],view:'overview'};
 let authenticated=false,loading=false;
 
+const MAIN_OFFER='ai-digital-marketing-guide', SCREEN_OFFER='screen-youtube-18';
+let workspace='';
+function workspaceName(slug){
+  if(slug===MAIN_OFFER)return 'AI Guide & SkillSpark';
+  if(slug===SCREEN_OFFER)return 'Screen';
+  return data.products.find(p=>p.slug===slug)?.name||'Product';
+}
+function syncWorkspace(){
+  const pick=$('workspaceFilter');
+  const slugs=[MAIN_OFFER,SCREEN_OFFER,...data.products.map(p=>p.slug).filter(x=>x!==MAIN_OFFER&&x!==SCREEN_OFFER)];
+  if(workspace&&!slugs.includes(workspace))workspace='';
+  const options=[['','All products'],...slugs.map(slug=>[slug,workspaceName(slug)])].map(([value,label])=>{const option=make('option',label);option.value=value;return option});
+  pick.replaceChildren(...options);pick.value=workspace;
+  const scoped=!!workspace,label=scoped?workspaceName(workspace):'';
+  $('workspaceTitle').textContent=scoped?label+' overview':'Overview';
+  const refunds=data.view==='refunds';
+  pick.disabled=refunds;
+  if(refunds)pick.value='';
+  $('workspaceHint').textContent=refunds?'Refunds and disputes are account-wide.':scoped?'Orders and product details for '+label+'.':'';
+  $('workspaceAll').classList.toggle('hide',scoped);
+  $('workspaceOnline').classList.toggle('hide',scoped);
+  $('workspaceOwn').classList.toggle('hide',!scoped);
+  $('workspaceSelar').classList.toggle('hide',workspace!==MAIN_OFFER);
+}
+$('workspaceFilter').addEventListener('change',()=>{
+  workspace=$('workspaceFilter').value;
+  $('productFilter').value='';
+  $('orderSearch').value='';
+  activityPage=1;activityStatus='all';$('reminderFilter').value='all';
+  document.querySelectorAll('[data-order-status]').forEach(b=>b.classList.toggle('on',b.dataset.orderStatus==='all'));
+  $('metrics').replaceChildren();$('orderRows').replaceChildren();++activityRequest;
+  renderProducts();loadStats(statsRange,true);
+  if(data.view==='activity')refreshOrders();
+});
+
+
 async function api(path,opts={}){
   const resp=await fetch(path,{credentials:'same-origin',cache:'no-store',...opts});
   let body={};try{body=await resp.json()}catch{}
@@ -65,6 +101,7 @@ document.querySelectorAll('[data-nav]').forEach(button=>button.addEventListener(
 function setTab(name){
   if(!['overview','activity','products','refunds'].includes(name))name='overview';
   data.view=name;
+  syncWorkspace();
   for(const button of document.querySelectorAll('[data-nav]'))
     button.classList.toggle('active',button.dataset.nav===name);
   for(const view of document.querySelectorAll('[data-section]')){
@@ -148,8 +185,31 @@ let statsRequest=0;
 function loadStats(range,refresh){
   statsRange=range;
   const request=++statsRequest;
+  syncWorkspace();
   document.querySelectorAll('#rangeChips .chip-btn').forEach(b=>b.classList.toggle('on',b.dataset.range===range));
   const query=new URLSearchParams({range,...(range==='custom'?statsDates:{})}).toString();
+  if(workspace){
+    $('statsUpdated').textContent='Refreshing…';
+    $('workspaceSummaryNote').textContent='';
+    $('metrics').replaceChildren();
+    const params=new URLSearchParams(query);params.set('product',workspace);params.set('summary','1');
+    api('/api/admin/orders?'+params).then(d=>{
+      if(request!==statsRequest)return;
+      $('statsUpdated').textContent='Selected dates · WAT';
+      if(!d.available){$('workspaceSummaryNote').textContent='This product has not been set up yet.';return}
+      const t=d.totals||{};
+      paintTiles([{l:'Paystack revenue',v:naira(t.revenue_kobo),hl:true},...[
+        ['Order records','orders'],['Paid','paid'],['Pending','pending'],['Failed','failed'],['Refunded','refunded']
+      ].map(([l,k])=>({l,v:String(Number(t[k])||0)}))]);
+      $('workspaceSummaryNote').textContent=(d.status==='draft'?'Draft · checkout closed. ':d.status==='paused'?'Paused · checkout closed. ':'')+'Paid orders use payment date; other orders use checkout date. Selar sales are not included.';
+    }).catch(err=>{
+      if(request!==statsRequest)return;
+      if(err.status===401||err.status===403){showLogin();return}
+      $('statsUpdated').textContent='Unable to load selected dates';
+      $('workspaceSummaryNote').textContent='Refresh to try again.';
+    });
+    return;
+  }
   if(refresh)delete statsCache[query];
   if(statsCache[query]){renderStats(statsCache[query]);return}
   $('statsUpdated').textContent='Refreshing…';
@@ -284,12 +344,17 @@ document.addEventListener('click',e=>{const b=e.target.closest('#rangeChips .chi
 $('refreshStats').addEventListener('click',()=>loadStats(statsRange,true));
 
 function renderProducts(){
+  syncWorkspace();
   const filter=$('productFilter'),selected=filter.value;filter.replaceChildren();const all=make('option','All products');all.value='';filter.append(all);
   for(const p of data.products){const option=make('option',p.name);option.value=p.slug;filter.append(option)}
-  if(data.products.some(p=>p.slug===selected))filter.value=selected;
+  const scoped=!!workspace;
+  if(scoped&&!data.products.some(p=>p.slug===workspace)){const option=make('option',workspaceName(workspace));option.value=workspace;filter.append(option)}
+  filter.value=scoped?workspace:data.products.some(p=>p.slug===selected)?selected:'';
+  filter.disabled=scoped;
   const root=$('productCards');root.replaceChildren();
-  if(!data.products.length){root.append(make('div','No products','empty'));return}
-  for(const p of data.products){
+  const visibleProducts=scoped?data.products.filter(p=>p.slug===workspace):data.products;
+  if(!visibleProducts.length){root.append(make('div',scoped?'This product has not been set up yet.':'No products','empty'));return}
+  for(const p of visibleProducts){
     const row=make('div',undefined,'prow');
     const main=make('div',undefined,'pmain');
     main.append(make('div',p.name,'pname'));
@@ -404,7 +469,12 @@ function shortName(n){
 }
 function refreshOrders(){
   const request=++activityRequest;
-  const params=new URLSearchParams({range:activityRange,status:activityStatus,reminder:$('reminderFilter').value,page:String(activityPage),product:$('productFilter').value,q:$('orderSearch').value.trim()});
+  if(workspace&&!data.products.some(p=>p.slug===workspace)){
+    $('orderRows').replaceChildren(make('div','This product has not been set up yet.','empty'));
+    $('orderResults').textContent='';$('orderPage').textContent='';$('previousOrders').disabled=true;$('nextOrders').disabled=true;
+    return;
+  }
+  const params=new URLSearchParams({range:activityRange,status:activityStatus,reminder:$('reminderFilter').value,page:String(activityPage),product:workspace||$('productFilter').value,q:$('orderSearch').value.trim()});
   if(activityRange==='custom'&&activityDates){params.set('from',activityDates.from);params.set('to',activityDates.to)}
   $('orderResults').textContent='Loading…';$('previousOrders').disabled=true;$('nextOrders').disabled=true;
   api('/api/admin/orders?'+params.toString()).then(result=>{

@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0b2635">
 <meta name="robots" content="noindex,nofollow">
 <title>Digital Training Admin</title>
-<link rel="stylesheet" href="/admin/admin.css?v=checkout-feedback1">
+<link rel="stylesheet" href="/admin/admin.css?v=workspaces1">
 </head>
 <body>
 <header class="top">
@@ -32,9 +32,10 @@
 <div id="console" class="hide">
   <main class="body">
     <div id="mainNotice" class="alert hide" role="alert"></div>
+    <div class="card workspace-picker"><label for="workspaceFilter">Product workspace</label><select class="f slim" id="workspaceFilter"><option value="">All products</option></select><span class="muted" id="workspaceHint"></span></div>
 
     <section class="view" data-section="overview">
-      <div class="dashboard-head"><h1>Overview</h1><div class="dashboard-actions"><span class="online" title="Visitors active in the last 15 minutes"><i></i><b id="onlineCount">—</b> online</span><button id="refreshStats" class="ghost small" type="button" aria-label="Refresh data">↻ Refresh</button></div></div>
+      <div class="dashboard-head"><h1 id="workspaceTitle">Overview</h1><div class="dashboard-actions"><span id="workspaceOnline" class="online" title="Visitors active in the last 15 minutes"><i></i><b id="onlineCount">—</b> online</span><button id="refreshStats" class="ghost small" type="button" aria-label="Refresh data">↻ Refresh</button></div></div>
       <div class="rangebar"><div class="chips" id="rangeChips">
           <button class="chip-btn on" type="button" data-range="today">Today</button>
           <button class="chip-btn" type="button" data-range="yesterday">Yesterday</button>
@@ -43,6 +44,8 @@
         </div><span id="statsUpdated" class="muted" role="status">Loading…</span></div>
       <details class="date-block" id="statsDates"><summary>Dates</summary><form class="date-form" id="statsDateForm"><label>From <input class="f slim" name="from" type="date" required></label><label>To <input class="f slim" name="to" type="date" required></label><button class="ghost small" type="submit">Apply</button><span class="muted">Nigeria time</span><span class="date-error hide" role="alert"></span></form></details>
       <div class="tiles" id="metrics"></div>
+      <div id="workspaceOwn" class="hide"><p class="muted" id="workspaceSummaryNote"></p><p class="muted hide" id="workspaceSelar">Confirmed guide payments: <a href="https://selar.com/v2/me/dashboard/sales/allsales">Selar Sales</a>.</p></div>
+      <div id="workspaceAll">
       <p class="muted">Confirmed Selar payments: <a href="https://selar.com/v2/me/dashboard/sales/allsales">Selar Sales</a>. Payment totals here are from Paystack.</p>
       <div class="dashboard-grid">
       <div class="card" id="statsCard">
@@ -78,6 +81,7 @@
         <details class="card metric-detail"><summary>Pending payments</summary><div class="activity-metrics" id="pendingPaymentStatuses" title="Latest stored Paystack status for orders in this date range."></div></details>
         <details class="card metric-detail"><summary>Checkout recovery <small id="recoveryStatus" class="muted"></small></summary><div class="activity-metrics" id="recoveryMetrics" title="Paid orders within three days of a reminder; queued and failed counts are all-time."></div></details>
       </div>
+      </div>
     </section>
 
     <section class="view hide" data-section="activity">
@@ -94,6 +98,7 @@
 
     <section class="view hide" data-section="refunds">
       <div class="dashboard-head"><h1>Refunds &amp; Disputes</h1><button id="refreshRefunds" class="ghost small" type="button">Refresh</button></div>
+      <p class="muted workspace-refunds">Refunds and disputes cover all products.</p>
       <div class="card refund-panel">
         <form id="refundRecordForm"><label for="refundRef">Record a request</label><div class="refund-record"><input id="refundRef" class="f" required maxlength="90" placeholder="Paystack reference"><button class="go" type="submit">Add</button></div></form>
         <p id="refundNotice" class="msg" role="status"></p>
@@ -139,6 +144,6 @@
     <div class="foot" id="orderActions"></div>
   </div>
 </div>
-<script src="/admin/admin.js?v=country-traffic1" defer></script>
+<script src="/admin/admin.js?v=workspaces1" defer></script>
 </body>
 </html>

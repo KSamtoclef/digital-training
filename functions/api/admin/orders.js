@@ -13,6 +13,8 @@ export const onRequestGet=async({request,env})=>{
   if(range==='custom'&&!custom)return response({error:'invalid_filter'},400);
   const product=(p.get('product')||'').trim(),search=(p.get('q')||'').trim().slice(0,254);
   if(product&&!/^[a-z0-9-]{3,80}$/.test(product))return response({error:'invalid_product'},400);
+  const isSummary=p.get('summary')==='1';
+  if(isSummary&&(!product||search||status!=='all'||reminder!=='all'))return response({error:'invalid_filter'},400);
   const page=Math.max(1,Math.min(100000,Math.trunc(Number(p.get('page'))||1))),limit=25;
   const date=(n)=>new Date(Date.now()+3600000-n*86400000).toISOString().slice(0,10);
   const start=(n)=>new Date(Date.parse(date(n)+'T00:00:00+01:00')).toISOString().slice(0,19).replace('T',' ');
@@ -32,6 +34,12 @@ export const onRequestGet=async({request,env})=>{
   const where=conditions.length?' WHERE '+conditions.join(' AND '):'';
   const join=" FROM orders o JOIN products p ON p.id=o.product_id LEFT JOIN checkout_recovery r ON r.reference=o.reference LEFT JOIN email_outbox e ON e.id='reminder:'||o.reference LEFT JOIN payment_provider_checks pc ON pc.reference=o.reference";
   try{
+    if(isSummary){
+      const found=await env.DB.prepare("SELECT status FROM products WHERE slug=?").bind(product).first();
+      if(!found)return response({available:false});
+      const totals=await env.DB.prepare("SELECT COUNT(*) AS orders,COALESCE(SUM(o.status=\x27paid\x27),0) AS paid,COALESCE(SUM(o.status=\x27pending\x27),0) AS pending,COALESCE(SUM(o.status=\x27failed\x27),0) AS failed,COALESCE(SUM(o.status=\x27refunded\x27),0) AS refunded,COALESCE(SUM(CASE WHEN o.status=\x27paid\x27 THEN o.amount_kobo ELSE 0 END),0) AS revenue_kobo FROM orders o JOIN products p ON p.id=o.product_id"+where).bind(...args).first();
+      return response({available:true,status:found.status,totals});
+    }
     const countQuery=env.DB.prepare("SELECT COUNT(*) AS total,COALESCE(SUM(CASE WHEN o.status='paid' THEN o.amount_kobo ELSE 0 END),0) AS revenue_kobo"+join+where);
     const [count,rows]=await Promise.all([
       (args.length?countQuery.bind(...args):countQuery).first(),
