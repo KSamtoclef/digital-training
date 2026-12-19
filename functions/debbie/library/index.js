@@ -1,0 +1,12 @@
+import {getSession,escapeHtml} from '../../../lib/academy.js';
+import {DEBBIE_SLUG,debbieMaterials} from '../../../lib/debbie.js';
+const page=(heading,html,code)=>new Response('<!doctype html><html lang="en-NG"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Debbie Digital</title><style>body{font:16px/1.6 system-ui;max-width:650px;margin:35px auto;padding:0 18px;background:#fbfaff;color:#211637}li{padding:.4rem 0}</style><main><h1>'+heading+'</h1>'+html+'</main></html>',{status:code,headers:{'Content-Type':'text/html;charset=UTF-8','Cache-Control':'private, no-store','X-Robots-Tag':'noindex','Referrer-Policy':'no-referrer'}});
+export async function onRequestGet({request,env}){
+ const user=await getSession(request,env);
+ if(!user)return page('Sign in to Debbie Digital',`<p>Use the same email you paid with.</p><form id="signin" method="post"><label for="buyer-email">Email address</label> <input id="buyer-email" type="email" autocomplete="email" required> <button type="submit">Send sign-in link</button></form><p id="signin-status" role="status"></p><script>const f=document.querySelector('#signin'),status=document.querySelector('#signin-status'),b=f.querySelector('button');f.addEventListener('submit',async e=>{e.preventDefault();if(b.disabled)return;b.disabled=true;try{const q=await fetch('/api/auth/request',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:document.querySelector('#buyer-email').value,next:'debbie'})});if(!q.ok)throw Error();status.textContent='If this email has a paid Debbie order, check your inbox for a sign-in link.';}catch{status.textContent='Could not send the link. Please try again.';}finally{b.disabled=false;}});</script>`,401);
+ const paid=await env.DB.prepare("SELECT 1 AS allowed FROM enrollments e JOIN orders o ON o.reference=e.order_reference AND o.product_id=e.product_id JOIN products p ON p.id=e.product_id WHERE e.student_id=? AND p.slug=? AND o.status='paid' LIMIT 1").bind(user.id,DEBBIE_SLUG).first();
+ if(!paid)return page('No Debbie Digital purchase found','<p>Use the email from your receipt. If you already paid, don’t pay again.</p>',403);
+ const lessons=await debbieMaterials(env);
+ if(!lessons)return page('Your courses aren’t available yet','<p>Reply to your purchase email for help. Don’t pay again.</p>',503);
+ return page('Your 15 Debbie Digital courses','<ol>'+lessons.map(x=>'<li><a rel="noopener noreferrer" href="'+escapeHtml(x.url)+'">'+escapeHtml(x.name)+'</a></li>').join('')+'</ol>',200);
+}
