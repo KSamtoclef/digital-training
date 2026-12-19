@@ -362,9 +362,11 @@ function renderProducts(){
     meta.append(chip(p.status),make('span',naira(p.price_kobo)));
     meta.append(make('span',p.type==='mentorship'?(p.resource_url?'✓ Link added':'→ Telegram'):(p.resource_url?'✓ Link added':'✗ No link'),p.resource_url||p.type==='mentorship'?'ok-l':'no-l'));
     if(p.sold_count!==undefined)meta.append(make('span',(p.sold_count||0)+' sold · '+naira(p.revenue_kobo||0)+(p.last_sold?' · '+String(p.last_sold).slice(5,10):''),p.sold_count?'ok-l':'no-l'));
-    main.append(meta);row.append(main);
+    main.append(meta);
+    if(p.slug===SCREEN_OFFER)main.append(make('p',p.status==='draft'?'Draft · checkout closed. Screen checkout is managed separately.':'Screen checkout is managed separately from this product status.','muted'));
+    row.append(main);
     const acts=make('div',undefined,'pacts');
-    if(p.status==='published'||p.status==='paused'){
+    if(p.slug!==SCREEN_OFFER&&(p.status==='published'||p.status==='paused')){
       const tog=make('button',p.status==='published'?'Pause':'Resume','ghost small');tog.type='button';
       tog.addEventListener('click',async()=>{tog.disabled=true;
         try{
@@ -531,6 +533,9 @@ function openEditor(item){
   $('description').value=item?.description||'';
   $('type').value=item?.type||'course';
   $('status').value=item?.status||'draft';
+  const screen=item?.slug===SCREEN_OFFER;
+  $('status').disabled=screen;$('slug').readOnly=screen;
+  $('screenEditorNote').classList.toggle('hide',!screen);
   $('price').value=item?(Number(item.price_kobo)/100):5000;
   $('resource').value=item?.resource_url||'';
   msg('saveMessage','');$('name').focus();
@@ -554,6 +559,9 @@ $('productForm').addEventListener('submit',async event=>{
     resource_url:$('resource').value.trim()
   };
   try{
+    const screen=data.products.find(p=>p.id===payload.id&&p.slug===SCREEN_OFFER);
+    if(screen){payload.slug=SCREEN_OFFER;payload.status=screen.status;}
+    else if(payload.slug===SCREEN_OFFER)throw new Error('Edit the existing Screen product. Screen checkout is managed separately.');
     await api('/api/admin/products',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload)});
     const refreshed=await api('/api/admin/products');
     data.products=refreshed.products||[];renderProducts();closeEditor();
