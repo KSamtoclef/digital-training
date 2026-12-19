@@ -73,6 +73,27 @@ main{padding-bottom:0}
 .course-list-grid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}.course-list-card ol{margin:8px 0 0;padding-left:1.55em}.course-list-card li{margin:.42rem 0;padding-left:.18em}.course-list-card li::marker{color:var(--red);font-weight:750}@media(max-width:600px){.course-list-grid{grid-template-columns:1fr}}
 .course-topics summary{cursor:pointer;font-weight:700;padding:4px 0;min-height:28px}.course-topics summary::marker{color:var(--red)}.course-topics summary:focus-visible{outline:2px solid var(--red);outline-offset:2px;border-radius:3px}.course-topics p{margin:3px 0 10px;font-size:.9rem;line-height:1.42;color:var(--body)}.course-topics[open]{padding-bottom:2px}
 .source-stories{margin:18px 0 0;border:1px solid var(--line);border-radius:12px;padding:12px 14px}.source-stories summary{cursor:pointer;font-weight:800;color:var(--red)}.source-stories section{margin-top:17px}.source-stories section h3{margin-bottom:6px}.source-stories section p{margin:0 0 9px;color:var(--body)}.source-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.source-cards img{width:100%;aspect-ratio:auto;object-fit:contain;background:#fff}.source-stories .proof-note{margin-top:14px}@media(max-width:620px){.source-cards{grid-template-columns:1fr}}
+
+.hero{padding:clamp(26px,5vw,66px) 0;background:radial-gradient(ellipse at 85% 0%,#f6dfd1,transparent 66%),var(--white);text-align:left}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.14fr) minmax(0,.86fr);gap:clamp(20px,5vw,66px);align-items:center}
+.hero .lede{margin:0 0 18px;padding:0;border:0;background:transparent;max-width:44ch;color:var(--body)}
+.hero h1{margin:12px 0 13px;font-size:clamp(2.2rem,5.4vw,4.7rem);text-wrap:initial;max-width:13ch}
+.hero .deal{margin:0;padding:0;border:0;box-shadow:none;background:transparent}
+.hero .deal-price{justify-content:flex-start;margin:3px 0 11px}.hero .cta{width:auto;max-width:100%;min-height:52px}
+.hero .hero-registration{margin:13px 0 0}.hero-anchors{display:flex;flex-wrap:wrap;gap:8px 18px;margin:13px 0 0;font-size:.86rem;font-weight:760}
+.hero-anchors a,.intro-link{color:#8f291d;text-underline-offset:3px}
+.bundle-art{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1fr);align-items:center;gap:clamp(10px,2vw,22px);padding:clamp(14px,3vw,28px);background:linear-gradient(145deg,#78352c,#34201c);border:1px solid #963d2d;border-radius:21px;color:#fff8ef;box-shadow:0 18px 33px #5a231d25}
+.bundle-art img{width:100%;height:auto;display:block;border-radius:5px;box-shadow:0 9px 22px #200a0766}.bundle-art figcaption{min-width:0}
+.bundle-art figcaption>span{display:block;font-size:.7rem;font-weight:850;letter-spacing:.13em;color:#f7c57b;text-transform:uppercase}
+.bundle-art figcaption strong{display:block;margin:7px 0;font-size:clamp(1.11rem,2.7vw,1.8rem);line-height:1.06}.bundle-art ul{padding:0;margin:8px 0 0;list-style:none;font-size:clamp(.77rem,1.7vw,.92rem);line-height:1.38}.bundle-art li+li{margin-top:5px}
+#pack-intro{background:#fff8f2;border-block:1px solid var(--line);scroll-margin-top:14px}
+.intro-grid{display:grid;grid-template-columns:minmax(0,1.36fr) minmax(0,1fr);gap:clamp(14px,3vw,28px);align-items:start;margin:19px 0 0}
+.intro-grid video{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:15px;background:#261613;border:1px solid #e6c7b6}
+.intro-grid video:focus-visible,.intro-link:focus-visible{outline:3px solid #811f17;outline-offset:4px}
+.start-steps{list-style:none;display:grid;gap:8px;margin:0;padding:0}.start-steps li{display:flex;align-items:flex-start;gap:10px;background:#fffdf9;border:1px solid var(--line);border-radius:11px;padding:10px 12px}.start-steps span{font-weight:850;color:#a12c20}.start-steps b{display:block;line-height:1.23}.start-steps p{font-size:.85rem;color:var(--body);line-height:1.4}
+#pack-courses{scroll-margin-top:14px}.course-list-card h3{color:#902818}.course-list-card{background:#fffaf5}
+@media(max-width:700px){.hero-grid,.intro-grid{grid-template-columns:1fr}.hero h1{font-size:clamp(2.08rem,9.1vw,3.4rem);max-width:17ch}.bundle-art{max-width:390px;grid-template-columns:minmax(0,.57fr) minmax(0,1fr);padding:14px 18px}.bundle-art img{max-width:108px}.hero .cta{min-height:50px}}
+@media(min-width:701px){.intro-grid .start-steps{gap:10px}}
 </style>
 <script>
 (function(w,d){if(location.hostname!=='digital-training.pages.dev'||w.oaiq)return;
@@ -85,19 +106,36 @@ main{padding-bottom:0}
 <body>
 <header><div class="wrap nav"><div class="brand"><span class="mark" aria-hidden="true">CD</span>Clef Digital</div><small>Digital Training</small></div></header>
 <main>
-<section class="hero" aria-labelledby="headline"><div class="wrap">
+<section class="hero" aria-labelledby="headline"><div class="wrap hero-grid">
+<div>
 <span class="badge">Clef SkillSpark</span>
-<p class="hero-registration"><a href="#registration">CAC-registered · BN 10073935</a></p>
-<h1 id="headline">14+ Courses &amp; Skills <em>to Learn This December</em></h1>
-<p class="lede">14 courses + the AI Digital Marketing Guide.</p>
+<h1 id="headline">14 Digital Skills Courses. <em>Pick Where to Start.</em></h1>
+<p class="lede">Learn to create ebooks, design with Canva, market on WhatsApp or publish on Amazon. All 14 courses and the AI Digital Marketing Guide are included.</p>
 <section class="deal" aria-label="December price">
-  <div class="deal-price"><span class="deal-chip">December offer</span><strong>₦2,000</strong></div>
+  <div class="deal-price"><strong>₦2,000</strong><span class="deal-chip">December offer</span></div>
   <a class="cta" data-guide-pay href="/payment?offer=skillspark">Get the Full Skill for ₦2,000 <span aria-hidden="true">→</span></a>
 </section>
-
-
+<p class="hero-anchors"><a href="#pack-intro">Watch the 25-second video</a><a href="#pack-courses">See all 14 courses</a></p>
+<p class="hero-registration">CAC-registered · BN 10073935</p>
+</div>
+<figure class="bundle-art">
+  <img src="/buy/guide-cover-small.webp" width="352" height="550" alt="The Complete Beginner’s Guide to AI Digital Marketing" decoding="async">
+  <figcaption><span>What’s inside</span><strong>14 courses + the guide</strong>
+  <ul><li>Ebooks &amp; design</li><li>Marketing &amp; sales</li><li>Amazon publishing &amp; apps</li></ul></figcaption>
+</figure>
 </div></section>
-<section class="band band--soft" aria-labelledby="learn-title"><div class="wrap">
+<section id="pack-intro" class="band" aria-labelledby="intro-title"><div class="wrap">
+<p class="kicker">A quick look</p><h2 id="intro-title">What could you make first?</h2>
+<div class="intro-grid">
+  <video id="skills-explainer-video" controls playsinline preload="none" width="960" height="540" poster="/buy/skills-explainer.webp" aria-label="What you get with Clef Digital Training and how to start an ebook. Includes narration and captions."><source src="/buy/skills-explainer.mp4" type="video/mp4">Read the steps beside the video.</video>
+  <ol class="start-steps">
+    <li><span aria-hidden="true">01</span><div><b>Pick one skill</b><p>Start with something you want to make, like a short ebook.</p></div></li>
+    <li><span aria-hidden="true">02</span><div><b>Try it on your phone</b><p>Answer one question people already ask you.</p></div></li>
+    <li><span aria-hidden="true">03</span><div><b>Choose your next course</b><p>Explore Canva, WhatsApp marketing, Amazon publishing or app creation.</p></div></li>
+  </ol>
+</div>
+</div></section>
+<section id="pack-courses" class="band band--soft" aria-labelledby="learn-title"><div class="wrap">
 <h2 id="learn-title">What you get for ₦2,000</h2>
 <p class="section-copy">Interested in Amazon KDP, WhatsApp automation, design or building apps? <strong>Pick your path.</strong> All 14 courses and the AI Digital Marketing Guide are included.</p>
 <div class="path-grid course-list-grid"><article class="card course-list-card"><h3>Create and design</h3><ol start="1"><li><details class="course-topics"><summary>Smartphone Ebook Creation</summary><p>Write an ebook on your phone, design a Canva cover and set up checkout.</p></details></li><li><details class="course-topics"><summary>AI Art and Animation</summary><p>Make AI art, animate it, and add sound and captions.</p></details></li><li><details class="course-topics"><summary>Graphic Design</summary><p>Make logos, product graphics, social posts and book covers in Canva.</p></details></li><li><details class="course-topics"><summary>Create an Online Course With Your Phone</summary><p>An introduction and five modules on creating a course with your phone.</p></details></li></ol></article>
@@ -113,7 +151,7 @@ main{padding-bottom:0}
   </div>
   <div class="cards story-steps">
     <article class="card"><p class="kicker">What clicked</p><h3>What could I make that someone would buy?</h3><p>That was the question that helped me stop watching videos and start making something.</p></article>
-    <article class="card"><p class="kicker">What the payments showed</p><h3>It came in one sale at a time.</h3><p>By December 17, I’d made ₦303,000 in sales from my AI guide and YouTube course. Now I’ll teach you how to make a digital product of your own and start finding buyers.</p></article>
+    <article class="card"><p class="kicker">What the payments showed</p><h3>It came in one sale at a time.</h3><p>In this December snapshot, I’d made ₦303,000 in sales across my AI guide and YouTube course. Now I’ll teach you how to make a digital product of your own and start finding buyers.</p></article>
   </div>
   <section class="hero-sales" aria-labelledby="hero-sales-title">
   <h2 id="hero-sales-title">My December sales</h2>
@@ -154,7 +192,7 @@ main{padding-bottom:0}
 </div></section>
 <section class="band" id="what-you-get" aria-labelledby="recap-title"><div class="wrap offer-recap">
 <img src="/buy/guide-cover-small.webp" width="352" height="550" alt="The Complete Beginner’s Guide to AI Digital Marketing cover" loading="lazy" decoding="async">
-<div><p class="kicker">What your payment covers</p><h2 id="recap-title">The 14-course library and the AI Digital Marketing Guide</h2><a class="cta" data-guide-pay href="/payment?offer=skillspark">Get the Full Skill for ₦2,000 <span aria-hidden="true">→</span></a></div></div></section>
+<div><p class="kicker">What your payment covers</p><h2 id="recap-title">14 courses and the AI Digital Marketing Guide</h2><a class="cta" data-guide-pay href="/payment?offer=skillspark">Get the Full Skill for ₦2,000 <span aria-hidden="true">→</span></a></div></div></section>
 <section class="band fit" aria-labelledby="fit-title"><div class="wrap"><h2 id="fit-title">Find a path that fits your goal</h2><div class="cards"><article class="card"><h3>Starting from scratch?</h3><p>Choose one skill and make something you can show. Start with an ebook, a design, or a simple app.</p></article><article class="card"><h3>Already selling?</h3><p>Start with WhatsApp or email marketing and practise reaching customers who are interested.</p></article></div></div></section>
 <section class="band faq" aria-labelledby="faq-title"><div class="wrap">
   <h2 id="faq-title">Quick answers</h2>
