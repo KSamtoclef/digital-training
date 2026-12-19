@@ -6,7 +6,7 @@ export const onRequestGet = async ({ env, request }) => {
   if (!env.DB) return json({ error: 'catalog_unavailable' }, 503);
   try {
     const result = await env.DB.prepare(
-      "SELECT slug,name,description,type,price_kobo,currency,(resource_url IS NOT NULL OR type='mentorship') AS deliverable FROM products WHERE status='published' ORDER BY created_at"
+      "SELECT slug,name,description,type,price_kobo,currency,(resource_url IS NOT NULL OR type='mentorship') AS deliverable FROM products WHERE status='published' AND slug<>'debbie-digital-15-courses' ORDER BY created_at"
     ).all();
     const now=Date.now();
     const country = request.cf?.country;
