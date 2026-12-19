@@ -5,16 +5,17 @@ const make=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefi
 const data={overview:null,products:[],view:'overview'};
 let authenticated=false,loading=false;
 
-const MAIN_OFFER='ai-digital-marketing-guide', SCREEN_OFFER='screen-youtube-18';
+const MAIN_OFFER='ai-digital-marketing-guide', SCREEN_OFFER='screen-youtube-18', DEBBIE_OFFER='debbie-digital-15-courses';
 let workspace='';
 function workspaceName(slug){
   if(slug===MAIN_OFFER)return 'AI Guide & SkillSpark';
   if(slug===SCREEN_OFFER)return 'Screen';
+  if(slug===DEBBIE_OFFER)return 'Debbie Digital';
   return data.products.find(p=>p.slug===slug)?.name||'Product';
 }
 function syncWorkspace(){
   const pick=$('workspaceFilter');
-  const slugs=[MAIN_OFFER,SCREEN_OFFER,...data.products.map(p=>p.slug).filter(x=>x!==MAIN_OFFER&&x!==SCREEN_OFFER)];
+  const slugs=[MAIN_OFFER,SCREEN_OFFER,DEBBIE_OFFER,...data.products.map(p=>p.slug).filter(x=>![MAIN_OFFER,SCREEN_OFFER,DEBBIE_OFFER].includes(x))];
   if(workspace&&!slugs.includes(workspace))workspace='';
   const options=[['','All products'],...slugs.map(slug=>[slug,workspaceName(slug)])].map(([value,label])=>{const option=make('option',label);option.value=value;return option});
   pick.replaceChildren(...options);pick.value=workspace;
@@ -199,17 +200,18 @@ function loadStats(range,refresh){
       $('statsUpdated').textContent='Selected dates · WAT';
       if(!d.available){$('workspaceSummaryNote').textContent='This product has not been set up yet.';return}
       const t=d.totals||{};
-      paintTiles([{l:'Paystack revenue',v:naira(t.revenue_kobo),hl:true},...[
+      paintTiles([{l:workspace===DEBBIE_OFFER?'Paystack · bundle revenue':'Paystack revenue',v:d.totals?naira(t.revenue_kobo):'—',hl:true},...[
         ['Order records','orders'],['Paid','paid'],['Pending','pending'],['Failed','failed'],['Refunded','refunded']
-      ].map(([l,k])=>({l,v:String(Number(t[k])||0)})),...((workspace===MAIN_OFFER||workspace===SCREEN_OFFER)?[
+      ].map(([l,k])=>({l,v:d.totals?String(Number(t[k])||0):'—'})),...(([MAIN_OFFER,SCREEN_OFFER,DEBBIE_OFFER].includes(workspace))?[
         {l:'Page views',v:d.traffic?String(Number(d.traffic.views)||0):'—'},
-        {l:'Visitors',v:d.traffic?String(Number(d.traffic.visitors)||0):'—'}
+        {l:'Visitors',v:d.traffic?String(Number(d.traffic.visitors)||0):'—'},...((workspace===DEBBIE_OFFER&&d.traffic)?[{l:'Course clicks',v:String(d.traffic.course_clicks||0)},{l:'Checkout clicks',v:String(d.traffic.checkout_clicks||0)},{l:'Active last 15 min',v:String(d.traffic.active_15m||0)}]:[])
       ]:[])]);
-      if(workspace===MAIN_OFFER||workspace===SCREEN_OFFER){
-        const page=workspace===MAIN_OFFER?'Main landing page only.':'Screen landing page only.';
+      if([MAIN_OFFER,SCREEN_OFFER,DEBBIE_OFFER].includes(workspace)){
+        const page=workspace===MAIN_OFFER?'Main landing page only.':workspace===DEBBIE_OFFER?'Debbie Digital landing page only.':'Screen landing page only.';
         $('workspaceTrafficNote').textContent=d.traffic?page+' Visitors are approximate.'+(workspace===SCREEN_OFFER?' Tracking starts with this update.':''):page+' Traffic is currently unavailable.';
       }
-      $('workspaceSummaryNote').textContent=(d.status==='draft'?'Draft · checkout closed. ':d.status==='paused'?'Paused · checkout closed. ':'')+'Paid orders use payment date; other orders use checkout date. Selar sales are not included.';
+      $('workspaceSummaryNote').textContent=(d.status==='not_configured'?'Paystack orders not configured. ':d.status==='draft'?'Draft · checkout closed. ':d.status==='paused'?'Paused · checkout closed. ':'')+(workspace===DEBBIE_OFFER?'Paystack · 15-course bundle only. ':'Paid orders use payment date; other orders use checkout date. Selar sales are not included.');
+      if(workspace===DEBBIE_OFFER){const legacy=make('a','Flutterwave · previous orders ↗');legacy.href='https://admin.salesadsacademy.online/orders';$('workspaceSummaryNote').append(legacy);}
     }).catch(err=>{
       if(request!==statsRequest)return;
       if(err.status===401||err.status===403){showLogin();return}

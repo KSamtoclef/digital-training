@@ -31,16 +31,18 @@ export const onRequestGet=async({request,env})=>{
   }
   if(status!=='all'){conditions.push('o.status=?');args.push(status)}
   if(product){conditions.push('p.slug=?');args.push(product)}
+  if(product==='debbie-digital-15-courses')conditions.push("o.provider='paystack'");
   if(search){conditions.push("(instr(lower(o.buyer_email),lower(?))>0 OR instr(lower(o.reference),lower(?))>0 OR instr(lower(p.name),lower(?))>0)");args.push(search,search,search)}
   const where=conditions.length?' WHERE '+conditions.join(' AND '):'';
   const join=" FROM orders o JOIN products p ON p.id=o.product_id LEFT JOIN checkout_recovery r ON r.reference=o.reference LEFT JOIN email_outbox e ON e.id='reminder:'||o.reference LEFT JOIN payment_provider_checks pc ON pc.reference=o.reference";
   try{
     if(isSummary){
       const found=await env.DB.prepare("SELECT status FROM products WHERE slug=?").bind(product).first();
-      if(!found)return response({available:false});
+      const debbie=product==='debbie-digital-15-courses';
+      if(!found&&!debbie)return response({available:false});
       const totals=await env.DB.prepare("SELECT COUNT(*) AS orders,COALESCE(SUM(o.status=\x27paid\x27),0) AS paid,COALESCE(SUM(o.status=\x27pending\x27),0) AS pending,COALESCE(SUM(o.status=\x27failed\x27),0) AS failed,COALESCE(SUM(o.status=\x27refunded\x27),0) AS refunded,COALESCE(SUM(CASE WHEN o.status=\x27paid\x27 THEN o.amount_kobo ELSE 0 END),0) AS revenue_kobo FROM orders o JOIN products p ON p.id=o.product_id"+where).bind(...args).first();
       // Traffic belongs to a landing path, not to the order cohort. Do not mix the home and Screen.
-      const paths=product==='ai-digital-marketing-guide'?['/']:product==='screen-youtube-18'?['/screen','/screen/']:null;
+      const paths=product==='ai-digital-marketing-guide'?['/']:product==='screen-youtube-18'?['/screen','/screen/']:product==='debbie-digital-15-courses'?['/debbie-digital/']:null;
       let traffic=null;
       if(paths){
         const bounded=range!=='all';
@@ -48,9 +50,17 @@ export const onRequestGet=async({request,env})=>{
         try{
           const row=await env.DB.prepare("SELECT COUNT(*) AS views,COUNT(DISTINCT ip_hash) AS visitors FROM events"+whereTraffic).bind(...paths,...(bounded?[from,to]:[])).first();
           traffic={views:Number(row?.views||0),visitors:Number(row?.visitors||0)};
+          if(product==='debbie-digital-15-courses'){
+            const engagement=await env.DB.prepare("SELECT COUNT(CASE WHEN kind='course_click' THEN 1 END) AS course_clicks,COUNT(CASE WHEN kind='checkout_click' THEN 1 END) AS checkout_clicks FROM events WHERE bot=0 AND slug=?"+(bounded?" AND ts>=? AND ts<?":"")).bind(paths[0],...(bounded?[from,to]:[])).first();
+            const recent=await env.DB.prepare("SELECT COUNT(DISTINCT ip_hash) AS online, EXISTS(SELECT 1 FROM events WHERE bot=0 AND slug=?) AS recording FROM events WHERE bot=0 AND slug=? AND kind IN ('view','course_click','checkout_click') AND ts BETWEEN datetime('now','-15 minutes') AND datetime('now')").bind(paths[0],paths[0]).first();
+            traffic.course_clicks=Number(engagement?.course_clicks||0);
+            traffic.checkout_clicks=Number(engagement?.checkout_clicks||0);
+            traffic.active_15m=Number(recent?.online||0);
+            if(!recent?.recording)traffic=null;
+          }
         }catch{/* An unavailable traffic query does not hide checkout totals. */}
       }
-      return response({available:true,status:found.status,totals,traffic});
+      return response({available:true,status:found?.status||'not_configured',totals:found?totals:null,traffic});
     }
     const countQuery=env.DB.prepare("SELECT COUNT(*) AS total,COALESCE(SUM(CASE WHEN o.status='paid' THEN o.amount_kobo ELSE 0 END),0) AS revenue_kobo"+join+where);
     const [count,rows]=await Promise.all([
