@@ -23,8 +23,6 @@
 .preview-band .course-access a{color:#203bb9;font-weight:750}
 @media(max-width:760px){.preview-layout{grid-template-columns:1fr;gap:16px}.preview-media{border-radius:14px}}
 
-.preview-sound{display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin-top:10px;padding:8px 14px;background:#e7edff;color:#14287f;border:1px solid #bdc9f6;border-radius:10px;font:inherit;font-weight:800;cursor:pointer}
-.preview-sound[hidden]{display:none}.preview-sound:focus-visible{outline:3px solid #2244e7;outline-offset:3px}.preview-status{font-size:.86rem;color:var(--soft);margin-top:4px}.preview-status:empty{display:none}
 </style></head><body>
 <header class="nav"><div class="wrap"><a class="brand" href="/" aria-label="Clef Digital Training main shop"><span>CD</span> Clef Digital Training</a><a class="verified" href="#registration-title">CAC Registered</a></div></header>
 <main>
@@ -39,7 +37,7 @@
 <p class="intro">Pick a topic, make original videos without showing your face, and see how YouTube ad monetization starts.</p>
 <div class="preview-layout">
 <div class="preview-player"><figure class="preview-media"><video id="faceless-lesson-video" controls playsinline preload="none" width="960" height="540" poster="/screen/faceless-youtube-start.webp" aria-label="How to start a faceless YouTube channel and qualify for ad monetization. Includes narration and captions."><source src="/screen/faceless-youtube-start.mp4" type="video/mp4">Your browser cannot play this video. The key steps are listed beside it.</video></figure>
-<button type="button" class="preview-sound" id="faceless-play-sound" aria-controls="faceless-lesson-video" hidden>▶ Play with sound</button><p class="preview-status" id="faceless-play-status" role="status"></p></div>
+</div>
 <div class="steps">
 <article class="step"><b>01</b><h3>Pick one audience</h3><p>Start with one useful topic, like phone tips for beginners.</p></article>
 <article class="step"><b>02</b><h3>Build a repeatable workflow</h3><p>Outline with ChatGPT, then publish original videos using narration and visuals you can use.</p></article>
@@ -71,6 +69,4 @@
 })();
 const results=document.getElementById('youtube-results');const nav=document.querySelector('.proof-nav');if(results&&nav){nav.hidden=false;nav.addEventListener('click',e=>{const button=e.target.closest('button[data-scroll]');if(!button)return;const width=results.querySelector('figure').getBoundingClientRect().width+12;results.scrollBy({left:Number(button.dataset.scroll)*width,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});});}
 
-const lessonVideo=document.getElementById('faceless-lesson-video');const lessonSound=document.getElementById('faceless-play-sound');const lessonStatus=document.getElementById('faceless-play-status');
-if(lessonVideo&&lessonSound&&lessonStatus){lessonSound.hidden=false;lessonSound.addEventListener('click',()=>{lessonVideo.defaultMuted=false;lessonVideo.muted=false;lessonVideo.volume=1;lessonVideo.play().then(()=>{lessonStatus.textContent='Sound is on.';}).catch(()=>{lessonStatus.textContent='Tap Play on the video to start.';});});}
 </script></body></html>
