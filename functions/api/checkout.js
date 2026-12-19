@@ -34,6 +34,9 @@ export const onRequestPost = async ({ request, env }) => {
   const screen=slug==='screen-youtube-18';
   const screenOrigin=new URL(request.url).origin;
   if((screen||body?.checkout_context==='clef-screen')&&(!screen||body?.checkout_context!=='clef-screen'||screenOrigin!=='https://digital-training.pages.dev'||request.headers.get('origin')!==screenOrigin||body.expected_amount_kobo!==350000))return response({error:'invalid_offer'},400);
+  const nameField=value=>typeof value==='string'?value.normalize('NFC').trim().replace(/\s+/g,' '):'';
+  const firstName=screen?nameField(body.first_name):'', lastName=screen?nameField(body.last_name):'';
+  if(screen&&[firstName,lastName].some(name=>!name||name.length>70||!/^[\p{L}\p{M} .’'-]+$/u.test(name)))return response({error:'invalid_details',message:'Enter your first and last name.'},400);
   if(screen&&env.SCREEN_DELIVERY_READY!=='true')return response({error:'delivery_not_ready'},503);
   const skillSpark=body?.checkout_context==='clef-skillspark';
   const clefDirect=skillSpark||body?.checkout_context==='clef-free-guide';
@@ -93,7 +96,7 @@ export const onRequestPost = async ({ request, env }) => {
         reference:ref,
         // Keep the buyer on the site where their first-party attribution cookies were set.
         callback_url:new URL(screen?'/screen/checkout/':'/payment',request.url).href,
-        metadata:{course_slug:item.slug,brand:item.slug==='creator-bundle'?'Clevdata':'Digital Training',...(clefDirect?{checkout_context:skillSpark?'clef-skillspark':'clef-free-guide'}:{})}
+        metadata:{course_slug:item.slug,...(screen?{checkout_context:'clef-screen',custom_fields:[{display_name:'First name',variable_name:'first_name',value:firstName},{display_name:'Last name',variable_name:'last_name',value:lastName}]}:{}),brand:item.slug==='creator-bundle'?'Clevdata':'Digital Training',...(clefDirect?{checkout_context:skillSpark?'clef-skillspark':'clef-free-guide'}:{})}
       })
     });
     if(!/^https:\/\/checkout\.paystack\.com\//.test(pay?.authorization_url||'')){
