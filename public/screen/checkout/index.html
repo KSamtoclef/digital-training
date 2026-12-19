@@ -1,0 +1,19 @@
+<!doctype html><html lang="en-NG"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Pay ₦3,500 | Clef Digital Training</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#edf2ff;color:#101942;font:16px/1.5 system-ui,sans-serif}main{max-width:480px;margin:8vh auto;padding:24px;border:1px solid #dbe3fa;border-radius:22px;background:#fff;width:calc(100% - 30px)}h1{line-height:1.1;letter-spacing:-.035em}label,input,button{display:block}input,button{font:inherit;width:100%;min-height:50px;border-radius:10px;margin:6px 0 14px;padding:10px}input{border:1px solid #8995bc}button{border:0;font-weight:800;background:#2444df;color:white;cursor:pointer}button:disabled{opacity:.65;cursor:wait}a{color:#203bb9}small{color:#465578}.names{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.names input{min-width:0}.price{font-size:1.4rem}@media(max-width:380px){.names{grid-template-columns:1fr;gap:0}}</style></head><body><main><a href="/screen/">← Course page</a><h1>Get all 18 courses</h1><p><strong class="price">₦3,500</strong> · One payment</p>
+<form id="order"><div class="names"><div><label for="first">First name</label><input id="first" name="given-name" type="text" autocomplete="given-name" maxlength="70" required></div><div><label for="last">Last name</label><input id="last" name="family-name" type="text" autocomplete="family-name" maxlength="70" required></div></div><label for="email">Email address</label><input id="email" type="email" autocomplete="email" inputmode="email" maxlength="254" required><small>Use this email to access your courses.</small><button type="submit">Pay ₦3,500 with Paystack</button></form><p id="result" role="status" aria-live="polite"></p><a id="learning" href="/screen/library/" hidden>Open my recorded courses →</a></main><script>
+const f=document.getElementById('order'),status=document.getElementById('result'),button=f.querySelector('button'),learning=document.getElementById('learning');
+const ref=new URLSearchParams(location.search).get('reference');
+if(ref&&/^dtg-c1e4[a-f0-9]{26}$/.test(ref)){
+ f.hidden=true; status.textContent='Checking your payment…';
+ fetch('/api/access?reference='+encodeURIComponent(ref),{cache:'no-store'}).then(r=>r.json().then(x=>({ok:r.ok,x}))).then(({ok,x})=>{
+ if(!ok||x.product?.slug!=='screen-youtube-18'||x.product?.amount_kobo!==350000)throw Error();
+ status.textContent='Payment confirmed. Sign in with the same email to open your courses.';learning.hidden=false;
+ }).catch(()=>{status.textContent='Payment isn’t confirmed here yet. If you were charged, don’t pay again. Refresh to check or contact Clef with your receipt reference.';});
+}
+f.addEventListener('submit',async e=>{e.preventDefault();if(button.disabled)return;
+button.disabled=true;status.textContent='Opening Paystack…';
+try{const r=await fetch('/api/checkout',{method:'POST',signal:AbortSignal.timeout(24000),headers:{'content-type':'application/json'},body:JSON.stringify({slug:'screen-youtube-18',email:document.getElementById('email').value,first_name:document.getElementById('first').value,last_name:document.getElementById('last').value,checkout_context:'clef-screen',expected_amount_kobo:350000,recovery_policy:'v3'})});
+const d=await r.json();if(r.status===400&&d.error==='invalid_details')throw Error(d.message||'Check your name and email.');if(!r.ok||d.amount_kobo!==350000||!/^dtg-c1e4[a-f0-9]{26}$/.test(d.reference||''))throw Error('Checkout isn’t open. No payment has been taken on this page.');
+const u=new URL(d.checkout_url);if(u.origin!=='https://checkout.paystack.com')throw Error('The secure payment page couldn’t be opened.');location.assign(u.href);
+}catch(e){status.textContent=e.name==='TimeoutError'?'Checkout took too long. Try again.':e.message;button.disabled=false;}});
+</script></body></html>
