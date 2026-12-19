@@ -130,7 +130,7 @@ export const onRequestPost=async({request,env})=>{
         const mailbox=env.EMAIL_FROM.match(/<([^<>]+)>\s*$/)?.[1]??env.EMAIL_FROM;
         if(clef&&!/^[^\s@<>]+@[^\s@<>]+$/.test(mailbox))throw Error('invalid_sender');
         const content=clef?clefReminderContent(stage,unsubscribe):reminderContent(o,link,Date.now(),unsubscribe,final);
-        const r=await fetch('https://api.resend.com/emails',{method:'POST',signal:AbortSignal.timeout(10000),headers:{authorization:'Bearer '+env.RESEND_API_KEY,'content-type':'application/json','Idempotency-Key':id},body:JSON.stringify({from:clef?'Clef from Clef Digital Training <'+mailbox+'>':env.EMAIL_FROM,to:[o.buyer_email],...content})});
+        const r=await fetch('https://api.resend.com/emails',{method:'POST',signal:AbortSignal.timeout(10000),headers:{authorization:'Bearer '+env.RESEND_API_KEY,'content-type':'application/json','Idempotency-Key':id},body:JSON.stringify({from:clef?'Clef from Clef Digital Training <'+mailbox+'>':env.EMAIL_FROM,to:[o.buyer_email],...content,...(o.slug==='ai-digital-marketing-guide'?{reply_to:'clefdigitalacademy@gmail.com'}:{})})});
         if(!r.ok)throw Error('mail_failed');
         await env.DB.prepare("UPDATE email_outbox SET status='sent',delivered_at=datetime('now') WHERE id=?").bind(id).run();sent++;
       }catch{failed++;await env.DB.prepare("UPDATE email_outbox SET status='failed' WHERE id=?").bind(id).run()}

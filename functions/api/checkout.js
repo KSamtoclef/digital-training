@@ -34,13 +34,20 @@ export const onRequestPost = async ({ request, env }) => {
   const screen=slug==='screen-youtube-18';
   const screenOrigin=new URL(request.url).origin;
   if((screen||body?.checkout_context==='clef-screen')&&(!screen||body?.checkout_context!=='clef-screen'||screenOrigin!=='https://digital-training.pages.dev'||request.headers.get('origin')!==screenOrigin||body.expected_amount_kobo!==350000))return response({error:'invalid_offer'},400);
-  const nameField=value=>typeof value==='string'?value.normalize('NFC').trim().replace(/\s+/g,' '):'';
-  const firstName=screen?nameField(body.first_name):'', lastName=screen?nameField(body.last_name):'';
-  if(screen&&[firstName,lastName].some(name=>!name||name.length>70||!/^[\p{L}\p{M} .’'-]+$/u.test(name)))return response({error:'invalid_details',message:'Enter your first and last name.'},400);
   if(screen){const gate=await env.DB.prepare("SELECT value FROM site_settings WHERE key='screen_delivery_ready'").first().catch(()=>null);if(gate?.value!=='true')return response({error:'delivery_not_ready'},503);}
   const skillSpark=body?.checkout_context==='clef-skillspark';
   const clefDirect=skillSpark||body?.checkout_context==='clef-free-guide';
   if(clefDirect && (new URL(request.url).origin!=='https://digital-training.pages.dev'||request.headers.get('origin')!=='https://digital-training.pages.dev'||slug!=='ai-digital-marketing-guide'||body.expected_amount_kobo!==CLEF_DIRECT_PAYMENT_KOBO))return response({error:'invalid_offer'},400);
+  const nameField=value=>typeof value==='string'?value.normalize('NFC').trim().replace(/\s+/g,' '):'';
+  const directDetails=clefDirect&&(body.details_version===1||['first_name','last_name','phone'].some(key=>Object.hasOwn(body,key)));
+  const collectName=screen||directDetails;
+  const firstName=collectName?nameField(body.first_name):'',lastName=collectName?nameField(body.last_name):'';
+  if(collectName&&[firstName,lastName].some(name=>!name||name.length>70||!/[\p{L}]/u.test(name)||!/^[-\p{L}\p{M} .’']+$/u.test(name)))return response({error:'invalid_details',message:'Enter your first and last name.'},400);
+  const suppliedPhone=directDetails&&typeof body.phone==='string'?body.phone.trim():'';
+  const phone=suppliedPhone.replace(/[ ().-]/g,'');
+  if(directDetails&&((body.phone!=null&&typeof body.phone!=='string')||suppliedPhone.length>25||(suppliedPhone&&!/^\+?\d{7,15}$/.test(phone))))return response({error:'invalid_details',message:'Check the phone number or leave it blank.'},400);
+  const customFields=collectName?[{display_name:'First name',variable_name:'first_name',value:firstName},{display_name:'Last name',variable_name:'last_name',value:lastName}]:[];
+  if(phone)customFields.push({display_name:'Phone number',variable_name:'phone',value:phone});
   if(env.PAYSTACK_MODE==='test' && (!env.QA_ALLOWED_EMAIL || email!==emailAddress(env.QA_ALLOWED_EMAIL))){
     return response({error:'test_checkout_restricted'},403);
   }
@@ -96,7 +103,7 @@ export const onRequestPost = async ({ request, env }) => {
         reference:ref,
         // Keep the buyer on the site where their first-party attribution cookies were set.
         callback_url:new URL(screen?'/screen/checkout/':'/payment',request.url).href,
-        metadata:{course_slug:item.slug,...(screen?{checkout_context:'clef-screen',custom_fields:[{display_name:'First name',variable_name:'first_name',value:firstName},{display_name:'Last name',variable_name:'last_name',value:lastName}]}:{}),brand:item.slug==='creator-bundle'?'Clevdata':'Digital Training',...(clefDirect?{checkout_context:skillSpark?'clef-skillspark':'clef-free-guide'}:{})}
+        metadata:{course_slug:item.slug,...(screen?{checkout_context:'clef-screen'}:{}),...(customFields.length?{custom_fields:customFields}:{}),brand:item.slug==='creator-bundle'?'Clevdata':'Digital Training',...(clefDirect?{checkout_context:skillSpark?'clef-skillspark':'clef-free-guide'}:{})}
       })
     });
     if(!/^https:\/\/checkout\.paystack\.com\//.test(pay?.authorization_url||'')){

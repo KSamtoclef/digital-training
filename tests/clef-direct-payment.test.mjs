@@ -35,6 +35,19 @@ test('the server charges 200000 kobo only for this offer and keeps the existing 
  assert.equal(provider[0].amount,200000);assert.equal(orders[0][3],200000);
  assert.equal((await post({checkout_context:undefined,expected_amount_kobo:200000})).status,200);
  assert.equal(provider[1].amount,200000);
+ const profile={details_version:1,checkout_context:'clef-skillspark',first_name:' Ada ',last_name:'Okafor',phone:'+234 800 000 0000',recovery_policy:'v3',reminder_opt_in:false};
+ assert.equal((await post({...profile,last_name:'  '})).status,400);
+ assert.equal((await post({...profile,phone:'invalid number'})).status,400);
+ assert.equal(orders.length,2);
+ const named=await post(profile);
+ assert.equal(named.status,200);
+ assert.equal(provider[2].amount,200000);
+ assert.equal(provider[2].callback_url,host+'/payment');
+ assert.equal(provider[2].metadata.checkout_context,'clef-skillspark');
+ assert.deepEqual(provider[2].metadata.custom_fields.map(({variable_name,value})=>[variable_name,value]),[['first_name','Ada'],['last_name','Okafor'],['phone','+2348000000000']]);
+ assert.equal((await post({...profile,phone:''})).status,200);
+ assert.equal(provider[3].metadata.custom_fields.length,2);
+
 });
 test('only the Pages homepage serves the direct sales design',async()=>{
   const env={ASSETS:{fetch:async req=>new Response(new URL(req.url).pathname)}};

@@ -62,7 +62,10 @@ test('unpublished products stop promotions while legacy payment fulfillment and 
     assert.equal(res.status,200);const result=await res.json();assert.equal(result.reconciliation.paid,1);assert.equal(result.sent,1);
     assert.equal(emails.length,3);assert.ok(!emails.some(e=>e.to[0]==='retired@example.com'));
     for(const email of ['settled@example.com','retry@example.com'])assert.equal(emails.find(e=>e.to[0]===email)?.subject,'Your Digital Training purchase is confirmed');
-    assert.equal(emails.find(e=>e.to[0]==='guide@example.com')?.subject,'Your AI Digital Marketing Guide checkout is unfinished');
+    const reminder=emails.find(e=>e.to[0]==='guide@example.com');
+    assert.equal(reminder?.subject,'Need help finishing checkout?');
+    assert.equal(reminder?.reply_to,'clefdigitalacademy@gmail.com');
+    assert.match(reminder?.text,/unsubscribe/i);
     assert.equal(db.prepare("SELECT count(*) AS n FROM email_outbox WHERE kind='purchase_access' AND status='sent'").get().n,2);
     assert.equal(db.prepare('SELECT count(*) AS n FROM enrollments WHERE order_reference=?').get(orders[1].reference).n,1);
     assert.equal(db.prepare('SELECT status FROM orders WHERE reference=?').get(orders[1].reference).status,'paid');

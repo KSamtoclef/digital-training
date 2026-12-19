@@ -8,17 +8,17 @@
 <meta name="referrer" content="no-referrer">
 <title>Secure Checkout | Digital Training</title>
 <style>
-*{box-sizing:border-box}html{color-scheme:light}body{margin:0;min-height:100svh;padding:32px 16px;display:grid;place-items:center;color:#301e1b;font:16px/1.5 system-ui,sans-serif;background:radial-gradient(ellipse at 50% 15%,#852c39,#4c1823 60%,#36101a)}
-main{width:min(100%,460px);background:#fffaf3;border-radius:26px;padding:clamp(21px,5vw,34px);box-shadow:0 22px 80px #29080f66;border:1px solid #ffded1}
-.brand{margin:0 0 11px;color:#8e2130;font-weight:800;font-size:.75rem;letter-spacing:.12em;text-transform:uppercase}
-h1{margin:0 0 18px;font-size:clamp(1.65rem,6vw,2.2rem);line-height:1.08;letter-spacing:-.045em}
-.order{display:grid;grid-template-columns:46px 1fr auto;align-items:center;gap:12px;background:#f8eae1;border:1px solid #efd7ce;border-radius:13px;padding:12px;margin:0 0 20px}
-.cover{width:46px;height:58px;border-radius:6px;object-fit:cover}.product{font-weight:740;font-size:.92rem;line-height:1.25}.type{font-size:.77rem;color:#674944;margin-top:4px}.price{font-weight:820;font-size:1.13rem;white-space:nowrap}
-label{display:block;font-weight:750;margin:0 0 6px}input{width:100%;min-height:52px;border:1px solid #a98a82;border-radius:9px;padding:10px 12px;background:#fff;color:#301e1b;font:inherit}input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #bd4c60;outline-offset:3px}
-button{margin-top:15px;width:100%;min-height:54px;border:0;border-radius:10px;background:#9a2638;color:#fff;font:790 1rem system-ui,sans-serif;cursor:pointer}button:hover{background:#791727}button:disabled{opacity:.7;cursor:wait}.hint{color:#654b46;font-size:.83rem;margin:6px 0 0}.status{color:#872330;font-size:.87rem;margin:9px 0 0}.status:empty{display:none}
-.foot{border-top:1px solid #ecd8ce;margin-top:19px;padding-top:13px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;color:#654b46;font-size:.8rem}.foot span{display:inline-flex;gap:6px;align-items:center}.foot a{color:#812438;text-underline-offset:2px}.foot svg{width:13px;height:13px}
-.payhelp{border-top:1px solid #ecd8ce;margin-top:14px;padding-top:12px;color:#654b46;font-size:.86rem}.payhelp summary{width:fit-content;min-height:34px;cursor:pointer;color:#812438;font-weight:750}.payhelp summary:focus-visible{outline:3px solid #bd4c60;outline-offset:3px}.payhelp p{margin:6px 0 8px}.payhelp .reasons{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}.payhelp button{width:auto;margin:0;min-height:42px;padding:6px 11px;border:1px solid #d8b6ad;background:#fffaf3;color:#812438;font:650 .82rem system-ui,sans-serif}.payhelp button:hover{background:#f8eae1}.payhelp button:disabled{cursor:default;opacity:.65}.payhelp a{color:#812438;text-underline-offset:2px}
-@media(max-width:345px){.order{grid-template-columns:1fr auto}.cover{display:none}}
+*{box-sizing:border-box}html{color-scheme:light}body{margin:0;background:#faf1e9;color:#301e1b;font:16px/1.5 system-ui,sans-serif}
+main{width:min(460px,calc(100% - 28px));margin:clamp(18px,6vh,56px) auto;padding:clamp(18px,5vw,28px);background:#fffdf9;border:1px solid #ead6cb;border-radius:19px}
+.back,.foot a{color:#812438;text-underline-offset:3px}.back{font-size:.85rem}h1{margin:12px 0 5px;font-size:clamp(1.56rem,6vw,1.98rem);line-height:1.12;letter-spacing:-.035em}
+.order{margin:0 0 19px;color:#63483f;font-size:.89rem}.price{font-size:1.21rem;color:#8e241b;white-space:nowrap}
+label{display:block;font-size:.9rem;font-weight:740;margin:0 0 5px}.field{min-width:0;margin-bottom:11px}.names{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.optional{color:#654b46;font-weight:550}
+input{width:100%;min-width:0;min-height:49px;border:1px solid #a98a82;border-radius:9px;padding:9px 11px;background:#fff;color:#301e1b;font:inherit}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #9c392b;outline-offset:3px}
+button{margin:3px 0 0;width:100%;min-height:51px;border:0;border-radius:10px;background:#9b2a20;color:#fff;font:790 1rem system-ui,sans-serif;cursor:pointer}
+button:hover{background:#7a1b14}button:disabled{opacity:.7;cursor:wait}.status{color:#872330;font-size:.88rem;margin:8px 0}.status:empty{display:none}
+.foot{border-top:1px solid #ecd8ce;margin-top:16px;padding-top:11px;display:flex;gap:8px 14px;flex-wrap:wrap;color:#654b46;font-size:.78rem}
+@media(max-width:350px){.names{grid-template-columns:1fr;gap:0}}
 </style>
 <script>
 (function(w,d){if(location.hostname!=='digital-training.pages.dev'||w.oaiq)return;
@@ -30,49 +30,34 @@ button{margin-top:15px;width:100%;min-height:54px;border:0;border-radius:10px;ba
 </head>
 <body>
 <main>
-<p class="brand">Digital Training</p>
-<h1>Complete your order</h1>
-<div class="order">
-<img class="cover" src="/img/ai-marketing-cover-digital-training.webp" alt="" width="46" height="58">
-<div><div class="product">AI Digital Marketing Guide</div><div class="type">PDF + Smartphone Ebook Creation video course</div></div>
-<span class="price">₦2,000</span>
+<a class="back" href="/">← Course page</a>
+<h1 id="offer-name">Get the AI Digital Marketing Guide</h1>
+<p class="order"><strong class="price">₦2,000</strong> · One payment</p>
+<form id="checkout" method="post" aria-labelledby="offer-name">
+<div class="names">
+  <div class="field"><label for="first-name">First name</label><input id="first-name" name="first_name" type="text" autocomplete="given-name" maxlength="70" required></div>
+  <div class="field"><label for="last-name">Last name</label><input id="last-name" name="last_name" type="text" autocomplete="family-name" maxlength="70" required></div>
 </div>
-<form id="checkout" method="post">
-<label for="email">Email address</label>
-<input id="email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" placeholder="you@example.com" required aria-describedby="delivery error">
-<p class="hint" id="delivery">Your guide and bonus course links will be sent to this email after payment.</p>
+<div class="field"><label for="email">Email address</label><input id="email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" required></div>
+<div class="field"><label for="phone">Phone number <span class="optional">(optional)</span></label><input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="25"></div>
 <p class="status" id="error" role="alert" aria-live="polite"></p>
-<button id="pay" type="submit" disabled>Confirm &amp; pay ₦2,000</button>
-<noscript><p class="status">Enable JavaScript to open Paystack Checkout.</p></noscript>
+<button id="pay" type="submit" disabled>Continue to payment</button>
+<noscript><p class="status">Enable JavaScript to continue to payment.</p></noscript>
 </form>
 <div class="foot">
-<span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/></svg>Secure payment via Paystack</span>
+<a href="mailto:clefdigitalacademy@gmail.com?subject=Digital%20Training%20payment%20help">Payment help</a>
+<a href="/privacy.html">Privacy</a>
 <a href="/terms">Terms</a>
+<a href="/refunds">Refunds</a>
 </div>
-<details class="payhelp">
-<summary>Need help with payment?</summary>
-<p>The price is ₦2,000, one time. What stopped you from finishing?</p>
-<div class="reasons" role="group" aria-label="Optional checkout feedback">
-<button type="button" data-pay-reason="checkout_feedback_payment">Payment trouble</button>
-<button type="button" data-pay-reason="checkout_feedback_price">The price</button>
-<button type="button" data-pay-reason="checkout_feedback_course">Question about the course</button>
-<button type="button" data-pay-reason="checkout_feedback_browsing">Just browsing</button>
-</div>
-<p id="pay-feedback-status" class="status" role="status"></p>
-<p>Already debited? Don’t pay again. <a href="mailto:clefdigitalacademy@gmail.com?subject=Clef%20Digital%20Training%20payment%20help">Email Clef for help</a> or <a href="/refunds">check the refund policy</a>. Never send your card details, PIN or OTP.</p>
-</details>
 </main>
 <script>
 'use strict';
 const form=document.querySelector('#checkout'), btn=document.querySelector('#pay'), error=document.querySelector('#error');
 let checkoutMeasured=false;
 const skillSpark=new URL(location.href).searchParams.get('offer')==='skillspark';
-if(skillSpark){
-  document.querySelector('.product').textContent='Clef SkillSpark Library';
-  document.querySelector('.type').textContent='14 course folders + AI Digital Marketing Guide';
-  document.querySelector('#delivery').textContent='After payment, use this email to sign in to My Learning and open your courses.';
-}
-const idle='Confirm & pay ₦2,000';
+if(skillSpark)document.querySelector('#offer-name').textContent='Get all 14 courses + the guide';
+const idle='Continue to payment';
 const expiry=Date.parse('2027-01-01T00:00:00+01:00');
 function track(kind,more={}){
   fetch('/api/track',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({p:'/payment',kind,...more}),keepalive:true}).catch(()=>{});
@@ -81,27 +66,14 @@ function restore(){
   const ended=!skillSpark&&Date.now()>=expiry;btn.disabled=ended;btn.textContent=ended?'December offer ended':idle;
   if(ended)error.textContent='The ₦2,000 December offer has ended.';
 }
-const feedback=document.querySelectorAll('[data-pay-reason]'), feedbackStatus=document.querySelector('#pay-feedback-status');
-feedback.forEach(choice=>choice.addEventListener('click',async()=>{
-  feedback.forEach(b=>b.disabled=true);
-  try{
-    const r=await fetch('/api/track',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({p:'/payment',kind:choice.dataset.payReason}),keepalive:true});
-    const result=await r.json();
-    if(!r.ok||result.ok!==true)throw Error('feedback_failed');
-    feedbackStatus.textContent='Thanks. Your answer was saved.';
-  }catch{
-    feedbackStatus.textContent='Your answer wasn’t saved. You can try again or email Clef for help.';
-    feedback.forEach(b=>b.disabled=false);
-  }
-}));
 track('view');restore();
 form.elements.email.addEventListener('input',()=>track('checkout_open'),{once:true});
 window.addEventListener('pageshow',restore);
 form.addEventListener('submit',async(e)=>{
   e.preventDefault();
   if(btn.disabled||!form.reportValidity())return;
-  if(Date.now()>=expiry){restore();return}
-  const started=performance.now();track('checkout_submit');btn.disabled=true;btn.textContent='Opening Paystack…';error.textContent='';
+  if(!skillSpark&&Date.now()>=expiry){restore();return}
+  const started=performance.now();track('checkout_submit');btn.disabled=true;btn.textContent='Opening secure payment…';error.textContent='';
   let go=false;
   let timer;
   try{
@@ -112,7 +84,7 @@ form.addEventListener('submit',async(e)=>{
     }
     const controller=new AbortController();
     timer=setTimeout(()=>controller.abort(),25000);
-    const r=await fetch('/api/checkout',{method:'POST',signal:controller.signal,headers:{'content-type':'application/json'},body:JSON.stringify({slug:'ai-digital-marketing-guide',email,expected_amount_kobo:200000,checkout_context:skillSpark?'clef-skillspark':'clef-free-guide',recovery_policy:'v3',reminder_opt_in:false})});
+    const r=await fetch('/api/checkout',{method:'POST',signal:controller.signal,headers:{'content-type':'application/json'},body:JSON.stringify({slug:'ai-digital-marketing-guide',email,first_name:form.elements.first_name.value.trim(),last_name:form.elements.last_name.value.trim(),phone:form.elements.phone.value.trim(),details_version:1,expected_amount_kobo:200000,checkout_context:skillSpark?'clef-skillspark':'clef-free-guide',recovery_policy:'v3',reminder_opt_in:false})});
     const d=await r.json();
     if(!r.ok||d.amount_kobo!==200000||!/^https:\/\/checkout\.paystack\.com\/[A-Za-z0-9_/?&=%-]+$/.test(d.checkout_url||''))throw Error(d.message||'Could not open Paystack. If you were charged, check your receipt before trying again.');
     track('checkout_redirect',{elapsed_ms:Math.round(performance.now()-started)});go=true;location.assign(d.checkout_url);
