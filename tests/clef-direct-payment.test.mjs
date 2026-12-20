@@ -16,12 +16,12 @@ test('checkout entry serves the dedicated form only before Paystack returns',asy
 });
 test('the server charges 200000 kobo only for this offer and keeps the existing callback',async(t)=>{
  t.mock.method(Date,'now',()=>Date.parse('2026-12-17T03:00:00Z'));
- const orders=[],provider=[];
+ const orders=[],provider=[],meta=[];let brokenMeta=false;
  t.mock.method(globalThis,'fetch',async(url,init)=>{
   assert.equal(url,'https://api.paystack.co/transaction/initialize');
   provider.push(JSON.parse(init.body));return Response.json({status:true,data:{authorization_url:'https://checkout.paystack.com/test-session'}});
  });
- const env={DB:{prepare(sql){return{bind(...args){return{first:async()=>guide,run:async()=>{if(sql.startsWith('INSERT INTO orders'))orders.push(args)}}}}}},
+ const env={DB:{prepare(sql){return{bind(...args){return{first:async()=>guide,run:async()=>{if(sql.startsWith('INSERT INTO orders'))orders.push(args);if(sql.startsWith('INSERT INTO clef_meta_course_orders')){if(brokenMeta)throw Error('missing table');meta.push(args)};if(sql.startsWith('INSERT INTO promo_order_sources'))throw Error('promo analytics unavailable')}}}}}},
   PAYSTACK_MODE:'live',PAYSTACK_SECRET_KEY:'sk_live_mock',LIVE_PAYMENTS_APPROVED:'true',CHECKOUT_ENABLED:'true',COURSE_DELIVERY_READY:'true',RESEND_API_KEY:'mock',EMAIL_FROM:'checkout@example.com'};
  const post=(over={}, origin=host)=>onRequestPost({request:new Request(host+'/api/checkout',{method:'POST',headers:{'origin':origin,'content-type':'application/json'},body:JSON.stringify({slug:guide.slug,email:'test@example.com',checkout_context:'clef-free-guide',expected_amount_kobo:200000,...over})}),env});
  assert.equal((await post({expected_amount_kobo:1})).status,400);
@@ -47,7 +47,16 @@ test('the server charges 200000 kobo only for this offer and keeps the existing 
  assert.deepEqual(provider[2].metadata.custom_fields.map(({variable_name,value})=>[variable_name,value]),[['first_name','Ada'],['last_name','Okafor'],['phone','+2348000000000']]);
  assert.equal((await post({...profile,phone:''})).status,200);
  assert.equal(provider[3].metadata.custom_fields.length,2);
-
+ assert.equal(meta.length,0); // Ordinary checkout never creates affirmative metadata.
+ const tagged={...profile,clef_meta_original_opt_in:'skillspark'};
+ assert.equal((await post({...tagged,promo_source:'promo-skillspark'})).status,200);
+ assert.equal(meta.length,0); // Neither a spoofed opt-in nor a failed Promo row can opt Promo in.
+ assert.equal((await post(tagged)).status,200);
+ assert.deepEqual(meta,[[orders.at(-1)[0],'skillspark']]);
+ assert.equal(Object.hasOwn(provider.at(-1).metadata,'clef_meta_original_opt_in'),false);
+ brokenMeta=true;
+ assert.equal((await post(tagged)).status,200);
+ assert.equal(meta.length,1); // Missing attribution does not block payment.
 });
 test('only the Pages homepage serves the direct sales design',async()=>{
   const env={ASSETS:{fetch:async req=>new Response(new URL(req.url).pathname)}};

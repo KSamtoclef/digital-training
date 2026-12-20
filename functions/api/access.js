@@ -1,3 +1,4 @@
+import {clefCourseMetaPayload} from '../../lib/clef-meta-course.js';
 import {isSkillSparkOrder} from '../../lib/skillspark.js';
 import {response,verifyAndFulfill,deliveryUrlFor,mentorshipTarget,dispatchPurchaseEmail,isTelegramUrl,clefBonusUrlFor} from '../../lib/academy.js';
 // Instant post-payment handoff. The buyer's unguessable order reference is
@@ -27,7 +28,9 @@ export const onRequestGet=async({request,env,waitUntil})=>{
       ? await mentorshipTarget(env,item)
       : deliveryUrlFor(item||{},ref);
     if(!url)return response({status:'paid',redirect_ready:false,telegram_channel_url});
+    const metaCourse=await clefCourseMetaPayload({env,request,reference:ref,item,result});
     return response({
+      ...(metaCourse?{meta_course_purchase:metaCourse}:{}),
       status:'paid',
       redirect_ready:true,
       product:{slug:item.slug,name:item.name,type:item.type,amount_kobo:Number(item.amount_kobo)||0,...(new URL(request.url).hostname==='digital-training.pages.dev'&&item.slug==='december-ai-video'?{currency:item.currency,provider_mode:result.provider_mode}:{})},

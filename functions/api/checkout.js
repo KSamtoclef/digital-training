@@ -103,6 +103,16 @@ export const onRequestPost = async ({ request, env }) => {
       body.promo_source==='promo-skillspark'&&skillSpark?'promo-skillspark':null;
     if(promoSource)await env.DB.prepare('INSERT INTO promo_order_sources(reference,source) VALUES(?,?)')
       .bind(ref,promoSource).run().catch(()=>{});
+    // Measurement is optional, not a prerequisite to payment. An unknown origin is never eligible.
+    const metaOffer=screen?'screen':skillSpark?'skillspark':null;
+    if(metaOffer&&env.PAYSTACK_MODE!=='test'&&screenOrigin==='https://digital-training.pages.dev'&&
+        request.headers.get('origin')===screenOrigin&&!Object.hasOwn(body,'promo_source')&&
+        body.clef_meta_original_opt_in===metaOffer){
+      try {
+        await env.DB.prepare('INSERT INTO clef_meta_course_orders(reference,offer) VALUES(?,?)')
+          .bind(ref,metaOffer).run();
+      } catch {}
+    }
     const pay=await paystack(env,'/transaction/initialize',{
       method:'POST',
       signal:AbortSignal.timeout(18000),
