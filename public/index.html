@@ -1268,6 +1268,7 @@ async function openCourse(slug){
     const data=await r.json();
     if(!r.ok)throw Error('You may not have access to this course yet.');
     if(slug==='december-ai-video'&&data.resource_url==='https://voicefornigeria.com/api/december-download'){window.open('/api/december-download','_blank','noopener,noreferrer');return;}
+    if(slug==='screen-youtube-18'&&data.resource_url==='https://digital-training.pages.dev/screen/library/'){window.location.assign('/screen/library/');return;}
     if(!/^https:\/\/drive\.google\.com\//.test(data.resource_url||''))throw Error('The course resource is not ready.');
     window.open(data.resource_url,'_blank','noopener,noreferrer');
   }catch(e){alert(e.message||'Please try again later.')}
