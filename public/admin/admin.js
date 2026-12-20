@@ -266,7 +266,7 @@ function renderStats(d){
     if(Array.isArray(d.december_promo_traffic))promo.replaceChildren(...d.december_promo_traffic.map(row=>{
       const tr=make('tr'),label=make('th',labels[row.source]||'December Promo');
       label.scope='row';
-      tr.append(label,...['views','visitors','video_plays','checkout_clicks','started','paid'].map(k=>make('td',fmt(Number(row[k])||0))));
+      tr.append(label,...['views','visitors','video_plays','checkout_clicks','started','paid'].map(k=>make('td',(Number(row[k])||0).toLocaleString('en-NG'))));
       return tr;
     }));
     else {const tr=make('tr'),cell=make('td','Promo tracking is unavailable.');cell.colSpan=7;tr.append(cell);promo.replaceChildren(tr);}
