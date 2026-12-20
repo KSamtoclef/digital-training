@@ -135,9 +135,23 @@ function paintTiles(items){
     c.append(l,v);return c;
   }));
 }
+function overviewTrafficTiles(t,rows){
+  const count=v=>Number.isSafeInteger(v)&&v>=0?v:null;
+  const original=count(t?.views);
+  const read=source=>count(Array.isArray(rows)?rows.find(row=>row?.source===source)?.views:null);
+  const main=read('promo-skillspark'),screen=read('promo-screen');
+  const total=[original,main,screen].every(v=>v!==null)?original+main+screen:null;
+  const fmt=v=>v===null?'—':v.toLocaleString('en-NG');
+  return [
+    {l:'Total page views',v:fmt(total)},
+    {l:'Original site views',v:fmt(original)},
+    {l:'December Promo · 14+ views',v:fmt(main)},
+    {l:'December Promo · Screen views',v:fmt(screen)}
+  ];
+}
 function renderOverview(){
   paintTiles([
-    {l:'Revenue',v:'—',hl:true},{l:'Paid orders',v:'—'},{l:'Visitors',v:'—'},{l:'Clicked on Selar',v:'—'},{l:'Checkouts',v:'—'},{l:'Conversion',v:'—'},{l:'Checkout conversion',v:'—'},{l:'Abandoned',v:'—'},{l:'Page views',v:'—'}
+    {l:'Revenue',v:'—',hl:true},{l:'Paid orders',v:'—'},...overviewTrafficTiles(null,null),{l:'Original site visitors',v:'—'},{l:'Clicked on Selar',v:'—'},{l:'Checkouts',v:'—'},{l:'Conversion',v:'—'},{l:'Checkout conversion',v:'—'},{l:'Abandoned',v:'—'}
   ]);
   loadStats(statsRange);
 }
@@ -146,13 +160,13 @@ function drawFunnelFallback(){
   paintTiles([
     {l:'Revenue today',v:naira(f.revenue_kobo||0),hl:true},
     {l:'Paid today',v:String(f.paid||0)},
-    {l:'Visitors today',v:String(f.visitors||0)},
+    ...overviewTrafficTiles(null,null),
+    {l:'Original site visitors today',v:String(f.visitors||0)},
     {l:'Clicked on Selar',v:'—'},
     {l:'Checkouts',v:String(f.started||0)},
     {l:'Conversion',v:f.visitors?pct(f.paid,f.visitors)+'%':'—'},
     {l:'Checkout conversion',v:f.started?pct(f.cohort_paid??f.paid,f.started)+'%':'—'},
-    {l:'Pending',v:String(f.pending||0)},
-    {l:'Page views',v:'—'}
+    {l:'Pending',v:String(f.pending||0)}
   ]);
   $('onlineCount').textContent=String(f.online||0);
   $('statsUpdated').textContent='Today only · limited data';
@@ -297,13 +311,13 @@ function renderStats(d){
   paintTiles([
     {l:'Revenue',v:naira(t.revenue_kobo||0),hl:true},
     {l:'Paid orders',v:String(t.paid||0)},
-    {l:'Visitors',v:String(t.visitors||0)},
+    ...overviewTrafficTiles(t,d.december_promo_traffic),
+    {l:'Original site visitors',v:String(t.visitors||0)},
     {l:'Clicked on Selar',v:String(steps.selar_click||0)},
     {l:'Checkouts',v:String(t.started||0)},
     {l:'Conversion',v:t.visitors?pct(t.paid,t.visitors)+'%':'—'},
     {l:'Checkout conversion',v:t.started?pct(t.cohort_paid??t.paid,t.started)+'%':'—'},
-    {l:'Abandoned',v:String(t.abandoned||0)},
-    {l:'Page views',v:String(t.views||0)}
+    {l:'Abandoned',v:String(t.abandoned||0)}
   ]);
   $('onlineCount').textContent=String(t.online||0);
   const sc=$('statsCard');
