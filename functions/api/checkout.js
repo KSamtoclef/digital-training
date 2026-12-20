@@ -1,6 +1,8 @@
 import {DEBBIE_SLUG,DEBBIE_KOBO,isDebbieLibrary,debbieReady} from '../../lib/debbie.js';
 import { response,emailAddress,sameOrigin,ready,paystack,randomToken,deliveryUrlFor,mentorshipTarget,effectiveCoursePrice,COURSE_OFFER_END,GUIDE_OFFER_END,DECEMBER_VIDEO_SLUG,isDecemberVideoResource,CLEF_DIRECT_PAYMENT_KOBO,isScreenLibrary } from '../../lib/academy.js';
 
+export const DECEMBER_PROMO_END = Date.parse('2026-12-21T20:00:00Z');
+
 // Only store fixed diagnostic categories; never store or display raw provider messages.
 export function classifyCheckoutError(e){
   const reason=String(e?.message||'');
@@ -35,12 +37,15 @@ export const onRequestPost = async ({ request, env }) => {
   const screen=slug==='screen-youtube-18', debbie=slug===DEBBIE_SLUG;
   const screenOrigin=new URL(request.url).origin;
   if((screen||body?.checkout_context==='clef-screen')&&(!screen||body?.checkout_context!=='clef-screen'||screenOrigin!=='https://digital-training.pages.dev'||request.headers.get('origin')!==screenOrigin||body.expected_amount_kobo!==350000))return response({error:'invalid_offer'},400);
-  if(screen){const gate=await env.DB.prepare("SELECT value FROM site_settings WHERE key='screen_delivery_ready'").first().catch(()=>null);if(gate?.value!=='true')return response({error:'delivery_not_ready'},503);}
   if((debbie||body?.checkout_context==='debbie-digital')&&(!debbie||body?.checkout_context!=='debbie-digital'||screenOrigin!=='https://digital-training.pages.dev'||request.headers.get('origin')!==screenOrigin||body.expected_amount_kobo!==DEBBIE_KOBO))return response({error:'invalid_offer'},400);
   if(debbie&&!(await debbieReady(env)))return response({error:'delivery_not_ready'},503);
   const skillSpark=body?.checkout_context==='clef-skillspark';
   const clefDirect=skillSpark||body?.checkout_context==='clef-free-guide';
   if(clefDirect && (new URL(request.url).origin!=='https://digital-training.pages.dev'||request.headers.get('origin')!=='https://digital-training.pages.dev'||slug!=='ai-digital-marketing-guide'||body.expected_amount_kobo!==CLEF_DIRECT_PAYMENT_KOBO))return response({error:'invalid_offer'},400);
+  const promoSource=body.promo_source==='promo-screen'&&screen?'promo-screen':
+    body.promo_source==='promo-skillspark'&&skillSpark?'promo-skillspark':null;
+  if(promoSource&&Date.now()>=DECEMBER_PROMO_END)return response({error:'promo_ended',message:'The December Promo has ended. No payment was taken.'},410);
+  if(screen){const gate=await env.DB.prepare("SELECT value FROM site_settings WHERE key='screen_delivery_ready'").first().catch(()=>null);if(gate?.value!=='true')return response({error:'delivery_not_ready'},503);}
   const nameField=value=>typeof value==='string'?value.normalize('NFC').trim().replace(/\s+/g,' '):'';
   const directDetails=clefDirect&&(body.details_version===1||['first_name','last_name','phone'].some(key=>Object.hasOwn(body,key)));
   const collectName=screen||debbie||directDetails;
@@ -99,8 +104,6 @@ export const onRequestPost = async ({ request, env }) => {
       "INSERT INTO orders(reference,product_id,buyer_email,amount_kobo,currency,status) VALUES(?,?,?,?,?,'pending')"
     ).bind(ref,item.id,email,amountKobo,item.currency).run();
     // Attribution is analytics only. Never change the checkout URL, price or reference format.
-    const promoSource=body.promo_source==='promo-screen'&&screen?'promo-screen':
-      body.promo_source==='promo-skillspark'&&skillSpark?'promo-skillspark':null;
     if(promoSource)await env.DB.prepare('INSERT INTO promo_order_sources(reference,source) VALUES(?,?)')
       .bind(ref,promoSource).run().catch(()=>{});
     // Measurement is optional, not a prerequisite to payment. An unknown origin is never eligible.
