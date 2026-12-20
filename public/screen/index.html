@@ -69,4 +69,5 @@
 })();
 const results=document.getElementById('youtube-results');const nav=document.querySelector('.proof-nav');if(results&&nav){nav.hidden=false;nav.addEventListener('click',e=>{const button=e.target.closest('button[data-scroll]');if(!button)return;const width=results.querySelector('figure').getBoundingClientRect().width+12;results.scrollBy({left:Number(button.dataset.scroll)*width,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});});}
 
-</script></body></html>
+</script><script defer src="/course-purchase-alert.js" data-course="screen"></script>
+</body></html>

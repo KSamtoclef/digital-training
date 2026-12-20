@@ -1,0 +1,11 @@
+.clef-purchase-alert[hidden]{display:none!important}
+.clef-purchase-alert{position:fixed;z-index:80;top:max(12px,env(safe-area-inset-top));right:12px;display:flex;gap:10px;align-items:center;max-width:min(390px,calc(100vw - 24px));padding:11px 12px;background:#fffdf9;color:#2d1510;border:1px solid #eddbcd;border-radius:14px;box-shadow:0 8px 26px #2d15102b;text-align:left;font:400 13px/1.3 system-ui,sans-serif;box-sizing:border-box;animation:clef-alert-in .25s ease-out}
+.clef-purchase-alert strong{display:block;margin-bottom:3px;font-size:14px}
+.clef-purchase-alert small{color:#66524b;font-size:11px}
+.clef-purchase-icon{display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:50%;background:#e8f5eb;color:#216437;font-weight:750}
+.clef-purchase-controls{display:flex;gap:2px;margin-left:auto}
+.clef-purchase-controls button{display:grid;place-items:center;background:none;color:#543d34;border:0;border-radius:8px;font:600 19px/1 system-ui;min-width:32px;min-height:36px;padding:0;cursor:pointer}
+.clef-purchase-controls button:hover,.clef-purchase-controls button[aria-pressed=true]{background:#f2e8df}
+@media(min-width:720px){.clef-purchase-alert{right:auto;left:18px;top:auto;bottom:95px}}
+@keyframes clef-alert-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.clef-purchase-alert{animation:none}}
