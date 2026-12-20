@@ -21,7 +21,7 @@
   }
   function next(){
     if(!left||document.hidden)return;
-    clearTimeout(timer);timer=setTimeout(show,20000);
+    clearTimeout(timer);timer=setTimeout(show,8000);
   }
   function show(){
     if(document.hidden||!left)return;
@@ -39,7 +39,7 @@
     style.rel='stylesheet';style.href=styleUrl;
     document.head.append(style);
     card=document.createElement('aside');card.className='clef-purchase-alert';card.hidden=true;
-    card.innerHTML='<div class="clef-purchase-icon" aria-hidden="true">✓</div><div><strong>Confirmed purchase</strong><div class="clef-purchase-copy"></div><small>In the past 7 days</small></div><div class="clef-purchase-controls"><button type="button" class="clef-purchase-sound" aria-label="Play sound for purchase alerts" title="Sound off">♬</button><button type="button" class="clef-purchase-close" aria-label="Dismiss purchase alerts" title="Dismiss">×</button></div>';
+    card.innerHTML='<div class="clef-purchase-icon" aria-hidden="true">✓</div><div><strong>Confirmed purchase</strong><div class="clef-purchase-copy"></div></div><div class="clef-purchase-controls"><button type="button" class="clef-purchase-sound" aria-label="Play sound for purchase alerts" title="Sound off">♬</button><button type="button" class="clef-purchase-close" aria-label="Dismiss purchase alerts" title="Dismiss">×</button></div>';
     card.querySelector('.clef-purchase-copy').textContent='A learner bought '+data[0]+' for '+data[1]+'.';
     sound=card.querySelector('.clef-purchase-sound');
     sound.setAttribute('aria-pressed','false');
