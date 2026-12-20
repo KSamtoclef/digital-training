@@ -76,20 +76,29 @@ form.addEventListener('submit',async(e)=>{
   const started=performance.now();track('checkout_submit');btn.disabled=true;btn.textContent='Opening secure payment…';error.textContent='';
   let go=false;
   let timer;
+  let failure='network_error';
   try{
     const email=form.elements.email.value.trim();
     if(!checkoutMeasured&&typeof window.oaiq==='function'){
       checkoutMeasured=true;
-      window.oaiq('measure','checkout_started',{type:'contents',amount:200000,currency:'NGN',contents:[{id:'ai-digital-marketing-guide',name:'AI Digital Marketing Guide',quantity:1,amount:200000,currency:'NGN'}]});
+      try{window.oaiq('measure','checkout_started',{type:'contents',amount:200000,currency:'NGN',contents:[{id:'ai-digital-marketing-guide',name:'AI Digital Marketing Guide',quantity:1,amount:200000,currency:'NGN'}]});}catch{}
     }
     const controller=new AbortController();
     timer=setTimeout(()=>controller.abort(),25000);
     const r=await fetch('/api/checkout',{method:'POST',signal:controller.signal,headers:{'content-type':'application/json'},body:JSON.stringify({slug:'ai-digital-marketing-guide',email,first_name:form.elements.first_name.value.trim(),last_name:form.elements.last_name.value.trim(),phone:form.elements.phone.value.trim(),details_version:1,expected_amount_kobo:200000,checkout_context:skillSpark?'clef-skillspark':'clef-free-guide',recovery_policy:'v3',reminder_opt_in:false,clef_meta_original_opt_in:window.ClefMetaPurchase?.checkoutSignal('skillspark'),promo_source:skillSpark&&new URLSearchParams(location.search).get('src')==='december-promo'?'promo-skillspark':undefined})});
+    failure='invalid_response';
     const d=await r.json();
-    if(!r.ok||d.amount_kobo!==200000||!/^https:\/\/checkout\.paystack\.com\/[A-Za-z0-9_/?&=%-]+$/.test(d.checkout_url||''))throw Error(d.message||'Could not open Paystack. If you were charged, check your receipt before trying again.');
-    if(skillSpark)window.ClefMetaPurchase?.remember('skillspark',d.reference);
+    if(!r.ok){failure=d.error||failure;throw Error(d.message||'Could not open Paystack. If you were charged, check your receipt before trying again.');}
+    if(d.amount_kobo!==200000)throw Error('The payment amount could not be verified.');
+    if(!/^https:\/\/checkout\.paystack\.com\/[A-Za-z0-9_/?&=%-]+$/.test(d.checkout_url||'')){failure='invalid_checkout_url';throw Error('The secure payment page could not open.');}
+    if(skillSpark)try{window.ClefMetaPurchase?.remember('skillspark',d.reference)}catch{}
     track('checkout_redirect',{elapsed_ms:Math.round(performance.now()-started)});go=true;location.assign(d.checkout_url);
-  }catch(e){track('checkout_error',{elapsed_ms:Math.round(performance.now()-started)});error.textContent=e.name==='AbortError'?'Paystack took too long. If you were charged, check your receipt before trying again.':e.message}
+  }catch(e){
+    const timedOut=e.name==='AbortError'||e.name==='TimeoutError';
+    track('checkout_error',{reason:timedOut?'timeout':failure,elapsed_ms:Math.round(performance.now()-started)});
+    error.textContent=timedOut?'Paystack took too long. If you were charged, check your receipt before trying again.':
+      failure==='network_error'?'Check your connection and try again. If you were charged, please do not pay again.':e.message;
+  }
   finally{clearTimeout(timer);if(!go)restore()}
 });
 </script>

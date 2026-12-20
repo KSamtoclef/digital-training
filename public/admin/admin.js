@@ -4,6 +4,13 @@ const naira=k=>'₦'+(Number(k||0)/100).toLocaleString('en-NG',{maximumFractionD
 const make=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n};
 const data={overview:null,products:[],view:'overview'};
 let authenticated=false,loading=false;
+let statsInFlight=false,ordersInFlight=false,lastAutoRefresh=0;
+const refreshClock=new Intl.DateTimeFormat('en-NG',{timeZone:'Africa/Lagos',hour:'2-digit',minute:'2-digit',second:'2-digit'});
+const refreshTime=()=> 'Updated '+refreshClock.format(new Date())+' WAT';
+async function refreshApi(path){
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
+  try{return await api(path,{signal:controller.signal})}finally{clearTimeout(timer)}
+}
 
 const MAIN_OFFER='ai-digital-marketing-guide', SCREEN_OFFER='screen-youtube-18', DEBBIE_OFFER='debbie-digital-15-courses';
 let workspace='';
@@ -109,6 +116,7 @@ function setTab(name){
     const on=view.dataset.section===name;
     view.classList.toggle('hide',!on);
   }
+  if(authenticated&&name==='overview')loadStats(statsRange,true,true);
   if(authenticated&&name==='activity')refreshOrders();
   if(authenticated&&name==='refunds')refreshRefunds();
   window.scrollTo({top:0,behavior:'auto'});
@@ -197,21 +205,25 @@ function initDates(id,apply){
 }
 let statsRange='today',statsCache={},statsDates=null;
 let statsRequest=0;
-function loadStats(range,refresh){
+function loadStats(range,refresh,quiet=false){
+  if(quiet&&statsInFlight)return;
+  statsInFlight=true;
   statsRange=range;
   const request=++statsRequest;
   syncWorkspace();
   document.querySelectorAll('#rangeChips .chip-btn').forEach(b=>b.classList.toggle('on',b.dataset.range===range));
   const query=new URLSearchParams({range,...(range==='custom'?statsDates:{})}).toString();
   if(workspace){
-    $('statsUpdated').textContent='Refreshing…';
-    $('workspaceSummaryNote').textContent='';
-    $('workspaceTrafficNote').textContent='';
-    $('metrics').replaceChildren();
+    if(!quiet){
+      $('statsUpdated').textContent='Refreshing…';
+      $('workspaceSummaryNote').textContent='';
+      $('workspaceTrafficNote').textContent='';
+      $('metrics').replaceChildren();
+    }
     const params=new URLSearchParams(query);params.set('product',workspace);params.set('summary','1');
-    api('/api/admin/orders?'+params).then(d=>{
+    refreshApi('/api/admin/orders?'+params).then(d=>{
       if(request!==statsRequest)return;
-      $('statsUpdated').textContent='Selected dates · WAT';
+      $('statsUpdated').textContent=refreshTime();
       if(!d.available){$('workspaceSummaryNote').textContent='This product has not been set up yet.';return}
       const t=d.totals||{};
       paintTiles([{l:workspace===DEBBIE_OFFER?'Paystack · bundle revenue':'Paystack revenue',v:d.totals?naira(t.revenue_kobo):'—',hl:true},...[
@@ -229,22 +241,25 @@ function loadStats(range,refresh){
     }).catch(err=>{
       if(request!==statsRequest)return;
       if(err.status===401||err.status===403){showLogin();return}
+      if(quiet){$('statsUpdated').textContent='Refresh delayed · showing last data';return}
       $('statsUpdated').textContent='Unable to load selected dates';
       $('workspaceSummaryNote').textContent='Refresh to try again.';
-    });
+    }).finally(()=>{if(request===statsRequest)statsInFlight=false});
     return;
   }
   if(refresh)delete statsCache[query];
-  if(statsCache[query]){renderStats(statsCache[query]);return}
-  $('statsUpdated').textContent='Refreshing…';
-  api('/api/admin/stats?'+query).then(d=>{statsCache[query]=d;if(request===statsRequest)renderStats(d)}).catch(()=>{
+  if(statsCache[query]){renderStats(statsCache[query]);statsInFlight=false;return}
+  if(!quiet)$('statsUpdated').textContent='Refreshing…';
+  refreshApi('/api/admin/stats?'+query).then(d=>{if(request===statsRequest){statsCache[query]=d;renderStats(d)}}).catch(err=>{
     if(request!==statsRequest)return;
+    if(err.status===401||err.status===403){showLogin();return}
+    if(quiet){$('statsUpdated').textContent='Refresh delayed · showing last data';return}
     if(range==='today'){drawFunnelFallback();return}
     $('statsUpdated').textContent='Unable to load selected dates';
     for(const id of ['metrics','checkoutSteps','checkoutFeedback','pendingPaymentStatuses','recoveryMetrics','prodStats','bars','barsHour'])$(id).replaceChildren();
     renderGuideCountries(null);
     $('onlineCount').textContent='—';$('recoveryStatus').textContent='';$('statsCard').classList.add('hide');
-  });
+  }).finally(()=>{if(request===statsRequest)statsInFlight=false});
 }
 function pct(a,b){return b?Math.round(a/b*1000)/10:0}
 function delta(cur,prev,fmt){
@@ -306,7 +321,7 @@ function renderStats(d){
   const recovery=d.recovery;$('recoveryStatus').textContent=recovery?(recovery.enabled?'Active · 5 min':'Disabled'):'Unavailable';$('recoveryMetrics').replaceChildren(...(recovery?[['First reminder',recovery.first],['Final reminder',recovery.final],['Queued',recovery.queued],['Sent',recovery.sent_in_range??'—'],['Failed',recovery.failed],['Recovered orders',recovery.recovered],['Recovered revenue','₦'+(recovery.revenue_kobo/100).toLocaleString('en-NG')]]:[]).map(([label,value])=>{const node=make('div',undefined,'activity-metric');node.append(make('span',label),make('b',String(value)));return node}));
   const pr=d.prev;
   const short={today:'today',yesterday:'yesterday','7d':'7 days',all:'all time'}[d.range]||'today';
-  $('statsUpdated').textContent='Updated '+new Intl.DateTimeFormat('en-NG',{timeZone:'Africa/Lagos',hour:'2-digit',minute:'2-digit'}).format(new Date())+' WAT';
+  $('statsUpdated').textContent=refreshTime();
   const dl=(cur,prev,fmt)=>(prev===null||prev===undefined)?'':delta(cur,prev,fmt);
   paintTiles([
     {l:'Revenue',v:naira(t.revenue_kobo||0),hl:true},
@@ -504,27 +519,31 @@ function shortName(n){
   if(n.includes('Automation'))return 'Automation';
   return n.split(':')[0].split(' ')[0];
 }
-function refreshOrders(){
+function refreshOrders(quiet=false){
+  if(quiet&&ordersInFlight)return;
+  ordersInFlight=true;
   const request=++activityRequest;
   if(workspace&&!data.products.some(p=>p.slug===workspace)){
     $('orderRows').replaceChildren(make('div','This product has not been set up yet.','empty'));
-    $('orderResults').textContent='';$('orderPage').textContent='';$('previousOrders').disabled=true;$('nextOrders').disabled=true;
-    return;
+    $('orderResults').textContent='';$('orderPage').textContent='';$('ordersUpdated').textContent='';$('previousOrders').disabled=true;$('nextOrders').disabled=true;
+    ordersInFlight=false;return;
   }
   const params=new URLSearchParams({range:activityRange,status:activityStatus,reminder:$('reminderFilter').value,page:String(activityPage),product:workspace||$('productFilter').value,q:$('orderSearch').value.trim()});
   if(activityRange==='custom'&&activityDates){params.set('from',activityDates.from);params.set('to',activityDates.to)}
-  $('orderResults').textContent='Loading…';$('previousOrders').disabled=true;$('nextOrders').disabled=true;
-  api('/api/admin/orders?'+params.toString()).then(result=>{
+  if(!quiet){$('orderResults').textContent='Loading…';$('ordersUpdated').textContent='';$('previousOrders').disabled=true;$('nextOrders').disabled=true;}
+  refreshApi('/api/admin/orders?'+params.toString()).then(result=>{
     if(request!==activityRequest)return;
     const pages=Math.max(1,Math.ceil(result.total/result.limit));
     if(activityPage>pages){activityPage=pages;refreshOrders();return}
     renderOrders(result);
+    $('ordersUpdated').textContent=refreshTime();
   }).catch(err=>{
     if(request!==activityRequest)return;
+    if(err.status===401||err.status===403){showLogin();return}
+    if(quiet){$('ordersUpdated').textContent='Refresh delayed · showing last data';return}
     $('orderResults').textContent='Unable to load orders';
     $('orderRows').replaceChildren(make('div','Refresh to try again.','empty'));
-    if(err.status===401||err.status===403)showLogin();
-  });
+  }).finally(()=>{if(request===activityRequest)ordersInFlight=false});
 }
 function changeActivity(){activityPage=1;$('orderRows').replaceChildren();refreshOrders()}
 initDates('activity',value=>{
@@ -544,19 +563,19 @@ $('orderStatusChips').addEventListener('click',e=>{
 $('productFilter').addEventListener('change',changeActivity);
 $('reminderFilter').addEventListener('change',changeActivity);
 $('orderSearch').addEventListener('input',()=>{clearTimeout(activityTimer);activityTimer=setTimeout(changeActivity,250)});
-$('refreshActivity').addEventListener('click',refreshOrders);
+$('refreshActivity').addEventListener('click',()=>refreshOrders());
 $('previousOrders').addEventListener('click',()=>{if(activityPage>1){activityPage--;refreshOrders()}});
 $('nextOrders').addEventListener('click',()=>{activityPage++;refreshOrders()});
-setInterval(()=>{
-  if(!authenticated||document.hidden)return;
-  if(data.view==='overview')loadStats(statsRange,true);
-  else if(data.view==='activity')refreshOrders();
-},60000);
-document.addEventListener('visibilitychange',()=>{
-  if(document.hidden||!authenticated)return;
-  if(data.view==='overview')loadStats(statsRange,true);
-  else if(data.view==='activity')refreshOrders();
-});
+function autoRefreshDashboard(){
+  if(!authenticated||document.hidden||!['overview','activity'].includes(data.view))return;
+  if(Date.now()-lastAutoRefresh<1500)return;
+  lastAutoRefresh=Date.now();
+  if(data.view==='overview')loadStats(statsRange,true,true);
+  else refreshOrders(true);
+}
+setInterval(autoRefreshDashboard,30000);
+document.addEventListener('visibilitychange',autoRefreshDashboard);
+for(const event of ['focus','online','pageshow'])window.addEventListener(event,autoRefreshDashboard);
 /* Product editor */
 function openEditor(item){
   $('productModal').classList.remove('hide');

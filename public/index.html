@@ -1114,7 +1114,8 @@ async function verifyPayment(automatic=false){
   clearTimeout(paymentRetryTimer);
   if(!automatic)paymentAutomaticChecks=0;
   const loader=document.getElementById('accessLoader'),cta=document.getElementById('paymentAccess');
-  const ref=new URLSearchParams(location.search).get('reference')||(location.origin==='https://digital-training.pages.dev'?history.state?.decemberMetaRef:'')||'';
+  const params=new URLSearchParams(location.search);
+  const ref=params.get('reference')||params.get('trxref')||(location.origin==='https://digital-training.pages.dev'?history.state?.decemberMetaRef:'')||'';
   if(!/^(?:cda|dtg)-[a-f0-9]{30}$/.test(ref)){title.textContent='Transaction reference missing';desc.textContent='Open your Paystack confirmation email, or contact support if you were charged.';showFinishButton();return}
   paymentCheckInFlight=true;
   document.getElementById('paymentFinish')?.classList.add('hide');
@@ -1211,7 +1212,10 @@ async function populateLearning(){
     for(const c of courses){
       const row=el('div');row.className='dashitem';
       const info=el('div');info.append(el('strong',c.name),el('p','Purchased · '+(c.paid_at||'Payment confirmed')));
-      const open=el('button',c.type==='ebook'?'Open PDF guide':'Open course');open.className='btn';open.onclick=()=>openCourse(c.slug);
+      const isScreen=c.slug==='screen-youtube-18';
+      const open=el(isScreen?'a':'button',isScreen?'Open all 18 courses':c.type==='ebook'?'Open PDF guide':'Open course');open.className='btn';
+      if(isScreen)open.href='/screen/library/'; // This route independently checks the paid enrollment.
+      else open.onclick=()=>openCourse(c.slug);
       row.append(info,open);target.append(row);
     }
     if(courses.some(c=>c.type!=='ebook')&&typeof data.telegram_channel_url==='string'&&data.telegram_channel_url.startsWith('https://t.me/')){
@@ -1270,7 +1274,8 @@ async function openCourse(slug){
     if(slug==='december-ai-video'&&data.resource_url==='https://voicefornigeria.com/api/december-download'){window.open('/api/december-download','_blank','noopener,noreferrer');return;}
     if(slug==='screen-youtube-18'&&data.resource_url==='https://digital-training.pages.dev/screen/library/'){window.location.assign('/screen/library/');return;}
     if(!/^https:\/\/drive\.google\.com\//.test(data.resource_url||''))throw Error('The course resource is not ready.');
-    window.open(data.resource_url,'_blank','noopener,noreferrer');
+    // Navigating this tab works even after iOS/in-app browsers end the click gesture.
+    window.location.assign(data.resource_url);
   }catch(e){alert(e.message||'Please try again later.')}
 }
 async function signOut(){

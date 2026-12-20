@@ -22,7 +22,7 @@ export const onRequestPost = async ({ request, env }) => {
   }
   if (!['view','course_click','selar_click','checkout_open','checkout_submit','checkout_redirect','checkout_error','preview_view'].includes(kind)) return response({error:'invalid_event'},400);
   const diagnostic=['checkout_redirect','checkout_error'].includes(kind);
-  const allowedReasons=['price_changed','checkout_not_ready','invalid_details','product_unavailable','delivery_not_ready','checkout_unavailable','test_checkout_restricted','invalid_origin','invalid_request','invalid_json','network_error','timeout','invalid_response','invalid_checkout_url','unknown'];
+  const allowedReasons=['price_changed','checkout_not_ready','invalid_details','product_unavailable','delivery_not_ready','checkout_unavailable','test_checkout_restricted','invalid_origin','invalid_request','invalid_json','promo_ended','offer_ended','network_error','timeout','invalid_response','invalid_checkout_url','unknown'];
   const reason=kind==='checkout_error'?(allowedReasons.includes(body.reason)?body.reason:'unknown'):null;
   const elapsed=diagnostic&&Number.isFinite(body.elapsed_ms)?Math.min(120000,Math.max(0,Math.round(body.elapsed_ms))):null;
   const ua = String(request.headers.get('user-agent') || '');
