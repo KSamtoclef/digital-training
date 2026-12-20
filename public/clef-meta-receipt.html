@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>Optional purchase measurement</title></head><body>
+<script>
+(()=>{'use strict';
+const origin='https://digital-training.pages.dev',pixel='277386131662358';
+if(location.origin!==origin||location.search||location.hash||window===parent)return;
+const blocked=()=>navigator.globalPrivacyControl===true||navigator.doNotTrack==='1'||window.doNotTrack==='1';
+let started=false;
+addEventListener('message',e=>{
+ if(started||e.origin!==origin||e.source!==parent||e.data?.mode!=='clef-meta-purchase'||blocked())return;
+ const x=e.data.event;if(!x||!/^clef_[a-f0-9]{64}$/.test(x.id)||x.currency!=='NGN')return;
+ if(!((x.offer==='skillspark'&&x.value===2000&&x.content_id==='ai-digital-marketing-guide')||(x.offer==='screen'&&x.value===3500&&x.content_id==='screen-youtube-18')))return;
+ started=true;
+ const f=window.fbq=function(){f.callMethod?f.callMethod.apply(f,arguments):f.queue.push(arguments);};
+ window._fbq=f;f.push=f;f.loaded=true;f.version='2.0';f.queue=[];
+ const script=document.createElement('script');
+ script.async=true;script.referrerPolicy='no-referrer';script.src='https://connect.facebook.net/en_US/fbevents.js';
+ script.onload=()=>{
+ if(blocked()||typeof f.callMethod!=='function')return;
+ f('set','autoConfig',false,pixel); f('init',pixel);
+ f('trackSingle',pixel,'Purchase',{value:x.value,currency:'NGN',content_ids:[x.content_id],content_type:'product'},{eventID:x.id});
+ parent.postMessage({queued:x.id},origin);
+ };
+ document.head.append(script);
+});
+parent.postMessage('clef-meta-ready',origin);
+})();
+</script></body></html>

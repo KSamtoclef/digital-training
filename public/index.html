@@ -722,6 +722,7 @@ html.guide-local-checkout .dt-chicago .jg-total[data-guide-local-label]{display:
 
 </style>
 <style>.clef-proof{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start;gap:16px;max-width:900px;margin:24px auto}.clef-proof figure{min-width:0;margin:0!important;border:1px solid #ead6ca!important;border-radius:14px;overflow:hidden;background:#fffaf4!important}.clef-proof img,#creator-journey .clef-proof img{display:block;width:100%;height:auto;aspect-ratio:auto;object-fit:contain}.clef-proof figcaption,#creator-journey .clef-proof figcaption{padding:12px 16px;font-size:.9rem;color:#553b32}.clef-proof figcaption strong{display:block;color:#331c18}@media(max-width:670px){.clef-proof{grid-template-columns:1fr}}</style>
+<script src="/clef-meta-purchase.js"></script>
 </head><body>
 <div class="notice" id="notice">DIGITAL TRAINING</div>
 
@@ -1128,6 +1129,7 @@ async function verifyPayment(automatic=false){
       unfinishedClear();
       oaiqPurchase(ref,data.product);
       decemberMetaPurchase(ref,data);
+      window.ClefMetaPurchase?.verified(ref,data);
       const isMentor=data.product.type==='mentorship';
       document.getElementById('paymentHeading').textContent='Welcome aboard 🎉';
       title.textContent='Payment confirmed ✓';

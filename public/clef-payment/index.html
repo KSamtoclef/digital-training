@@ -43,20 +43,20 @@ button:hover{background:#7a1b14}button:disabled{opacity:.7;cursor:wait}.status{c
 <p class="status" id="error" role="alert" aria-live="polite"></p>
 <button id="pay" type="submit" disabled>Continue to payment</button>
 <noscript><p class="status">Enable JavaScript to continue to payment.</p></noscript>
-</form>
+</form><details id="clef-ad-measurement" hidden style="margin:12px 0;font-size:.8rem"><summary>Privacy choices</summary><label style="display:flex;gap:.5em;align-items:flex-start;font:inherit"><input id="clef-meta-opt-in" type="checkbox" style="width:auto;min-height:0;margin:4px 0">Allow Meta to measure this purchase after payment. Optional; it won’t affect your order.</label><a href="/privacy.html#meta-course-measurement">How this works</a></details>
 <div class="foot">
 <a href="mailto:clefdigitalacademy@gmail.com?subject=Digital%20Training%20payment%20help">Payment help</a>
 <a href="/privacy.html">Privacy</a>
 <a href="/terms">Terms</a>
 <a href="/refunds">Refunds</a>
 </div>
-</main>
+</main><script src="/clef-meta-purchase.js"></script>
 <script>
 'use strict';
 const form=document.querySelector('#checkout'), btn=document.querySelector('#pay'), error=document.querySelector('#error');
 let checkoutMeasured=false;
 const skillSpark=new URL(location.href).searchParams.get('offer')==='skillspark';
-if(skillSpark)document.querySelector('#offer-name').textContent='Get all 14 courses + the guide';
+if(skillSpark){document.querySelector('#offer-name').textContent='Get all 14 courses + the guide';window.ClefMetaPurchase?.show('skillspark');}
 const idle='Continue to payment';
 const expiry=Date.parse('2027-01-01T00:00:00+01:00');
 function track(kind,more={}){
@@ -84,9 +84,10 @@ form.addEventListener('submit',async(e)=>{
     }
     const controller=new AbortController();
     timer=setTimeout(()=>controller.abort(),25000);
-    const r=await fetch('/api/checkout',{method:'POST',signal:controller.signal,headers:{'content-type':'application/json'},body:JSON.stringify({slug:'ai-digital-marketing-guide',email,first_name:form.elements.first_name.value.trim(),last_name:form.elements.last_name.value.trim(),phone:form.elements.phone.value.trim(),details_version:1,expected_amount_kobo:200000,checkout_context:skillSpark?'clef-skillspark':'clef-free-guide',recovery_policy:'v3',reminder_opt_in:false,promo_source:skillSpark&&new URLSearchParams(location.search).get('src')==='december-promo'?'promo-skillspark':undefined})});
+    const r=await fetch('/api/checkout',{method:'POST',signal:controller.signal,headers:{'content-type':'application/json'},body:JSON.stringify({slug:'ai-digital-marketing-guide',email,first_name:form.elements.first_name.value.trim(),last_name:form.elements.last_name.value.trim(),phone:form.elements.phone.value.trim(),details_version:1,expected_amount_kobo:200000,checkout_context:skillSpark?'clef-skillspark':'clef-free-guide',recovery_policy:'v3',reminder_opt_in:false,clef_meta_original_opt_in:window.ClefMetaPurchase?.checkoutSignal('skillspark'),promo_source:skillSpark&&new URLSearchParams(location.search).get('src')==='december-promo'?'promo-skillspark':undefined})});
     const d=await r.json();
     if(!r.ok||d.amount_kobo!==200000||!/^https:\/\/checkout\.paystack\.com\/[A-Za-z0-9_/?&=%-]+$/.test(d.checkout_url||''))throw Error(d.message||'Could not open Paystack. If you were charged, check your receipt before trying again.');
+    if(skillSpark)window.ClefMetaPurchase?.remember('skillspark',d.reference);
     track('checkout_redirect',{elapsed_ms:Math.round(performance.now()-started)});go=true;location.assign(d.checkout_url);
   }catch(e){track('checkout_error',{elapsed_ms:Math.round(performance.now()-started)});error.textContent=e.name==='AbortError'?'Paystack took too long. If you were charged, check your receipt before trying again.':e.message}
   finally{clearTimeout(timer);if(!go)restore()}
