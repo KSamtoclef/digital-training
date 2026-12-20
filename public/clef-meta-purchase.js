@@ -44,8 +44,8 @@
       if(!opt||opt.offer!==x.offer||!Number.isSafeInteger(opt.at)||Date.now()-opt.at>maxAge||opt.at>Date.now()||blocked())return resolve();
       const click=typeof opt.click==='string'&&/^[A-Za-z0-9_-]{16,512}$/.test(opt.click)?opt.click:null;
       const frame=document.createElement('iframe');
-      frame.hidden=true;frame.title='Optional purchase measurement';frame.referrerPolicy='no-referrer';frame.src='/clef-meta-receipt.html';
-      if(click)document.cookie='_fbc=fb.1.'+opt.at+'.'+click+'; Max-Age=120; Path=/clef-meta-receipt.html; Secure; SameSite=Lax';
+      frame.hidden=true;frame.title='Optional purchase measurement';frame.referrerPolicy='no-referrer';frame.src='/clef-meta-receipt';
+      if(click)document.cookie='_fbc=fb.1.'+opt.at+'.'+click+'; Max-Age=120; Path=/clef-meta-receipt; Secure; SameSite=Lax';
       const cleanup=()=>{clearTimeout(timer);window.removeEventListener('message',listener);frame.remove();resolve();};
       const listener=e=>{
         if(e.origin!==site||e.source!==frame.contentWindow)return;
