@@ -55,6 +55,16 @@ export const onRequestGet=async({request,env})=>{
       const counts=Object.fromEntries((flow.results||[]).map(v=>[v.slug+':'+v.kind,Number(v.n)||0]));
       return {landing_views:counts['/telegram-funnel:view']||0,telegram_clicks:counts['/telegram-funnel:course_click']||0,payment_views:counts['/payment:view']||0,form_starts:counts['/payment:checkout_open']||0,submits:counts['/payment:checkout_submit']||0,paystack_opened:counts['/payment:checkout_redirect']||0,orders:orders?.orders||0,pending:orders?.pending||0,paid:orders?.paid||0,revenue_kobo:orders?.revenue_kobo||0};
     }catch{return null}})();
+    const promoTraffic=await (async()=>{try{
+      const [traffic,orders]=await Promise.all([
+        q("SELECT slug,COUNT(CASE WHEN kind='promo_view' THEN 1 END) AS views,COUNT(DISTINCT CASE WHEN kind='promo_view' THEN ip_hash END) AS visitors,COUNT(CASE WHEN kind='promo_checkout_click' THEN 1 END) AS checkout_clicks,COUNT(CASE WHEN kind='promo_video_play' THEN 1 END) AS video_plays FROM events WHERE slug IN ('/december-promo/digital-training','/december-promo/screen') AND kind IN ('promo_view','promo_checkout_click','promo_video_play') AND bot=0 AND ts>=? AND ts<? GROUP BY slug").bind(s,e).all(),
+        q("SELECT p.source,COUNT(CASE WHEN o.created_at>=? AND o.created_at<? THEN 1 END) AS started,COUNT(CASE WHEN o.status='paid' AND COALESCE(o.paid_at,o.created_at)>=? AND COALESCE(o.paid_at,o.created_at)<? THEN 1 END) AS paid FROM promo_order_sources p JOIN orders o ON o.reference=p.reference GROUP BY p.source").bind(s,e,s,e).all()
+      ]);
+      return [['digital-training','promo-skillspark'],['screen','promo-screen']].map(([path,source])=>{
+        const v=traffic.results?.find(x=>x.slug==='/december-promo/'+path)||{},o=orders.results?.find(x=>x.source===source)||{};
+        return {source,views:v.views||0,visitors:v.visitors||0,checkout_clicks:v.checkout_clicks||0,video_plays:v.video_plays||0,started:o.started||0,paid:o.paid||0};
+      });
+    }catch{return null}})();
     const paymentStatuses=await q(`SELECT COALESCE(c.provider_status,'unchecked') AS status,COUNT(*) AS n
       FROM orders o JOIN products p ON p.id=o.product_id
       LEFT JOIN payment_provider_checks c ON c.reference=o.reference
@@ -77,7 +87,7 @@ export const onRequestGet=async({request,env})=>{
       .map(d=>({d,visitors:dailyVis[d]?.visitors||0,views:dailyVis[d]?.views||0,
         started:dailyOrd[d]?.started||0,paid:dailyPaid[d]?.paid||0,revenue_kobo:dailyPaid[d]?.revenue_kobo||0}));
     return response({
-      guide_country_traffic:countries,clef_direct_checkout:clefCheckout,
+      guide_country_traffic:countries,clef_direct_checkout:clefCheckout,december_promo_traffic:promoTraffic,
       range,...(custom?{from:custom.from,to:custom.to}:{}),recovery,pending_payment_statuses:paymentStatuses,
       totals:{
         visitors:ev?.visitors||0,views:ev?.views||0,online:online?.a||0,

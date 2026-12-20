@@ -98,6 +98,11 @@ export const onRequestPost = async ({ request, env }) => {
     await env.DB.prepare(
       "INSERT INTO orders(reference,product_id,buyer_email,amount_kobo,currency,status) VALUES(?,?,?,?,?,'pending')"
     ).bind(ref,item.id,email,amountKobo,item.currency).run();
+    // Attribution is analytics only. Never change the checkout URL, price or reference format.
+    const promoSource=body.promo_source==='promo-screen'&&screen?'promo-screen':
+      body.promo_source==='promo-skillspark'&&skillSpark?'promo-skillspark':null;
+    if(promoSource)await env.DB.prepare('INSERT INTO promo_order_sources(reference,source) VALUES(?,?)')
+      .bind(ref,promoSource).run().catch(()=>{});
     const pay=await paystack(env,'/transaction/initialize',{
       method:'POST',
       signal:AbortSignal.timeout(18000),
