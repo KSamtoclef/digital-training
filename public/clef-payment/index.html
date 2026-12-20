@@ -84,7 +84,7 @@ form.addEventListener('submit',async(e)=>{
     }
     const controller=new AbortController();
     timer=setTimeout(()=>controller.abort(),25000);
-    const r=await fetch('/api/checkout',{method:'POST',signal:controller.signal,headers:{'content-type':'application/json'},body:JSON.stringify({slug:'ai-digital-marketing-guide',email,first_name:form.elements.first_name.value.trim(),last_name:form.elements.last_name.value.trim(),phone:form.elements.phone.value.trim(),details_version:1,expected_amount_kobo:200000,checkout_context:skillSpark?'clef-skillspark':'clef-free-guide',recovery_policy:'v3',reminder_opt_in:false})});
+    const r=await fetch('/api/checkout',{method:'POST',signal:controller.signal,headers:{'content-type':'application/json'},body:JSON.stringify({slug:'ai-digital-marketing-guide',email,first_name:form.elements.first_name.value.trim(),last_name:form.elements.last_name.value.trim(),phone:form.elements.phone.value.trim(),details_version:1,expected_amount_kobo:200000,checkout_context:skillSpark?'clef-skillspark':'clef-free-guide',recovery_policy:'v3',reminder_opt_in:false,promo_source:skillSpark&&new URLSearchParams(location.search).get('src')==='december-promo'?'promo-skillspark':undefined})});
     const d=await r.json();
     if(!r.ok||d.amount_kobo!==200000||!/^https:\/\/checkout\.paystack\.com\/[A-Za-z0-9_/?&=%-]+$/.test(d.checkout_url||''))throw Error(d.message||'Could not open Paystack. If you were charged, check your receipt before trying again.');
     track('checkout_redirect',{elapsed_ms:Math.round(performance.now()-started)});go=true;location.assign(d.checkout_url);

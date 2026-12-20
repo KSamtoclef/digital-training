@@ -260,6 +260,17 @@ function renderGuideCountries(rows){
 }
 function renderStats(d){
   renderGuideCountries(d.guide_country_traffic);
+  const promo=$('decemberPromoRows');
+  if(promo){
+    const labels={'promo-skillspark':'14+ Courses','promo-screen':'Screen'};
+    if(Array.isArray(d.december_promo_traffic))promo.replaceChildren(...d.december_promo_traffic.map(row=>{
+      const tr=make('tr'),label=make('th',labels[row.source]||'December Promo');
+      label.scope='row';
+      tr.append(label,...['views','visitors','video_plays','checkout_clicks','started','paid'].map(k=>make('td',fmt(Number(row[k])||0))));
+      return tr;
+    }));
+    else {const tr=make('tr'),cell=make('td','Promo tracking is unavailable.');cell.colSpan=7;tr.append(cell);promo.replaceChildren(tr);}
+  }
   const t=d.totals||{};
   const clef=d.clef_direct_checkout;
   const clefNode=$('clefCheckout');
