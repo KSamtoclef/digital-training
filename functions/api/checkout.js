@@ -3,6 +3,11 @@ import { response,emailAddress,sameOrigin,ready,paystack,randomToken,deliveryUrl
 
 export const CREATOR_COMMERCE_SLUG='creator-commerce-studio';
 export const CREATOR_COMMERCE_KOBO=150000;
+export async function creatorEnrollmentReady(env){
+  if(env.CLEF_CREATOR_CHECKOUT_ENABLED!=='true'||!env.RESEND_API_KEY||!env.EMAIL_FROM||!ready(env))return false;
+  const gate=await env.DB.prepare("SELECT value FROM site_settings WHERE key='creator_commerce_delivery_ready'").first().catch(()=>null);
+  return gate?.value==='true';
+}
 export const DECEMBER_PROMO_END = Date.parse('2027-01-01T11:00:00Z');
 
 // Only store fixed diagnostic categories; never store or display raw provider messages.
@@ -43,9 +48,7 @@ export const onRequestPost = async ({ request, env }) => {
     if(!creator||body.checkout_context!==CREATOR_COMMERCE_SLUG||screenOrigin!=='https://digital-training.pages.dev'||
        request.headers.get('origin')!==screenOrigin||body.expected_amount_kobo!==CREATOR_COMMERCE_KOBO||
        !['standard','bank_transfer'].includes(body.payment_method))return response({error:'invalid_offer'},400);
-    if(env.CLEF_CREATOR_CHECKOUT_ENABLED!=='true'||!env.RESEND_API_KEY||!env.EMAIL_FROM)return response({error:'delivery_not_ready',message:'Enrollment is not open yet.'},503);
-    const gate=await env.DB.prepare("SELECT value FROM site_settings WHERE key='creator_commerce_delivery_ready'").first().catch(()=>null);
-    if(gate?.value!=='true')return response({error:'delivery_not_ready',message:'Enrollment is not open yet.'},503);
+    if(!await creatorEnrollmentReady(env))return response({error:'delivery_not_ready',message:'Enrollment is not open yet.'},503);
   }
   if((screen||body?.checkout_context==='clef-screen')&&(!screen||body?.checkout_context!=='clef-screen'||screenOrigin!=='https://digital-training.pages.dev'||request.headers.get('origin')!==screenOrigin||body.expected_amount_kobo!==350000))return response({error:'invalid_offer'},400);
   if((debbie||body?.checkout_context==='debbie-digital')&&(!debbie||body?.checkout_context!=='debbie-digital'||screenOrigin!=='https://digital-training.pages.dev'||request.headers.get('origin')!==screenOrigin||body.expected_amount_kobo!==DEBBIE_KOBO))return response({error:'invalid_offer'},400);
@@ -63,7 +66,7 @@ export const onRequestPost = async ({ request, env }) => {
   const collectName=screen||debbie||directDetails||creator;
   const firstName=collectName?nameField(body.first_name):'',lastName=collectName?nameField(body.last_name):'';
   if(collectName&&[firstName,lastName].some(name=>!name||name.length>70||!/[\p{L}]/u.test(name)||!/^[-\p{L}\p{M} .’']+$/u.test(name)))return response({error:'invalid_details',message:'Enter your first and last name.'},400);
-  const collectPhone=directDetails||debbie;
+  const collectPhone=directDetails||debbie||creator;
   const suppliedPhone=collectPhone&&typeof body.phone==='string'?body.phone.trim():'';
   const phone=suppliedPhone.replace(/[ ().-]/g,'');
   if(collectPhone&&((body.phone!=null&&typeof body.phone!=='string')||suppliedPhone.length>25||(suppliedPhone&&!/^\+?\d{7,15}$/.test(phone))))return response({error:'invalid_details',message:'Check the phone number or leave it blank.'},400);

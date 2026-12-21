@@ -1,34 +1,41 @@
-<!doctype html><html lang="en-NG"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Creator Commerce Studio Checkout | Clef Digital Training</title>
-<style>body{margin:0;padding:24px 16px;background:#211b18;color:#fbf0df;font:16px/1.55 system-ui}main{max-width:440px;margin:20px auto}a{color:#f2d39b}h1{line-height:1.1}label{display:block;margin:11px 0}input,button{font:inherit}input:not([type=radio]){width:100%;box-sizing:border-box;padding:10px;background:#332720;color:#fff;border:1px solid #a99680;border-radius:6px}fieldset{margin:16px 0;border:1px solid #a99680;border-radius:6px}button{min-height:46px;border:0;border-radius:6px;padding:11px 18px;background:#f2d39b;color:#33241a;font-weight:800}button:disabled{opacity:.6}</style></head>
-<body><main><a href="https://clef-opportunity2027.pages.dev/">Back to Creator Commerce Studio</a><h1>Creator Commerce Studio</h1><p><strong>₦1,500</strong> · Clef Digital Training</p>
-<form id="checkout">
-<label>First name <input name="first_name" autocomplete="given-name" maxlength="70" required></label>
-<label>Last name <input name="last_name" autocomplete="family-name" maxlength="70" required></label>
+<!doctype html><html lang="en-NG"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Creator Commerce Studio Checkout | Clef Digital Training</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:28px 14px;background:#f5efe6;color:#2a1d18;font:16px/1.45 system-ui}.card{max-width:520px;margin:0 auto;padding:23px 20px;background:#fffcf8;border:1px solid #e5d5ca;border-radius:17px}a{color:#812730;text-underline-offset:3px;font-weight:650}h1{font-size:clamp(1.7rem,5vw,2.2rem);line-height:1.08;letter-spacing:-.035em;margin:17px 0 9px}.price{margin:0 0 18px;color:#5b473d}.price strong{font-size:1.3rem;color:#8d2b21}label{display:block;margin:9px 0;font-weight:750}label span{color:#5b473d;font-weight:500}.names{display:grid;grid-template-columns:1fr 1fr;gap:9px}input,button{font:inherit}input{display:block;width:100%;margin-top:5px;padding:10px 9px;min-height:45px;background:#fff;color:#211a17;border:1px solid #ac9489;border-radius:8px}input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #a44139;outline-offset:3px}button{display:block;width:100%;min-height:47px;border:1px solid #942e24;border-radius:9px;margin-top:8px;padding:9px 12px;background:#942e24;color:white;font-weight:850}button+button{background:transparent;color:#942e24}button:disabled{opacity:.55;cursor:not-allowed}.state{margin:14px 0 6px;color:#51231c}.foot{border-top:1px solid #e5d5ca;margin-top:13px;padding-top:11px;display:flex;flex-wrap:wrap;gap:8px 13px;font-size:.92rem}fieldset{margin:0;border:0;padding:0;min-width:0}[hidden]{display:none!important}
+</style></head>
+<body><main class="card"><a href="https://clef-opportunity2027.pages.dev/">← Course page</a><h1>Get all 14 high-demand skills</h1><p class="price"><strong>₦1,500</strong> · One payment</p>
+<form id="checkout"><fieldset id="fields" disabled>
+<div class="names"><label>First name <input name="first_name" autocomplete="given-name" maxlength="70" required></label>
+<label>Last name <input name="last_name" autocomplete="family-name" maxlength="70" required></label></div>
 <label>Email address <input name="email" type="email" autocomplete="email" maxlength="254" required></label>
-<fieldset><legend>Choose how to pay</legend><label><input type="radio" name="method" value="standard" checked> Pay with Paystack</label><label><input type="radio" name="method" value="bank_transfer"> Pay by bank transfer</label></fieldset>
-<button type="submit">Continue to payment</button></form>
-<p role="status" id="status" aria-live="polite"></p><a href="/learning" id="learning" hidden>Open My Learning</a>
+<label>Phone number <span>(optional)</span><input name="phone" type="tel" autocomplete="tel" maxlength="25"></label>
+<button type="submit" value="standard">Continue with Paystack</button>
+<button type="submit" value="bank_transfer">Pay with bank transfer</button>
+</fieldset></form>
+<p role="status" id="status" class="state" aria-live="polite">Enrollment isn’t open yet.</p><a href="/learning" id="learning" hidden>Open My Learning</a>
+<nav aria-label="Checkout support and policies" class="foot"><a href="mailto:clefdigitalacademy@gmail.com">Payment help</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/refunds.html">Refunds</a></nav>
 </main><script>
-const f=document.querySelector('#checkout'), btn=f.querySelector('button'), msg=document.querySelector('#status');
+const f=document.querySelector('#checkout'), fields=document.querySelector('#fields'), msg=document.querySelector('#status');
 const params=new URLSearchParams(location.search), ref=params.get('reference')||params.get('trxref');
+let open=false, busy=false;
 if(ref){
  f.hidden=true;
- if(!/^dtg-cc01[0-9a-f]{26}$/.test(ref))msg.textContent='This payment reference is not valid for Creator Commerce Studio.';
+ if(!/^dtg-cc01[0-9a-f]{26}$/.test(ref))msg.textContent='This reference is not valid for Creator Commerce Studio.';
  else (async()=>{try{
    const r=await fetch('/api/access?reference='+encodeURIComponent(ref),{cache:'no-store',signal:AbortSignal.timeout(16000)}),d=await r.json();
    if(r.ok&&d.status==='paid'&&d.product?.slug==='creator-commerce-studio'&&d.product?.amount_kobo===150000){msg.textContent='Payment confirmed. Sign in with the email you paid with.';document.querySelector('#learning').hidden=false;}
    else msg.textContent='Payment is not confirmed yet. If you were debited, do not pay again.';
  }catch{msg.textContent='We could not check your payment. If you were debited, do not pay again.'}})();
-}
+}else fetch('/api/creator-commerce-status',{cache:'no-store'}).then(r=>r.ok?r.json():{}).then(d=>{if(d.open===true){open=true;fields.disabled=false;msg.textContent='';}}).catch(()=>{});
 f.addEventListener('submit',async(e)=>{
- e.preventDefault();if(ref||btn.disabled)return;btn.disabled=true;msg.textContent='Opening secure payment…';
+ e.preventDefault();if(ref||busy||!open)return;const a=new FormData(f);const method=e.submitter?.value||'standard';
+ busy=true;fields.disabled=true;msg.textContent='Opening secure payment…';
  try{
-  const a=new FormData(f),r=await fetch('/api/checkout',{method:'POST',headers:{'content-type':'application/json'},signal:AbortSignal.timeout(22000),
+  const r=await fetch('/api/checkout',{method:'POST',headers:{'content-type':'application/json'},signal:AbortSignal.timeout(22000),
   body:JSON.stringify({slug:'creator-commerce-studio',checkout_context:'creator-commerce-studio',expected_amount_kobo:150000,
-     first_name:a.get('first_name'),last_name:a.get('last_name'),email:a.get('email'),payment_method:a.get('method')})});
+     first_name:a.get('first_name'),last_name:a.get('last_name'),email:a.get('email'),phone:a.get('phone'),payment_method:method})});
   const d=await r.json();if(!r.ok)throw Error(d.message||'Payment cannot open yet.');
   const u=new URL(d.checkout_url);if(u.origin!=='https://checkout.paystack.com'||d.amount_kobo!==150000||!/^dtg-cc01[0-9a-f]{26}$/.test(d.reference))throw Error('Checkout could not be verified.');
   location.assign(u.href);
- }catch(e){msg.textContent=e.name==='TimeoutError'?'Checkout timed out. If you were charged, do not pay again.':e.message;btn.disabled=false;}
+ }catch(e){msg.textContent=e.name==='TimeoutError'?'Checkout timed out. If you were charged, do not pay again.':e.message;busy=false;fields.disabled=false;}
 });
 </script></body></html>

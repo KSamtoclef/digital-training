@@ -18,7 +18,7 @@ test('new offer is a separate unsellable draft in the existing product table',()
 test('same checkout style: form sends only the product, known payment choice and displayed price',()=>{
  const html=readFileSync(new URL('../public/creator-commerce/checkout/index.html',import.meta.url),'utf8');
  for(const m of html.matchAll(/<script>([\s\S]+?)<\/script>/g))new vm.Script(m[1]);
- for(const s of ['bank_transfer','Continue to payment','Pay with Paystack','150000','/learning'])assert.ok(html.includes(s));
+ for(const s of ['bank_transfer','Continue with Paystack','Pay with bank transfer','150000','/learning'])assert.ok(html.includes(s));
 });
 test('no live or sandbox payment without both readiness gates and delivery; Paystack receives the correct method and fixed amount',async(t)=>{
  const seen=[],writes=[];
@@ -54,4 +54,12 @@ test('no live or sandbox payment without both readiness gates and delivery; Pays
  assert.ok(writes.filter(([sql])=>sql.includes('INSERT INTO checkout_recovery')).every(([,args])=>args[2]===0));
  assert.ok(writes.filter(([sql])=>sql.includes('INSERT INTO orders')).every(([,args])=>args[1]===slug));
  assert.ok(!writes.some(([sql])=>sql.includes('promo_order_sources')||sql.includes('clef_meta_course_orders')));
+});
+
+test('checkout remains closed by default and does not request buyer details',async()=>{
+ const {onRequestGet}=await import('../functions/api/creator-commerce-status.js');
+ const r=await onRequestGet({env:{}});
+ assert.deepEqual(await r.json(),{open:false});
+ const h=readFileSync(new URL('../public/creator-commerce/checkout/index.html',import.meta.url),'utf8');
+ assert.match(h,/fieldset id="fields" disabled/);
 });
