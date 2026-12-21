@@ -13,18 +13,62 @@ export const purchaseQuery=`SELECT COUNT(*) AS total FROM orders o
     AND o.paid_at BETWEEN datetime('now','-7 days') AND datetime('now')
     AND lower(o.buyer_email)<>?`;
 
+// Public response contains only action and coarse age, never identity or references.
+export const activityQuery=`WITH matched AS (
+  SELECT CASE WHEN o.status='paid' THEN 'purchase' ELSE 'checkout' END AS kind,
+    CASE WHEN o.status='paid' THEN datetime(o.paid_at) ELSE datetime(r.created_at) END AS event_at,
+    lower(o.buyer_email) AS buyer
+  FROM orders o
+  JOIN products p ON p.id=o.product_id
+  LEFT JOIN payment_provider_checks v ON v.reference=o.reference
+  LEFT JOIN checkout_recovery r ON r.reference=o.reference
+  LEFT JOIN promo_order_sources a ON a.reference=o.reference
+  WHERE p.slug=? AND o.amount_kobo=? AND substr(o.reference,1,8)=?
+    AND o.provider='paystack' AND o.currency='NGN'
+    AND lower(o.buyer_email)<>? AND coalesce(a.source,'')=?
+    AND (
+      (o.status='paid' AND v.provider_status='success' AND length(o.provider_transaction_id)>0)
+      OR (o.status='pending' AND r.checkout_url LIKE 'https://checkout.paystack.com/%'
+          AND coalesce(v.provider_status,'') NOT IN ('success','failed','abandoned','reversed'))
+    )
+), ranked AS (
+  SELECT kind,event_at,row_number() OVER (
+    PARTITION BY buyer ORDER BY (kind='purchase') DESC,event_at DESC
+  ) AS ord
+  FROM matched
+  WHERE event_at BETWEEN datetime('now','-7 days') AND datetime('now')
+)
+SELECT kind, CASE
+  WHEN event_at>=datetime('now','-5 minutes') THEN -1
+  ELSE CAST(julianday(date('now','+1 hour'))-julianday(date(event_at,'+1 hour')) AS INTEGER)
+END AS age
+FROM ranked WHERE ord=1 ORDER BY event_at DESC LIMIT 12`;
+
 export async function onRequestGet({request,env}){
   const origin=request.headers.get('Origin');
   const headers={'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store',
     'X-Content-Type-Options':'nosniff','Vary':'Origin'};
-  const send=(count,status=200)=>new Response(JSON.stringify({count}),{status,headers});
+  const send=(count,status=200,events)=>new Response(JSON.stringify(events?{count,events}:{count}),{status,headers});
   if(origin===ORIGIN)headers['Access-Control-Allow-Origin']=ORIGIN;
   else if(origin&&origin!==new URL(request.url).origin)return send(0,403);
-  const offer=new URL(request.url).searchParams.get('offer');
+  const params=new URL(request.url).searchParams;
+  const offer=params.get('offer');
+  const activity=offer==='main'&&params.get('activity')==='1';
   if(!Object.hasOwn(OFFERS,offer||''))return send(0,400);
   if(!env.DB || env.PAYSTACK_MODE==='test' || !String(env.PAYSTACK_SECRET_KEY||'').startsWith('sk_live_'))return send(0);
   const [slug,amount,prefix]=OFFERS[offer];
   try {
+    if(activity){
+      // This parameter is presentation scope, not authentication; both feeds are anonymous.
+      const scope=params.get('source')==='promo'?'promo-skillspark':'';
+      const {results}=await env.DB.prepare(activityQuery)
+        .bind(slug,amount,prefix,String(env.QA_ALLOWED_EMAIL||'').trim().toLowerCase(),scope).all();
+      const events=(results||[]).filter(row=>['purchase','checkout'].includes(row.kind)&&
+        Number.isInteger(row.age)&&row.age>=-1&&row.age<=7)
+        .map(({kind,age})=>({kind,age}));
+      headers['Cache-Control']='public, max-age=60';
+      return send(events.length,200,events);
+    }
     const row=await env.DB.prepare(purchaseQuery)
       .bind(slug,amount,prefix,String(env.QA_ALLOWED_EMAIL||'').trim().toLowerCase()).first();
     headers['Cache-Control']='public, max-age=60';

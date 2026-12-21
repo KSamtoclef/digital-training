@@ -7,6 +7,12 @@
   if(window.top!==window.self)return;
   const url=new URL('/api/recent-course-purchases','https://digital-training.pages.dev');
   url.searchParams.set('offer',offer);
+  const activity=offer==='main';
+  if(activity){
+    url.searchParams.set('activity','1');
+    if(location.hostname==='december-promo.pages.dev')url.searchParams.set('source','promo');
+  }
+  let events=[],index=0,dock,observer;
   let audio=null, enabled=false, unlocking=false, dismissed=false, played=false, timer, hide, left=0, card, sound;
   const gestures=['pointerup','click','keydown'];
   function soundState(){
@@ -54,17 +60,34 @@
   }
   function next(){
     if(!left||document.hidden)return;
-    clearTimeout(timer);timer=setTimeout(show,8000);
+    clearTimeout(timer);timer=setTimeout(show,activity?5000:8000);
   }
   function show(){
     if(document.hidden||!left)return;
+    if(activity&&!card.hidden&&card.matches(':focus-within, :hover')){next();return;}
     left--;
+    if(activity){
+      const {kind,age}=events[index++];
+      const action=kind==='purchase'?'paid for Digital Training':'started checkout';
+      card.querySelector('.clef-purchase-copy').textContent='A learner '+(age===-1?'just ':'')+action+
+        (age===-1?'':age===0?' today':' '+age+(age===1?' day ago':' days ago'))+'.';
+      card.querySelector('strong').textContent=kind==='purchase'?'Confirmed payment':'Checkout started';
+      card.querySelector('.clef-purchase-icon').textContent=kind==='purchase'?'✓':'→';
+      card.dataset.kind=kind;
+      if(dock)setOffset();
+    }
     played=false;
     card.hidden=false;
     tone();
     clearTimeout(hide);
-    hide=setTimeout(()=>{ if(!card.matches(':focus-within, :hover'))card.hidden=true; },6500);
+    hide=setTimeout(()=>{ if(!card.matches(':focus-within, :hover'))card.hidden=true; },activity?3300:6500);
     next();
+  }
+  function setOffset(){
+    if(!dock||!card)return;
+    const rect=dock.getBoundingClientRect();
+    const shown=!dock.hidden&&rect.height>0&&rect.bottom>0&&rect.top<window.innerHeight;
+    card.style.setProperty('--clef-alert-dock',shown?Math.max(0,Math.ceil(window.innerHeight-rect.top))+'px':'0px');
   }
   function setup(count){
     left=Math.min(20,Math.floor(count));
@@ -73,6 +96,7 @@
     style.rel='stylesheet';style.href=styleUrl;
     document.head.append(style);
     card=document.createElement('aside');card.className='clef-purchase-alert';card.hidden=true;
+    if(activity)card.classList.add('clef-purchase-activity');
     card.innerHTML='<div class="clef-purchase-icon" aria-hidden="true">✓</div><div><strong>Confirmed purchase</strong><div class="clef-purchase-copy"></div></div><div class="clef-purchase-controls"><button type="button" class="clef-purchase-sound" aria-label="Purchase alert sound" title="Sound off">♬</button><button type="button" class="clef-purchase-close" aria-label="Dismiss purchase alerts" title="Dismiss">×</button></div>';
     card.querySelector('.clef-purchase-copy').textContent='A learner bought '+data[0]+' for '+data[1]+'.';
     sound=card.querySelector('.clef-purchase-sound');
@@ -82,7 +106,7 @@
       else void enableSound();
     });
     card.querySelector('.clef-purchase-close').addEventListener('click',()=>{
-      dismissed=true;left=0;clearTimeout(timer);clearTimeout(hide);stopListening();card.remove();
+      dismissed=true;left=0;clearTimeout(timer);clearTimeout(hide);stopListening();observer?.disconnect();window.removeEventListener('resize',setOffset);card.remove();
     });
     document.addEventListener('visibilitychange',()=>{
       clearTimeout(timer);
@@ -90,10 +114,22 @@
       else next();
     });
     document.body.append(card);
+    if(activity){
+      dock=document.querySelector('#mobile-buy,.mobile-buy');
+      if(dock&&typeof ResizeObserver==='function'){observer=new ResizeObserver(setOffset);observer.observe(dock);}
+      window.addEventListener('resize',setOffset);
+    }
     next();
   }
   fetch(url,{credentials:'omit',referrerPolicy:'no-referrer'})
     .then(r=>r.ok?r.json():null)
-    .then(result=>{if(Number.isInteger(result?.count)&&result.count>0)setup(result.count);else stopListening();})
+    .then(result=>{
+      if(activity){
+        events=(Array.isArray(result?.events)?result.events:[])
+          .filter(row=>['purchase','checkout'].includes(row?.kind)&&Number.isInteger(row.age)&&row.age>=-1&&row.age<=7).slice(0,12);
+        if(events.length){setup(events.length);return;}
+      }else if(Number.isInteger(result?.count)&&result.count>0){setup(result.count);return;}
+      stopListening();
+    })
     .catch(stopListening);
 })();

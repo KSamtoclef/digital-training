@@ -9,3 +9,11 @@
 @media(min-width:720px){.clef-purchase-alert{right:auto;left:18px;top:auto;bottom:95px}}
 @keyframes clef-alert-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.clef-purchase-alert{animation:none}}
+
+.clef-purchase-alert.clef-purchase-activity{top:auto;left:max(12px,env(safe-area-inset-left));right:auto;bottom:max(calc(12px + env(safe-area-inset-bottom)),calc(10px + var(--clef-alert-dock,0px)));z-index:80;max-width:min(390px,calc(100vw - 24px));border-color:#c3d8ff;border-left:4px solid #2359c4;border-radius:12px;background:#f8fbff;color:#172548;box-shadow:0 8px 26px #14326e26;animation:clef-activity-in .35s ease-out}
+.clef-purchase-activity .clef-purchase-icon{background:#e1ecff;color:#1c4ba4}
+.clef-purchase-activity[data-kind=checkout] .clef-purchase-icon{background:#edf2fa;color:#385674}
+.clef-purchase-activity .clef-purchase-controls button{color:#304d7b}
+.clef-purchase-activity .clef-purchase-controls button:hover,.clef-purchase-activity .clef-purchase-controls button[aria-pressed=true]{background:#e1ecff}
+@keyframes clef-activity-in{from{opacity:0;transform:translateX(-105%)}to{opacity:1;transform:translateX(0)}}
+@media(prefers-reduced-motion:reduce){.clef-purchase-alert.clef-purchase-activity{animation:none}}
