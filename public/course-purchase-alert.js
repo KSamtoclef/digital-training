@@ -2,8 +2,8 @@
   const script=document.currentScript;
   const offer=script?.dataset.course;
   const styleUrl=new URL('course-purchase-alert.css',script.src).href;
-  if(offer!=='main'&&offer!=='screen')return;
-  const data=offer==='main'?['Digital Training','₦2,000']:['Faceless YouTube & 18 Courses','₦3,500'];
+  if(!['main','screen','creator'].includes(offer))return;
+  const data=offer==='creator'?['Creator Commerce Studio','₦1,500']:offer==='main'?['Digital Training','₦2,000']:['Faceless YouTube & 18 Courses','₦3,500'];
   if(window.top!==window.self)return;
   const url=new URL('/api/recent-course-purchases','https://digital-training.pages.dev');
   url.searchParams.set('offer',offer);
@@ -76,6 +76,7 @@
       card.dataset.kind=kind;
       if(dock)setOffset();
     }
+    if(dock)setOffset();
     played=false;
     card.hidden=false;
     tone();
@@ -114,8 +115,8 @@
       else next();
     });
     document.body.append(card);
-    if(activity){
-      dock=document.querySelector('#mobile-buy,.mobile-buy');
+    if(activity||offer==='creator'){
+      dock=document.querySelector('#mobile-buy,.mobile-buy,.dock');
       if(dock&&typeof ResizeObserver==='function'){observer=new ResizeObserver(setOffset);observer.observe(dock);}
       window.addEventListener('resize',setOffset);
     }

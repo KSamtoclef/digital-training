@@ -1,5 +1,7 @@
 const ORIGIN='https://december-promo.pages.dev';
+const CREATOR_ORIGIN='https://clef-opportunity2027.pages.dev';
 const OFFERS={
+  creator:['creator-commerce-studio',150000,'dtg-cc01'],
   main:['ai-digital-marketing-guide',200000,'dtg-c1e3'],
   screen:['screen-youtube-18',350000,'dtg-c1e4']
 };
@@ -49,10 +51,11 @@ export async function onRequestGet({request,env}){
   const headers={'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store',
     'X-Content-Type-Options':'nosniff','Vary':'Origin'};
   const send=(count,status=200,events)=>new Response(JSON.stringify(events?{count,events}:{count}),{status,headers});
-  if(origin===ORIGIN)headers['Access-Control-Allow-Origin']=ORIGIN;
-  else if(origin&&origin!==new URL(request.url).origin)return send(0,403);
   const params=new URL(request.url).searchParams;
   const offer=params.get('offer');
+  if(origin===ORIGIN&&offer!=='creator')headers['Access-Control-Allow-Origin']=ORIGIN;
+  else if(origin===CREATOR_ORIGIN&&offer==='creator')headers['Access-Control-Allow-Origin']=CREATOR_ORIGIN;
+  else if(origin&&origin!==new URL(request.url).origin)return send(0,403);
   const activity=offer==='main'&&params.get('activity')==='1';
   if(!Object.hasOwn(OFFERS,offer||''))return send(0,400);
   if(!env.DB || env.PAYSTACK_MODE==='test' || !String(env.PAYSTACK_SECRET_KEY||'').startsWith('sk_live_'))return send(0);
