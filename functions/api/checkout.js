@@ -1,7 +1,7 @@
 import {DEBBIE_SLUG,DEBBIE_KOBO,isDebbieLibrary,debbieReady} from '../../lib/debbie.js';
 import { response,emailAddress,sameOrigin,ready,paystack,randomToken,deliveryUrlFor,mentorshipTarget,effectiveCoursePrice,COURSE_OFFER_END,GUIDE_OFFER_END,DECEMBER_VIDEO_SLUG,isDecemberVideoResource,CLEF_DIRECT_PAYMENT_KOBO,isScreenLibrary } from '../../lib/academy.js';
 
-export const DECEMBER_PROMO_END = Date.parse('2026-12-21T20:00:00Z');
+export const DECEMBER_PROMO_END = Date.parse('2027-01-01T11:00:00Z');
 
 // Only store fixed diagnostic categories; never store or display raw provider messages.
 export function classifyCheckoutError(e){
