@@ -41,7 +41,7 @@ button:hover{background:#7a1b14}button:disabled{opacity:.7;cursor:wait}.status{c
 <div class="field"><label for="email">Email address</label><input id="email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" required></div>
 <div class="field"><label for="phone">Phone number <span class="optional">(optional)</span></label><input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="25"></div>
 <p class="status" id="error" role="alert" aria-live="polite"></p>
-<button id="pay" type="submit" disabled>Continue to payment</button><button id="pay-transfer" type="submit" class="transfer-option" hidden disabled>Pay with bank transfer</button>
+<label id="checkout-reminder-choice" hidden style="font:inherit;display:none;gap:.5em;align-items:center;margin:.5em 0"><input id="checkout-reminder" type="checkbox" style="width:auto;min-height:0"> Email me one reminder if I don’t finish paying.</label><button id="pay" type="submit" disabled>Continue to payment</button><button id="pay-transfer" type="submit" class="transfer-option" hidden disabled>Pay with bank transfer</button>
 <noscript><p class="status">Enable JavaScript to continue to payment.</p></noscript>
 </form><details id="clef-ad-measurement" hidden style="margin:12px 0;font-size:.8rem"><summary>Privacy choices</summary><label style="display:flex;gap:.5em;align-items:flex-start;font:inherit"><input id="clef-meta-opt-in" type="checkbox" style="width:auto;min-height:0;margin:4px 0">Allow Meta to measure this purchase after payment. Optional; it won’t affect your order.</label><a href="/privacy.html#meta-course-measurement">How this works</a></details>
 <div class="foot">
@@ -57,6 +57,7 @@ const form=document.querySelector('#checkout'), btn=document.querySelector('#pay
 let checkoutMeasured=false;
 const skillSpark=new URL(location.href).searchParams.get('offer')==='skillspark';
 if(skillSpark){document.querySelector('#offer-name').textContent='Get all 14 courses + the guide';window.ClefMetaPurchase?.show('skillspark');}
+if(skillSpark)fetch('/api/checkout-reminder-status').then(r=>r.ok?r.json():{}).then(({enabled})=>{if(enabled===true){const choice=document.querySelector('#checkout-reminder-choice');choice.hidden=false;choice.style.display='flex';}}).catch(()=>{});
 const promo=skillSpark&&new URL(location.href).searchParams.get('src')==='december-promo';
 const idle=promo?'Continue with Paystack':'Continue to payment';
 if(promo){
@@ -94,7 +95,7 @@ form.addEventListener('submit',async(e)=>{
     }
     const controller=new AbortController();
     timer=setTimeout(()=>controller.abort(),25000);
-    const r=await fetch('/api/checkout',{method:'POST',signal:controller.signal,headers:{'content-type':'application/json'},body:JSON.stringify({slug:'ai-digital-marketing-guide',email,first_name:form.elements.first_name.value.trim(),last_name:form.elements.last_name.value.trim(),phone:form.elements.phone.value.trim(),details_version:1,expected_amount_kobo:200000,checkout_context:skillSpark?'clef-skillspark':'clef-free-guide',recovery_policy:'v3',reminder_opt_in:false,clef_meta_original_opt_in:window.ClefMetaPurchase?.checkoutSignal('skillspark'),promo_source:promo?'promo-skillspark':undefined,payment_method:bankTransfer?'bank_transfer':undefined})});
+    const r=await fetch('/api/checkout',{method:'POST',signal:controller.signal,headers:{'content-type':'application/json'},body:JSON.stringify({slug:'ai-digital-marketing-guide',email,first_name:form.elements.first_name.value.trim(),last_name:form.elements.last_name.value.trim(),phone:form.elements.phone.value.trim(),details_version:1,expected_amount_kobo:200000,checkout_context:skillSpark?'clef-skillspark':'clef-free-guide',recovery_policy:skillSpark?'clef-single':'v3',reminder_opt_in:skillSpark&&document.querySelector('#checkout-reminder').checked,clef_meta_original_opt_in:window.ClefMetaPurchase?.checkoutSignal('skillspark'),promo_source:promo?'promo-skillspark':undefined,payment_method:bankTransfer?'bank_transfer':undefined})});
     failure='invalid_response';
     const d=await r.json();
     if(!r.ok){failure=d.error||failure;throw Error(d.message||'Could not open Paystack. If you were charged, check your receipt before trying again.');}

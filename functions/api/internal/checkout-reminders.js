@@ -1,3 +1,4 @@
+import {processSingleCourseReminders} from '../../../lib/single-course-reminder.js';
 import {reconcileRefunds} from '../../../lib/refunds.js';
 import {response,paystack,siteOrigin,escapeHtml,sha256,effectiveCoursePrice,COURSE_OFFER_END,GUIDE_OFFER_END,GUIDE_REGULAR_PRICE_KOBO,DECEMBER_VIDEO_SLUG,DECEMBER_VIDEO_END,randomToken,dispatchPurchaseEmail,verifyAndFulfill} from '../../../lib/academy.js';
 import {processLeadFollowups} from './lead-followups.js';
@@ -8,7 +9,7 @@ const deadlineFormatter = new Intl.DateTimeFormat('en-GB', {
 });
 const courseDeadline=deadlineFormatter.format(COURSE_OFFER_END - 60000);
 const guideDeadline=deadlineFormatter.format(GUIDE_OFFER_END - 60000);
-const base=`p.status='published' AND o.status='pending' AND r.reminder_opt_in=1 AND NOT EXISTS(SELECT 1 FROM email_recovery_optouts u WHERE u.email=lower(o.buyer_email)) AND NOT EXISTS(SELECT 1 FROM orders x WHERE lower(x.buyer_email)=lower(o.buyer_email) AND x.product_id=o.product_id AND (x.status='paid' OR x.created_at>o.created_at OR (x.created_at=o.created_at AND x.reference>o.reference)))`;
+const base=`p.status='published' AND o.status='pending' AND r.reminder_opt_in=1 AND r.policy_version<4 AND NOT EXISTS(SELECT 1 FROM email_recovery_optouts u WHERE u.email=lower(o.buyer_email)) AND NOT EXISTS(SELECT 1 FROM orders x WHERE lower(x.buyer_email)=lower(o.buyer_email) AND x.product_id=o.product_id AND (x.status='paid' OR x.created_at>o.created_at OR (x.created_at=o.created_at AND x.reference>o.reference)))`;
 const prior=kind=>`EXISTS(SELECT 1 FROM email_outbox e JOIN orders x ON x.reference=e.related_reference WHERE e.kind='${kind}' AND lower(x.buyer_email)=lower(o.buyer_email) AND x.product_id=o.product_id AND e.created_at>=datetime('now','-3 days'))`;
 export const initialFilter=`${base} AND o.created_at>=datetime('now','-24 hours') AND NOT ${prior('checkout_reminder')}`;
 export const finalFilter=`${base} AND r.policy_version=2 AND p.slug='youtube-automation' AND o.created_at>=datetime('now','-3 days') AND EXISTS(SELECT 1 FROM email_outbox e JOIN orders x ON x.reference=e.related_reference WHERE e.kind='checkout_reminder' AND e.status='sent' AND e.delivered_at<=datetime('now','-30 minutes') AND e.created_at>=datetime('now','-3 days') AND lower(x.buyer_email)=lower(o.buyer_email) AND x.product_id=o.product_id) AND NOT ${prior('checkout_final')}`;
@@ -93,7 +94,11 @@ export const onRequestPost=async({request,env})=>{
     const {results=[]}=await env.DB.prepare("SELECT e.related_reference FROM email_outbox e JOIN orders o ON o.reference=e.related_reference WHERE e.kind='purchase_access' AND e.status IN ('queued','failed') AND o.status='paid' ORDER BY e.created_at LIMIT 25").all();
     await Promise.allSettled(results.map(x=>dispatchPurchaseEmail(env,x.related_reference)));
   }
-  if(!env.RESEND_API_KEY||!env.EMAIL_FROM||env.RECOVERY_REMINDERS_ENABLED!=='true')return response({status:'sender_not_configured'},503);
+  let single={sent:0};try{single=await processSingleCourseReminders(env)}catch{single={sent:0,error:true}}
+  if(!env.RESEND_API_KEY||!env.EMAIL_FROM||env.RECOVERY_REMINDERS_ENABLED!=='true'){
+    if(env.CLEF_SINGLE_REMINDER_ENABLED==='true'&&env.RESEND_API_KEY&&env.EMAIL_FROM)return response({single,reconciliation,refunds});
+    return response({status:'sender_not_configured'},503);
+  }
   let leads={sent:0};try{leads=await processLeadFollowups(env)}catch{leads={sent:0,error:true}}
   let sent=0,checked=0,failed=0;
   for(const stage of ['final','initial','3h','12h','24h','48h',...clefStages]){
@@ -137,5 +142,5 @@ export const onRequestPost=async({request,env})=>{
     }catch{}
   }
   }
-  return response({checked,sent,failed,reconciliation,leads,refunds});
+  return response({checked,sent,failed,reconciliation,leads,refunds,single});
 };

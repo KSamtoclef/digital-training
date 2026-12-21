@@ -16,12 +16,12 @@ test('checkout entry serves the dedicated form only before Paystack returns',asy
 });
 test('the server charges 200000 kobo only for this offer and keeps the existing callback',async(t)=>{
  t.mock.method(Date,'now',()=>Date.parse('2026-12-17T03:00:00Z'));
- const orders=[],provider=[],meta=[];let brokenMeta=false;
+ const orders=[],provider=[],meta=[],recovery=[];let brokenMeta=false;
  t.mock.method(globalThis,'fetch',async(url,init)=>{
   assert.equal(url,'https://api.paystack.co/transaction/initialize');
   provider.push(JSON.parse(init.body));return Response.json({status:true,data:{authorization_url:'https://checkout.paystack.com/test-session'}});
  });
- const env={DB:{prepare(sql){return{bind(...args){return{first:async()=>guide,run:async()=>{if(sql.startsWith('INSERT INTO orders'))orders.push(args);if(sql.startsWith('INSERT INTO clef_meta_course_orders')){if(brokenMeta)throw Error('missing table');meta.push(args)};if(sql.startsWith('INSERT INTO promo_order_sources'))throw Error('promo analytics unavailable')}}}}}},
+ const env={DB:{prepare(sql){return{bind(...args){return{first:async()=>guide,run:async()=>{if(sql.startsWith('INSERT INTO orders'))orders.push(args);if(sql.startsWith('INSERT INTO checkout_recovery'))recovery.push(args);if(sql.startsWith('INSERT INTO clef_meta_course_orders')){if(brokenMeta)throw Error('missing table');meta.push(args)};if(sql.startsWith('INSERT INTO promo_order_sources'))throw Error('promo analytics unavailable')}}}}}},
   PAYSTACK_MODE:'live',PAYSTACK_SECRET_KEY:'sk_live_mock',LIVE_PAYMENTS_APPROVED:'true',CHECKOUT_ENABLED:'true',COURSE_DELIVERY_READY:'true',RESEND_API_KEY:'mock',EMAIL_FROM:'checkout@example.com'};
  const post=(over={}, origin=host)=>onRequestPost({request:new Request(host+'/api/checkout',{method:'POST',headers:{'origin':origin,'content-type':'application/json'},body:JSON.stringify({slug:guide.slug,email:'test@example.com',checkout_context:'clef-free-guide',expected_amount_kobo:200000,...over})}),env});
  assert.equal((await post({expected_amount_kobo:1})).status,400);
@@ -57,6 +57,17 @@ test('the server charges 200000 kobo only for this offer and keeps the existing 
  brokenMeta=true;
  assert.equal((await post(tagged)).status,200);
  assert.equal(meta.length,1); // Missing attribution does not block payment.
+ const optIn={...profile,recovery_policy:'clef-single',reminder_opt_in:true};
+ assert.equal((await post(optIn)).status,200);
+ assert.deepEqual(recovery.at(-1).slice(2,4),[0,4]);
+ env.CLEF_SINGLE_REMINDER_ENABLED='true';
+ assert.equal((await post(optIn)).status,200);
+ assert.deepEqual(recovery.at(-1).slice(2,4),[1,4]);
+ assert.equal((await post({...optIn,promo_source:'promo-skillspark'})).status,200);
+ assert.deepEqual(recovery.at(-1).slice(2,4),[1,5]); // Independent of the failed Promo analytics write.
+ assert.equal((await post({...optIn,reminder_opt_in:false})).status,200);
+ assert.deepEqual(recovery.at(-1).slice(2,4),[0,4]);
+
 });
 test('only the Pages homepage serves the direct sales design',async()=>{
   const env={ASSETS:{fetch:async req=>new Response(new URL(req.url).pathname)}};
