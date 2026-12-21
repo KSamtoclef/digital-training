@@ -44,7 +44,7 @@ export const onRequestPost = async ({ request, env }) => {
   if(clefDirect && (new URL(request.url).origin!=='https://digital-training.pages.dev'||request.headers.get('origin')!=='https://digital-training.pages.dev'||slug!=='ai-digital-marketing-guide'||body.expected_amount_kobo!==CLEF_DIRECT_PAYMENT_KOBO))return response({error:'invalid_offer'},400);
   const promoSource=body.promo_source==='promo-screen'&&screen?'promo-screen':
     body.promo_source==='promo-skillspark'&&skillSpark?'promo-skillspark':null;
-  const transferOnly=promoSource==='promo-screen'&&body.payment_method==='bank_transfer';
+  const transferOnly=(promoSource==='promo-screen'||promoSource==='promo-skillspark')&&body.payment_method==='bank_transfer';
   if(promoSource&&Date.now()>=DECEMBER_PROMO_END)return response({error:'promo_ended',message:'The December Promo has ended. No payment was taken.'},410);
   if(screen){const gate=await env.DB.prepare("SELECT value FROM site_settings WHERE key='screen_delivery_ready'").first().catch(()=>null);if(gate?.value!=='true')return response({error:'delivery_not_ready'},503);}
   const nameField=value=>typeof value==='string'?value.normalize('NFC').trim().replace(/\s+/g,' '):'';

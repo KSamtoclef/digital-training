@@ -19,7 +19,7 @@ button{margin:3px 0 0;width:100%;min-height:51px;border:0;border-radius:10px;bac
 button:hover{background:#7a1b14}button:disabled{opacity:.7;cursor:wait}.status{color:#872330;font-size:.88rem;margin:8px 0}.status:empty{display:none}
 .foot{border-top:1px solid #ecd8ce;margin-top:16px;padding-top:11px;display:flex;gap:8px 14px;flex-wrap:wrap;color:#654b46;font-size:.78rem}
 @media(max-width:350px){.names{grid-template-columns:1fr;gap:0}}
-</style>
+.transfer-option{margin-top:8px;border:1px solid #9b2a20;background:#fffdf9;color:#8e241b}.transfer-option:hover{background:#fae9e1}.transfer-option[hidden]{display:none}</style>
 <script>
 (function(w,d){if(location.hostname!=='digital-training.pages.dev'||w.oaiq)return;
  var q=function(){q.q.push(arguments)};q.q=[];w.oaiq=q;
@@ -41,7 +41,7 @@ button:hover{background:#7a1b14}button:disabled{opacity:.7;cursor:wait}.status{c
 <div class="field"><label for="email">Email address</label><input id="email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" required></div>
 <div class="field"><label for="phone">Phone number <span class="optional">(optional)</span></label><input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="25"></div>
 <p class="status" id="error" role="alert" aria-live="polite"></p>
-<button id="pay" type="submit" disabled>Continue to payment</button>
+<button id="pay" type="submit" disabled>Continue to payment</button><button id="pay-transfer" type="submit" class="transfer-option" hidden disabled>Pay with bank transfer</button>
 <noscript><p class="status">Enable JavaScript to continue to payment.</p></noscript>
 </form><details id="clef-ad-measurement" hidden style="margin:12px 0;font-size:.8rem"><summary>Privacy choices</summary><label style="display:flex;gap:.5em;align-items:flex-start;font:inherit"><input id="clef-meta-opt-in" type="checkbox" style="width:auto;min-height:0;margin:4px 0">Allow Meta to measure this purchase after payment. Optional; it won’t affect your order.</label><a href="/privacy.html#meta-course-measurement">How this works</a></details>
 <div class="foot">
@@ -53,17 +53,22 @@ button:hover{background:#7a1b14}button:disabled{opacity:.7;cursor:wait}.status{c
 </main><script src="/clef-meta-purchase.js"></script>
 <script>
 'use strict';
-const form=document.querySelector('#checkout'), btn=document.querySelector('#pay'), error=document.querySelector('#error');
+const form=document.querySelector('#checkout'), btn=document.querySelector('#pay'), transfer=document.querySelector('#pay-transfer'), error=document.querySelector('#error');
 let checkoutMeasured=false;
 const skillSpark=new URL(location.href).searchParams.get('offer')==='skillspark';
 if(skillSpark){document.querySelector('#offer-name').textContent='Get all 14 courses + the guide';window.ClefMetaPurchase?.show('skillspark');}
-const idle='Continue to payment';
+const promo=skillSpark&&new URL(location.href).searchParams.get('src')==='december-promo';
+const idle=promo?'Continue with Paystack':'Continue to payment';
+if(promo){
+ transfer.hidden=false;
+ document.querySelector('.back').href='https://december-promo.pages.dev/digital-training/';
+}
 const expiry=Date.parse('2027-01-01T00:00:00+01:00');
 function track(kind,more={}){
   fetch('/api/track',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({p:'/payment',kind,...more}),keepalive:true}).catch(()=>{});
 }
 function restore(){
-  const ended=!skillSpark&&Date.now()>=expiry;btn.disabled=ended;btn.textContent=ended?'December offer ended':idle;
+  const ended=!skillSpark&&Date.now()>=expiry;btn.disabled=ended;transfer.disabled=ended||!promo;btn.textContent=ended?'December offer ended':idle;transfer.textContent='Pay with bank transfer';
   if(ended)error.textContent='The ₦2,000 December offer has ended.';
 }
 track('view');restore();
@@ -73,7 +78,11 @@ form.addEventListener('submit',async(e)=>{
   e.preventDefault();
   if(btn.disabled||!form.reportValidity())return;
   if(!skillSpark&&Date.now()>=expiry){restore();return}
-  const started=performance.now();track('checkout_submit');btn.disabled=true;btn.textContent='Opening secure payment…';error.textContent='';
+  const bankTransfer=promo&&e.submitter===transfer;
+  const started=performance.now();track('checkout_submit');btn.disabled=true;transfer.disabled=true;
+  if(bankTransfer)transfer.textContent='Opening bank transfer…';
+  else btn.textContent='Opening secure payment…';
+  error.textContent='';
   let go=false;
   let timer;
   let failure='network_error';
@@ -85,7 +94,7 @@ form.addEventListener('submit',async(e)=>{
     }
     const controller=new AbortController();
     timer=setTimeout(()=>controller.abort(),25000);
-    const r=await fetch('/api/checkout',{method:'POST',signal:controller.signal,headers:{'content-type':'application/json'},body:JSON.stringify({slug:'ai-digital-marketing-guide',email,first_name:form.elements.first_name.value.trim(),last_name:form.elements.last_name.value.trim(),phone:form.elements.phone.value.trim(),details_version:1,expected_amount_kobo:200000,checkout_context:skillSpark?'clef-skillspark':'clef-free-guide',recovery_policy:'v3',reminder_opt_in:false,clef_meta_original_opt_in:window.ClefMetaPurchase?.checkoutSignal('skillspark'),promo_source:skillSpark&&new URLSearchParams(location.search).get('src')==='december-promo'?'promo-skillspark':undefined})});
+    const r=await fetch('/api/checkout',{method:'POST',signal:controller.signal,headers:{'content-type':'application/json'},body:JSON.stringify({slug:'ai-digital-marketing-guide',email,first_name:form.elements.first_name.value.trim(),last_name:form.elements.last_name.value.trim(),phone:form.elements.phone.value.trim(),details_version:1,expected_amount_kobo:200000,checkout_context:skillSpark?'clef-skillspark':'clef-free-guide',recovery_policy:'v3',reminder_opt_in:false,clef_meta_original_opt_in:window.ClefMetaPurchase?.checkoutSignal('skillspark'),promo_source:promo?'promo-skillspark':undefined,payment_method:bankTransfer?'bank_transfer':undefined})});
     failure='invalid_response';
     const d=await r.json();
     if(!r.ok){failure=d.error||failure;throw Error(d.message||'Could not open Paystack. If you were charged, check your receipt before trying again.');}

@@ -1120,7 +1120,7 @@ async function verifyPayment(automatic=false){
   paymentCheckInFlight=true;
   document.getElementById('paymentFinish')?.classList.add('hide');
   title.textContent='Verifying payment…';desc.textContent='We are checking your transaction directly with Paystack.';
-  loader.style.display='block';cta.classList.add('hide');document.getElementById('paymentBonus')?.classList.add('hide');document.getElementById('paymentLibrary')?.classList.add('hide');
+  loader.style.display='block';cta.classList.add('hide');document.getElementById('paymentBonus')?.classList.add('hide');document.getElementById('paymentLibrary')?.classList.add('hide');document.getElementById('paymentTelegram')?.classList.add('hide');
   const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),18000);
   try{
     const r=await fetch('/api/access?reference='+encodeURIComponent(ref),{cache:'no-store',signal:controller.signal});
@@ -1147,6 +1147,7 @@ async function verifyPayment(automatic=false){
         cta.href=data.redirect_url;cta.target='_blank';cta.rel='noopener noreferrer';
         if(data.learning_url==='/learning#skillspark'){
           document.getElementById('paymentLibrary')?.classList.remove('hide');
+          if(typeof data.telegram_channel_url==='string'&&/^https:\/\/t\.me\/[A-Za-z0-9_+/-]+$/.test(data.telegram_channel_url))showPaymentTelegram(data);
           desc.textContent='Your payment is confirmed. Sign in with the email you used to pay to open your 14 courses.';
         }
         const bonusButton=document.getElementById('paymentBonus');
