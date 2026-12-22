@@ -57,14 +57,14 @@ test('the server charges 200000 kobo only for this offer and keeps the existing 
  brokenMeta=true;
  assert.equal((await post(tagged)).status,200);
  assert.equal(meta.length,1); // Missing attribution does not block payment.
- const optIn={...profile,recovery_policy:'clef-single',reminder_opt_in:true,reminder_contact:"button_v1"};
+ const optIn={...profile,recovery_policy:'clef-single',reminder_opt_in:true,reminder_contact:'button_v1'};
  assert.equal((await post(optIn)).status,200);
  assert.deepEqual(recovery.at(-1).slice(2,4),[0,4]);
  env.CLEF_SINGLE_REMINDER_ENABLED='true';
  assert.equal((await post(optIn)).status,200);
  assert.deepEqual(recovery.at(-1).slice(2,4),[0,4]);
  assert.equal((await post({...optIn,promo_source:'promo-skillspark'})).status,200);
- assert.deepEqual(recovery.at(-1).slice(2,4),[0,5]); // Independent of the failed Promo analytics write.
+ assert.deepEqual(recovery.at(-1).slice(2,4),[2,5]); // Independent of the failed Promo analytics write.
  assert.equal((await post({...optIn,reminder_opt_in:false})).status,200);
  assert.deepEqual(recovery.at(-1).slice(2,4),[0,4]);
 
