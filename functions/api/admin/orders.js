@@ -21,7 +21,7 @@ export const onRequestGet=async({request,env})=>{
   const activity="CASE WHEN o.status='paid' THEN COALESCE(o.paid_at,o.created_at) ELSE o.created_at END";
   const conditions=[],args=[];
   let from,to;
-  const reminderState="CASE WHEN e.status IS NOT NULL THEN e.status WHEN o.status NOT IN ('pending','failed') THEN 'none' WHEN COALESCE(r.reminder_opt_in,0)=0 THEN 'not_requested' WHEN o.created_at<datetime('now','-24 hours') THEN 'expired' ELSE 'waiting' END";
+  const reminderState="CASE WHEN COALESCE(e.status,'')='sent' OR related.id IS NOT NULL THEN 'sent' WHEN e.status IS NOT NULL THEN e.status WHEN o.status NOT IN ('pending','failed') THEN 'none' WHEN COALESCE(r.reminder_opt_in,0)=0 THEN 'not_requested' WHEN o.created_at<datetime('now','-24 hours') THEN 'expired' ELSE 'waiting' END";
   if(!['all','sent','queued','failed','waiting','not_requested','expired'].includes(reminder))return response({error:'invalid_filter'},400);
   if(reminder!=='all'){conditions.push(`(${reminderState})=?`);args.push(reminder)}
   if(range!=='all'){
@@ -34,7 +34,25 @@ export const onRequestGet=async({request,env})=>{
   if(product==='debbie-digital-15-courses')conditions.push("o.provider='paystack'");
   if(search){conditions.push("(instr(lower(o.buyer_email),lower(?))>0 OR instr(lower(o.reference),lower(?))>0 OR instr(lower(p.name),lower(?))>0)");args.push(search,search,search)}
   const where=conditions.length?' WHERE '+conditions.join(' AND '):'';
-  const join=" FROM orders o JOIN products p ON p.id=o.product_id LEFT JOIN checkout_recovery r ON r.reference=o.reference LEFT JOIN email_outbox e ON e.id=COALESCE((SELECT single.id FROM email_outbox single WHERE single.id='clef_course_checkout_once:'||o.reference AND single.kind='clef_course_checkout_once'),'reminder:'||o.reference) LEFT JOIN payment_provider_checks pc ON pc.reference=o.reference";
+  // The sender deduplicates checkout retries by customer, product and checkout type for 24 hours.
+  // Report an accepted send on a matching retry, without counting it as a new email.
+  const join=` FROM orders o JOIN products p ON p.id=o.product_id
+    LEFT JOIN checkout_recovery r ON r.reference=o.reference
+    LEFT JOIN email_outbox e ON e.id=(SELECT direct.id FROM email_outbox direct
+      WHERE direct.id IN ('clef_course_checkout_once:'||o.reference,'reminder:'||o.reference)
+      AND direct.kind IN ('clef_course_checkout_once','checkout_reminder')
+      AND direct.related_reference=o.reference AND lower(direct.recipient)=lower(o.buyer_email)
+      ORDER BY (direct.status='sent') DESC,(direct.kind='clef_course_checkout_once') DESC LIMIT 1)
+    LEFT JOIN email_outbox related ON o.status IN ('pending','failed') AND COALESCE(e.status,'')<>'sent'
+      AND related.id=(SELECT mail.id FROM email_outbox mail JOIN orders x ON x.reference=mail.related_reference
+        WHERE mail.kind='clef_course_checkout_once' AND mail.status='sent' AND x.reference<>o.reference
+        AND lower(x.buyer_email)=lower(o.buyer_email) AND lower(mail.recipient)=lower(o.buyer_email)
+        AND x.product_id=o.product_id AND substr(x.reference,1,8)=substr(o.reference,1,8)
+        AND substr(o.reference,1,8) IN ('dtg-c1e3','dtg-c1e4')
+        AND x.created_at BETWEEN datetime(o.created_at,'-24 hours') AND datetime(o.created_at,'+24 hours')
+        AND mail.delivered_at BETWEEN datetime(o.created_at,'-24 hours') AND datetime(o.created_at,'+24 hours')
+        ORDER BY mail.delivered_at DESC,mail.id DESC LIMIT 1)
+    LEFT JOIN payment_provider_checks pc ON pc.reference=o.reference`;
   try{
     if(isSummary){
       const found=await env.DB.prepare("SELECT status FROM products WHERE slug=?").bind(product).first();
@@ -65,7 +83,7 @@ export const onRequestGet=async({request,env})=>{
     const countQuery=env.DB.prepare("SELECT COUNT(*) AS total,COALESCE(SUM(CASE WHEN o.status='paid' THEN o.amount_kobo ELSE 0 END),0) AS revenue_kobo"+join+where);
     const [count,rows]=await Promise.all([
       (args.length?countQuery.bind(...args):countQuery).first(),
-      env.DB.prepare(`SELECT o.reference,o.buyer_email,o.amount_kobo,o.status,o.created_at,o.paid_at,o.provider_transaction_id,p.name,p.slug,pc.provider_status,pc.checked_at AS provider_checked_at,(${reminderState}) AS reminder_status,e.created_at AS reminder_attempt_at,e.delivered_at AS reminder_sent_at`+join+where+` ORDER BY (${activity}) DESC,o.reference DESC LIMIT ? OFFSET ?`).bind(...args,limit,(page-1)*limit).all()
+      env.DB.prepare(`SELECT o.reference,o.buyer_email,o.amount_kobo,o.status,o.created_at,o.paid_at,o.provider_transaction_id,p.name,p.slug,pc.provider_status,pc.checked_at AS provider_checked_at,(${reminderState}) AS reminder_status,COALESCE(related.created_at,e.created_at) AS reminder_attempt_at,CASE WHEN e.status='sent' THEN e.delivered_at ELSE related.delivered_at END AS reminder_sent_at,(related.id IS NOT NULL) AS reminder_on_retry`+join+where+` ORDER BY (${activity}) DESC,o.reference DESC LIMIT ? OFFSET ?`).bind(...args,limit,(page-1)*limit).all()
     ]);
     return response({orders:rows.results||[],total:Number(count?.total||0),revenue_kobo:Number(count?.revenue_kobo||0),page,limit});
   }catch{return response({error:'orders_unavailable'},503)}

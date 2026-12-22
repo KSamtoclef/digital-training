@@ -94,7 +94,7 @@
         <div class="activity-toolbar"><div class="chips" id="activityRanges" aria-label="Date range"><button class="chip-btn on" type="button" data-activity-range="today">Today</button><button class="chip-btn" type="button" data-activity-range="yesterday">Yesterday</button><button class="chip-btn" type="button" data-activity-range="7d">7 days</button><button class="chip-btn" type="button" data-activity-range="all">All time</button></div><select id="productFilter" class="f slim" aria-label="Filter by product"><option value="">All products</option></select></div>
         <details class="date-block" id="activityDates"><summary>Dates</summary><form class="date-form" id="activityDateForm"><label>From <input class="f slim" name="from" type="date" required></label><label>To <input class="f slim" name="to" type="date" required></label><button class="ghost small" type="submit">Apply</button><span class="muted">Nigeria time</span><span class="date-error hide" role="alert"></span></form></details>
         <div class="activity-status" id="orderStatusChips" aria-label="Payment status"><button class="status-button on" type="button" data-order-status="all">All</button><button class="status-button" type="button" data-order-status="paid">Paid</button><button class="status-button" type="button" data-order-status="pending">Pending</button><button class="status-button" type="button" data-order-status="failed">Failed</button><button class="status-button" type="button" data-order-status="refunded">Refunded</button></div>
-        <div class="activity-search"><input id="orderSearch" class="f slim grow" type="search" placeholder="Search orders" maxlength="254" aria-label="Search orders"><select id="reminderFilter" class="f slim" aria-label="Reminder email status"><option value="all">All reminders</option><option value="sent">Email accepted</option><option value="queued">Email queued</option><option value="waiting">No email sent yet</option><option value="failed">Email failed</option><option value="not_requested">No opt-in</option><option value="expired">Expired</option></select><span id="orderResults" class="muted" role="status">Loading…</span></div>
+        <div class="activity-search"><input id="orderSearch" class="f slim grow" type="search" placeholder="Search orders" maxlength="254" aria-label="Search orders"><select id="reminderFilter" class="f slim" aria-label="Reminder email status"><option value="all">All reminders</option><option value="sent">Email sent</option><option value="queued">Email queued</option><option value="waiting">No email sent yet</option><option value="failed">Email failed</option><option value="not_requested">No opt-in</option><option value="expired">Expired</option></select><span id="orderResults" class="muted" role="status">Loading…</span></div>
         <div class="activity-list" id="orderRows"></div>
         <div class="activity-pagination"><button id="previousOrders" class="ghost small" type="button" disabled>Previous</button><span id="orderPage" class="muted">Page 1</span><button id="nextOrders" class="ghost small" type="button" disabled>Next</button></div>
       </div>
@@ -149,6 +149,6 @@
     <div class="foot" id="orderActions"></div>
   </div>
 </div>
-<script src="/admin/admin.js?v=reminder-status2" defer></script>
+<script src="/admin/admin.js?v=reminder-status3" defer></script>
 </body>
 </html>
