@@ -43,7 +43,7 @@ button:hover{background:#7a1b14}button:disabled{opacity:.7;cursor:wait}.status{c
 <p class="status" id="error" role="alert" aria-live="polite"></p>
 <button id="pay" type="submit" disabled>Continue to payment</button><button id="pay-transfer" type="submit" class="transfer-option" hidden disabled>Pay with bank transfer</button>
 <noscript><p class="status">Enable JavaScript to continue to payment.</p></noscript>
-</form><details id="clef-ad-measurement" hidden style="margin:12px 0;font-size:.8rem"><summary>Privacy choices</summary><label style="display:flex;gap:.5em;align-items:flex-start;font:inherit"><input id="clef-meta-opt-in" type="checkbox" style="width:auto;min-height:0;margin:4px 0">Allow Meta to measure this purchase after payment. Optional; it won’t affect your order.</label><a href="/privacy.html#meta-course-measurement">How this works</a></details>
+</form><p style="margin:12px 0 0;font-size:.88rem"><a id="payment-help-link" href="mailto:clefdigitalacademy@gmail.com?subject=Digital%20Training%20checkout%20help&amp;body=Hi%20Clef%20Digital%20Training%2C%0A%0AI%20need%20help%20with%20my%20payment.%0AWhat%20happened%3A%20%0APayment%20reference%20if%20available%3A%20" style="text-decoration:underline;text-underline-offset:3px;display:inline-block;padding:8px 0;color:inherit">Need help paying?</a><br><span style="opacity:.88">If your bank debited you, don’t pay again. Email us your payment reference.</span></p><details id="clef-ad-measurement" hidden style="margin:12px 0;font-size:.8rem"><summary>Privacy choices</summary><label style="display:flex;gap:.5em;align-items:flex-start;font:inherit"><input id="clef-meta-opt-in" type="checkbox" style="width:auto;min-height:0;margin:4px 0">Allow Meta to measure this purchase after payment. Optional; it won’t affect your order.</label><a href="/privacy.html#meta-course-measurement">How this works</a></details>
 <div class="foot">
 <a href="mailto:clefdigitalacademy@gmail.com?subject=Digital%20Training%20payment%20help">Payment help</a>
 <a href="/privacy.html">Privacy</a>
@@ -58,6 +58,8 @@ let checkoutMeasured=false;
 const skillSpark=new URL(location.href).searchParams.get('offer')==='skillspark';
 if(skillSpark){document.querySelector('#offer-name').textContent='Get all 14 courses + the guide';window.ClefMetaPurchase?.show('skillspark');}
 const promo=skillSpark&&new URL(location.href).searchParams.get('src')==='december-promo';
+const help=document.getElementById('payment-help-link');
+help.href='mailto:clefdigitalacademy@gmail.com?subject='+encodeURIComponent((skillSpark?'SkillSpark':'Digital Training')+(promo?' December Promo':'')+' checkout help')+'&body='+encodeURIComponent('Hi Clef Digital Training,\n\nI need help with my payment.\nWhat happened: \nPayment reference if available: ');
 const idle=promo?'Continue with Paystack':'Continue to payment';
 if(promo){
  transfer.hidden=false;
