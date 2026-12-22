@@ -41,7 +41,7 @@ button:hover{background:#7a1b14}button:disabled{opacity:.7;cursor:wait}.status{c
 <div class="field"><label for="email">Email address</label><input id="email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" required></div>
 <div class="field"><label for="phone">Phone number <span class="optional">(optional)</span></label><input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="25"></div>
 <p class="status" id="error" role="alert" aria-live="polite"></p>
-<button id="pay" type="submit" disabled>Continue to payment</button><button id="pay-transfer" type="submit" class="transfer-option" hidden disabled>Pay with bank transfer</button>
+<button type="button" id="checkout-reminder-choice" hidden aria-pressed="false" style="display:none;width:auto;max-width:100%;padding:7px 12px;min-height:40px;margin:.55em 0;background:#fff;color:#342430;border:1px solid #ae9ea7;font:inherit;font-size:.86rem;text-align:left">Email me if payment doesn’t go through</button><button id="pay" type="submit" disabled>Continue to payment</button><button id="pay-transfer" type="submit" class="transfer-option" hidden disabled>Pay with bank transfer</button>
 <noscript><p class="status">Enable JavaScript to continue to payment.</p></noscript>
 </form><p style="margin:12px 0 0;font-size:.88rem"><a id="payment-help-link" href="mailto:clefdigitalacademy@gmail.com?subject=Digital%20Training%20checkout%20help&amp;body=Hi%20Clef%20Digital%20Training%2C%0A%0AI%20need%20help%20with%20my%20payment.%0AWhat%20happened%3A%20%0APayment%20reference%20if%20available%3A%20" style="text-decoration:underline;text-underline-offset:3px;display:inline-block;padding:8px 0;color:inherit">Need help paying?</a><br><span style="opacity:.88">If your bank debited you, don’t pay again. Email us your payment reference.</span></p><details id="clef-ad-measurement" hidden style="margin:12px 0;font-size:.8rem"><summary>Privacy choices</summary><label style="display:flex;gap:.5em;align-items:flex-start;font:inherit"><input id="clef-meta-opt-in" type="checkbox" style="width:auto;min-height:0;margin:4px 0">Allow Meta to measure this purchase after payment. Optional; it won’t affect your order.</label><a href="/privacy.html#meta-course-measurement">How this works</a></details>
 <div class="foot">
@@ -58,6 +58,13 @@ let checkoutMeasured=false;
 const skillSpark=new URL(location.href).searchParams.get('offer')==='skillspark';
 if(skillSpark){document.querySelector('#offer-name').textContent='Get all 14 courses + the guide';window.ClefMetaPurchase?.show('skillspark');}
 const promo=skillSpark&&new URL(location.href).searchParams.get('src')==='december-promo';
+const reminderChoice=document.querySelector('#checkout-reminder-choice');
+reminderChoice.addEventListener('click',()=>{
+ const yes=reminderChoice.getAttribute('aria-pressed')!=='true';
+ reminderChoice.setAttribute('aria-pressed',String(yes));
+ reminderChoice.textContent=yes?'One reminder requested ✓':'Email me if payment doesn’t go through';
+});
+if(promo)fetch('/api/checkout-reminder-status',{cache:'no-store'}).then(r=>r.ok?r.json():{}).then(({enabled})=>{if(enabled===true){reminderChoice.hidden=false;reminderChoice.style.display='inline-block';}}).catch(()=>{});
 const help=document.getElementById('payment-help-link');
 help.href='mailto:clefdigitalacademy@gmail.com?subject='+encodeURIComponent((skillSpark?'SkillSpark':'Digital Training')+(promo?' December Promo':'')+' checkout help')+'&body='+encodeURIComponent('Hi Clef Digital Training,\n\nI need help with my payment.\nWhat happened: \nPayment reference if available: ');
 const idle=promo?'Continue with Paystack':'Continue to payment';
@@ -96,7 +103,7 @@ form.addEventListener('submit',async(e)=>{
     }
     const controller=new AbortController();
     timer=setTimeout(()=>controller.abort(),25000);
-    const r=await fetch('/api/checkout',{method:'POST',signal:controller.signal,headers:{'content-type':'application/json'},body:JSON.stringify({slug:'ai-digital-marketing-guide',email,first_name:form.elements.first_name.value.trim(),last_name:form.elements.last_name.value.trim(),phone:form.elements.phone.value.trim(),details_version:1,expected_amount_kobo:200000,checkout_context:skillSpark?'clef-skillspark':'clef-free-guide',recovery_policy:skillSpark?'clef-single':'v3',clef_meta_original_opt_in:window.ClefMetaPurchase?.checkoutSignal('skillspark'),promo_source:promo?'promo-skillspark':undefined,payment_method:bankTransfer?'bank_transfer':undefined})});
+    const r=await fetch('/api/checkout',{method:'POST',signal:controller.signal,headers:{'content-type':'application/json'},body:JSON.stringify({slug:'ai-digital-marketing-guide',email,first_name:form.elements.first_name.value.trim(),last_name:form.elements.last_name.value.trim(),phone:form.elements.phone.value.trim(),details_version:1,expected_amount_kobo:200000,checkout_context:skillSpark?'clef-skillspark':'clef-free-guide',recovery_policy:skillSpark?'clef-single':'v3',reminder_opt_in:promo&&!reminderChoice.hidden&&reminderChoice.getAttribute('aria-pressed')==='true',reminder_contact:'button_v1',clef_meta_original_opt_in:window.ClefMetaPurchase?.checkoutSignal('skillspark'),promo_source:promo?'promo-skillspark':undefined,payment_method:bankTransfer?'bank_transfer':undefined})});
     failure='invalid_response';
     const d=await r.json();
     if(!r.ok){failure=d.error||failure;throw Error(d.message||'Could not open Paystack. If you were charged, check your receipt before trying again.');}

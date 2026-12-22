@@ -24,9 +24,9 @@ test('all four checkout links preserve exactly the offer and Promo source',()=>{
  }
  assert.equal(reminderOffer({reference:'dtg-c1e2'+'1'.repeat(26),product_id:skill,policy_version:4},before()),null);
 });
-test('the removed reminder choice stays unavailable',async()=>{
+test('the reminder choice is enabled only with the flag and credentials',async()=>{
  assert.deepEqual(await status({env:{}}).json(),{enabled:false});
- assert.deepEqual(await status({env:envFlag}).json(),{enabled:false});
+ assert.deepEqual(await status({env:envFlag}).json(),{enabled:true});
 });
 function fixture(t){
  const db=new DatabaseSync(':memory:');
@@ -140,14 +140,18 @@ test('the ongoing payment status link shows no buyer details, does not grant acc
  r=await onRequestGet({request,env:{...env,DB}});assert.equal(r.status,503);
 });
 
-test('both live checkout forms omit the reminder button and no new single reminder is saved',async()=>{
+test('both checkout forms require a separate affirmative button tap, with payment available either way',async()=>{
  for(const file of ['clef-payment/index.html','screen/checkout/index.html']){
   const html=readFileSync(new URL('../public/'+file,import.meta.url),'utf8');
-  assert.doesNotMatch(html,/checkout-reminder-choice|reminder_opt_in|reminder_contact/);
-  assert.match(html,/type="submit"/);
+  assert.match(html,/<button type="button" id="checkout-reminder-choice" hidden aria-pressed="false"/);
+  assert.match(html,/reminder_opt_in:promo&&!reminderChoice\.hidden&&reminderChoice\.getAttribute\('aria-pressed'\)==='true'/);
+  assert.match(html,/reminder_contact:'button_v1'/);
+  assert.doesNotMatch(html,/id="checkout-reminder" type="checkbox"/);
+  const code=html.split("const reminderChoice=")[1].split("});")[0]+"});";
+  let press; const state={value:'false',textContent:'',getAttribute(){return this.value},setAttribute(_k,v){this.value=v},addEventListener(k,f){assert.equal(k,'click');press=f}};
+  Function('document','const reminderChoice='+code)({querySelector:()=>state});
+  assert.equal(state.value,'false');press();assert.equal(state.value,'true');press();assert.equal(state.value,'false');
  }
- const route=readFileSync(new URL('../functions/api/checkout.js',import.meta.url),'utf8');
- assert.match(route,/creator\?0:once\?0:v2\?/);
 });
 
 test('both checkouts offer shopper-initiated Clef Gmail help without enrolling them in reminders',async()=>{
@@ -157,6 +161,6 @@ test('both checkouts offer shopper-initiated Clef Gmail help without enrolling t
   assert.match(html,/Need help paying\?/);
   assert.match(html,/If your bank debited you, don’t pay again/);
   assert.match(html,/promo\?' December Promo':''/);
-  assert.doesNotMatch(html,/checkout-reminder-choice|reminder_opt_in|reminder_contact/);
+  assert.match(html,/reminder_opt_in:promo&&!reminderChoice\.hidden&&reminderChoice/);
  }
 });
