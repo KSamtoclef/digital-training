@@ -1,3 +1,4 @@
+import {checkoutHelpStart} from '../../../lib/single-course-reminder.js';
 import {response} from '../../../lib/academy.js';
 import {getAdmin} from '../../../lib/admin-auth.js';
 import {customAdminDates} from '../../../lib/admin-dates.js';
@@ -77,7 +78,7 @@ export const onRequestGet=async({request,env})=>{
         q("SELECT SUM(status='sent') AS sent,SUM(status='failed') AS failed,SUM(status='queued') AS queued FROM email_outbox WHERE kind IN ('checkout_reminder','checkout_final','clef_course_checkout_once') AND created_at>=? AND created_at<?").bind(s,e).first(),
         q("SELECT COUNT(*) AS n,COALESCE(SUM(o.amount_kobo),0) AS revenue_kobo FROM orders o WHERE o.status='paid' AND o.paid_at>=? AND o.paid_at<? AND EXISTS(SELECT 1 FROM email_outbox e JOIN orders x ON x.reference=e.related_reference WHERE e.kind IN ('checkout_reminder','checkout_final','clef_course_checkout_once') AND e.status='sent' AND e.delivered_at<=o.paid_at AND e.delivered_at>=datetime(o.paid_at,'-3 days') AND lower(x.buyer_email)=lower(o.buyer_email) AND x.product_id=o.product_id)").bind(s,e).first(),
         q("SELECT COUNT(*) AS n FROM email_outbox WHERE status='sent' AND kind IN ('checkout_reminder','checkout_final','clef_course_checkout_once') AND delivered_at>=? AND delivered_at<?").bind(s,e).first()
-      ]);return {first:first.n,final:final.n,sent:mail.sent||0,failed:mail.failed||0,queued:mail.queued||0,sent_in_range:sentInRange.n,recovered:recovered.n,revenue_kobo:recovered.revenue_kobo,final_at:new Date(FINAL_START).toISOString(),enabled:env.RECOVERY_REMINDERS_ENABLED==='true'||env.CLEF_SINGLE_REMINDER_ENABLED==='true',single_enabled:env.CLEF_SINGLE_REMINDER_ENABLED==='true'};
+      ]);return {first:first.n,final:final.n,sent:mail.sent||0,failed:mail.failed||0,queued:mail.queued||0,sent_in_range:sentInRange.n,recovered:recovered.n,revenue_kobo:recovered.revenue_kobo,final_at:new Date(FINAL_START).toISOString(),enabled:env.RECOVERY_REMINDERS_ENABLED==='true'||env.CLEF_SINGLE_REMINDER_ENABLED==='true',single_enabled:env.CLEF_SINGLE_REMINDER_ENABLED==='true',single_delay_minutes:checkoutHelpStart(env)?10:30};
     }catch{return null}})();
     const paidBuyers=buyerEmails?.b||0,newBuyers=nb?.n||0;
     const dailyVis={};for(const r of (dVis.results||[]))dailyVis[r.d]={visitors:r.visitors,views:r.views};
