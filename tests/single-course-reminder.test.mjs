@@ -109,14 +109,13 @@ test('overlapping workers cannot both submit a reminder',async(t)=>{
 
 test('rollout sends one help-only email after 10 minutes on an ongoing attempt, with no backfill or payment retry link',async(t)=>{
  const {db,env,add,sent,request}=fixture(t);
- env.CLEF_CHECKOUT_HELP_FROM=db.prepare("SELECT strftime('%Y-%m-%dT%H:%M:%SZ','now','-20 minutes') at").get().at;
- const ref=add('waiting',{providerStatus:'ongoing',age:11});
- add('also-pending',{providerStatus:'pending',age:12,course:screen});
- add('new',{providerStatus:'ongoing',age:9});
+ const ref=add('waiting',{providerStatus:'ongoing',age:11,opt:2});
+ add('also-pending',{providerStatus:'pending',age:12,opt:2,course:screen});
+ add('new',{providerStatus:'ongoing',age:9,opt:2});
  add('old',{providerStatus:'ongoing',age:21});
  add('not-opted-in',{providerStatus:'ongoing',age:12,opt:0});
- add('already-paid',{providerStatus:'success',age:12});
- add('unmatched',{providerStatus:'ongoing',age:12,noDetails:true});
+ add('already-paid',{providerStatus:'success',age:12,opt:2});
+ add('unmatched',{providerStatus:'ongoing',age:12,opt:2,noDetails:true});
  const run=()=>processSingleCourseReminders(env,{now:before,request});
  assert.equal((await run()).sent,2);
  assert.equal((await run()).sent,0);
@@ -139,4 +138,18 @@ test('the ongoing payment status link shows no buyer details, does not grant acc
  r=await onRequestGet({request,env:{...env,DB}});assert.match(await r.text(),/Paystack confirmed your payment/);
  provider.get(reference).amount=17;
  r=await onRequestGet({request,env:{...env,DB}});assert.equal(r.status,503);
+});
+
+test('both checkout forms require a separate affirmative button tap, with payment available either way',async()=>{
+ for(const file of ['clef-payment/index.html','screen/checkout/index.html']){
+  const html=readFileSync(new URL('../public/'+file,import.meta.url),'utf8');
+  assert.match(html,/<button type="button" id="checkout-reminder-choice" hidden aria-pressed="false"/);
+  assert.match(html,/reminder_opt_in:(?:skillSpark&&)?reminderChoice\.getAttribute\('aria-pressed'\)==='true'/);
+  assert.match(html,/reminder_contact:'button_v1'/);
+  assert.doesNotMatch(html,/id="checkout-reminder" type="checkbox"/);
+  const code=html.split("const reminderChoice=")[1].split("});")[0]+"});";
+  let press; const state={value:'false',textContent:'',getAttribute(){return this.value},setAttribute(_k,v){this.value=v},addEventListener(k,f){assert.equal(k,'click');press=f}};
+  Function('document','const reminderChoice='+code)({querySelector:()=>state});
+  assert.equal(state.value,'false');press();assert.equal(state.value,'true');press();assert.equal(state.value,'false');
+ }
 });
