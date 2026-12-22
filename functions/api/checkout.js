@@ -151,7 +151,7 @@ export const onRequestPost = async ({ request, env }) => {
     }
     const v3=!creator&&body.recovery_policy==='v3',v2=!creator&&body.recovery_policy==='v2';
     const once=body.recovery_policy==='clef-single'&&(skillSpark||screen);
-    await env.DB.prepare('INSERT INTO checkout_recovery(reference,checkout_url,reminder_opt_in,policy_version,unsubscribe_token) VALUES(?,?,?,?,?)').bind(ref,pay.authorization_url,creator?0:once?(env.CLEF_SINGLE_REMINDER_ENABLED==='true'&&body.reminder_opt_in===true?1:0):v2?(body.recovery_opt_out===true?0:1):(body.reminder_opt_in===true?1:0),once?(promoSource?5:4):v3?3:v2?2:1,randomToken(24)).run().catch(()=>{});
+    await env.DB.prepare('INSERT INTO checkout_recovery(reference,checkout_url,reminder_opt_in,policy_version,unsubscribe_token) VALUES(?,?,?,?,?)').bind(ref,pay.authorization_url,creator?0:once?(env.CLEF_SINGLE_REMINDER_ENABLED==='true'&&body.reminder_opt_in===true?(body.reminder_contact==='button_v1'?2:1):0):v2?(body.recovery_opt_out===true?0:1):(body.reminder_opt_in===true?1:0),once?(promoSource?5:4):v3?3:v2?2:1,randomToken(24)).run().catch(()=>{});
     return response({checkout_url:pay.authorization_url,reference:ref,amount_kobo:amountKobo});
   }catch(e){
     // Log only bounded, non-sensitive error classification, not buyer data or provider messages.
