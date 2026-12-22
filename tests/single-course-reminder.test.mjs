@@ -149,3 +149,14 @@ test('both live checkout forms omit the reminder button and no new single remind
  const route=readFileSync(new URL('../functions/api/checkout.js',import.meta.url),'utf8');
  assert.match(route,/creator\?0:once\?0:v2\?/);
 });
+
+test('both checkouts offer shopper-initiated Clef Gmail help without enrolling them in reminders',async()=>{
+ for(const file of ['clef-payment/index.html','screen/checkout/index.html']){
+  const html=readFileSync(new URL('../public/'+file,import.meta.url),'utf8');
+  assert.match(html,/<a id="payment-help-link" href="mailto:clefdigitalacademy@gmail.com\?subject=/);
+  assert.match(html,/Need help paying\?/);
+  assert.match(html,/If your bank debited you, don’t pay again/);
+  assert.match(html,/promo\?' December Promo':''/);
+  assert.doesNotMatch(html,/checkout-reminder-choice|reminder_opt_in|reminder_contact/);
+ }
+});
