@@ -318,7 +318,7 @@ function renderStats(d){
   });
   $('pendingPaymentStatuses')?.replaceChildren(...(statusCards.length ? statusCards :
     [make('span', statuses ? 'No pending payments' : 'Unavailable', 'muted')]));
-  const recovery=d.recovery;$('recoveryStatus').textContent=recovery?(recovery.enabled?(recovery.single_enabled?'Active · single email after 30 min':'Active'):'Disabled'):'Unavailable';$('recoveryMetrics').replaceChildren(...(recovery?[['Older first reminder',recovery.first],['Older final reminder',recovery.final],['Queued',recovery.queued],['Accepted by email provider',recovery.sent_in_range??'—'],['Failed',recovery.failed],['Orders paid after reminder',recovery.recovered],['Revenue after reminder','₦'+(recovery.revenue_kobo/100).toLocaleString('en-NG')]]:[]).map(([label,value])=>{const node=make('div',undefined,'activity-metric');node.append(make('span',label),make('b',String(value)));return node}));
+  const recovery=d.recovery;$('recoveryStatus').textContent=recovery?(recovery.enabled?(recovery.single_enabled?'Active · single email after 30 min':'Active'):'Disabled'):'Unavailable';$('recoveryMetrics').replaceChildren(...(recovery?[['Older first reminder',recovery.first],['Older final reminder',recovery.final],['Queued',recovery.queued],['Emails sent',recovery.sent_in_range??'—'],['Failed',recovery.failed],['Orders paid after reminder',recovery.recovered],['Revenue after reminder','₦'+(recovery.revenue_kobo/100).toLocaleString('en-NG')]]:[]).map(([label,value])=>{const node=make('div',undefined,'activity-metric');node.append(make('span',label),make('b',String(value)));return node}));
   const pr=d.prev;
   const short={today:'today',yesterday:'yesterday','7d':'7 days',all:'all time'}[d.range]||'today';
   $('statsUpdated').textContent=refreshTime();
@@ -433,7 +433,8 @@ function renderProducts(){
 
 let activityRange='today',activityStatus='all',activityPage=1,activityRequest=0,activityTimer,activityDates=null;
 function reminderLabel(o){
-  const labels={sent:'Email accepted',queued:'Email queued',failed:'Email failed',waiting:'No email sent yet',not_requested:'No opt-in',expired:'Expired'};
+  const labels={sent:'Email sent',queued:'Email queued',failed:'Email failed',waiting:'No email sent yet',not_requested:'No opt-in',expired:'Expired'};
+  if(o.reminder_status==='sent'&&o.reminder_on_retry)return 'Email sent on another attempt';
   return labels[o.reminder_status]||'—';
 }
 function renderOrders(result){
@@ -473,7 +474,7 @@ function openOrder(o){
     ['Started',lagosTime(o.created_at)],
     ['Paid at',o.paid_at?lagosTime(o.paid_at):'—'],
     ['Reminder email',reminderLabel(o)],
-    ['Email accepted at',o.reminder_sent_at?lagosTime(o.reminder_sent_at):'—'],
+    ['Email sent at',o.reminder_sent_at?lagosTime(o.reminder_sent_at):'—'],
     ['Email attempted',o.reminder_attempt_at?lagosTime(o.reminder_attempt_at):'—'],
     ['Paystack id',o.provider_transaction_id||'-'],
     ['Access link',o.status==='paid'?'https://voicefornigeria.com/payment?reference='+o.reference:'-']
