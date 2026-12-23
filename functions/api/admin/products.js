@@ -12,9 +12,9 @@ export const onRequestGet=async({request,env})=>{
   if(!(await permitted(request,env)))return response({error:'forbidden'},403);
   const rows=await env.DB.prepare(
     "SELECT p.id,p.slug,p.name,p.description,p.type,p.price_kobo,p.currency,p.status,p.resource_url,p.created_at,"+
-    "(SELECT COUNT(*) FROM orders o WHERE o.product_id=p.id AND o.status='paid') AS sold_count,"+
-    "(SELECT COALESCE(SUM(o.amount_kobo),0) FROM orders o WHERE o.product_id=p.id AND o.status='paid') AS revenue_kobo,"+
-    "(SELECT MAX(o.paid_at) FROM orders o WHERE o.product_id=p.id AND o.status='paid') AS last_sold "+
+    "(SELECT COUNT(*) FROM orders o WHERE o.product_id=p.id AND o.status='paid' AND lower(o.buyer_email) NOT LIKE '%@example.com') AS sold_count,"+
+    "(SELECT COALESCE(SUM(o.amount_kobo),0) FROM orders o WHERE o.product_id=p.id AND o.status='paid' AND lower(o.buyer_email) NOT LIKE '%@example.com') AS revenue_kobo,"+
+    "(SELECT MAX(o.paid_at) FROM orders o WHERE o.product_id=p.id AND o.status='paid' AND lower(o.buyer_email) NOT LIKE '%@example.com') AS last_sold "+
     "FROM products p ORDER BY p.created_at DESC LIMIT 60"
   ).all();
   return response({products:(rows.results||[]).map(p=>({...p,effective_price_kobo:effectiveCoursePrice(p)}))});

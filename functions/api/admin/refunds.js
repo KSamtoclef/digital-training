@@ -2,8 +2,8 @@ import {response,sameOrigin} from '../../../lib/academy.js';
 import {getAdmin} from '../../../lib/admin-auth.js';
 import {refundOrder,refundCase,recordRefundRequest,syncRefund,issueRefund,liveRefundReady,validRefundOrderRef} from '../../../lib/refunds.js';
 const list=async env=>{
-  const {results=[]}=await env.DB.prepare("SELECT r.*,o.buyer_email,o.amount_kobo,o.currency,o.status AS order_status,p.name FROM refund_requests r JOIN orders o ON o.reference=r.reference JOIN products p ON p.id=o.product_id ORDER BY CASE WHEN r.status='processed' THEN 1 ELSE 0 END,r.received_at DESC LIMIT 100").all();
-  const count=await env.DB.prepare("SELECT count(*) AS n FROM refund_requests WHERE status<>'processed'").first();
+  const {results=[]}=await env.DB.prepare("SELECT r.*,o.buyer_email,o.amount_kobo,o.currency,o.status AS order_status,p.name FROM refund_requests r JOIN orders o ON o.reference=r.reference JOIN products p ON p.id=o.product_id WHERE lower(o.buyer_email) NOT LIKE '%@example.com' AND NOT EXISTS(SELECT 1 FROM refund_requests newer WHERE newer.reference=r.reference AND (newer.received_at>r.received_at OR (newer.received_at=r.received_at AND newer.rowid>r.rowid))) ORDER BY CASE WHEN r.status='processed' THEN 1 ELSE 0 END,r.received_at DESC LIMIT 100").all();
+  const count=await env.DB.prepare("SELECT count(DISTINCT r.reference) AS n FROM refund_requests r JOIN orders o ON o.reference=r.reference WHERE r.status<>'processed' AND lower(o.buyer_email) NOT LIKE '%@example.com'").first();
   return {requests:results,open:Number(count?.n||0),provider_ready:liveRefundReady(env)};
 };
 export const onRequestGet=async({request,env})=>{
