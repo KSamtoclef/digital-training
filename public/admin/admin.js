@@ -12,17 +12,18 @@ async function refreshApi(path){
   try{return await api(path,{signal:controller.signal})}finally{clearTimeout(timer)}
 }
 
-const MAIN_OFFER='ai-digital-marketing-guide', SCREEN_OFFER='screen-youtube-18', DEBBIE_OFFER='debbie-digital-15-courses';
+const MAIN_OFFER='ai-digital-marketing-guide', SCREEN_OFFER='screen-youtube-18', DEBBIE_OFFER='debbie-digital-15-courses', GOOGLE_WORKSPACE='google-ads-digital-clef';
 let workspace='';
 function workspaceName(slug){
   if(slug===MAIN_OFFER)return 'AI Guide & SkillSpark';
   if(slug===SCREEN_OFFER)return 'Screen';
   if(slug===DEBBIE_OFFER)return 'Debbie Digital';
+  if(slug===GOOGLE_WORKSPACE)return 'Google Ads · Digital Clef';
   return data.products.find(p=>p.slug===slug)?.name||'Product';
 }
 function syncWorkspace(){
   const pick=$('workspaceFilter');
-  const slugs=[MAIN_OFFER,SCREEN_OFFER,DEBBIE_OFFER,...data.products.map(p=>p.slug).filter(x=>![MAIN_OFFER,SCREEN_OFFER,DEBBIE_OFFER].includes(x))];
+  const slugs=[MAIN_OFFER,SCREEN_OFFER,DEBBIE_OFFER,GOOGLE_WORKSPACE,...data.products.map(p=>p.slug).filter(x=>![MAIN_OFFER,SCREEN_OFFER,DEBBIE_OFFER,GOOGLE_WORKSPACE].includes(x))];
   if(workspace&&!slugs.includes(workspace))workspace='';
   const options=[['','All products'],...slugs.map(slug=>[slug,workspaceName(slug)])].map(([value,label])=>{const option=make('option',label);option.value=value;return option});
   pick.replaceChildren(...options);pick.value=workspace;
@@ -31,7 +32,7 @@ function syncWorkspace(){
   const refunds=data.view==='refunds';
   pick.disabled=refunds;
   if(refunds)pick.value='';
-  $('workspaceHint').textContent=refunds?'Refunds and disputes are account-wide.':scoped?'Orders and product details for '+label+'.':'';
+  $('workspaceHint').textContent=refunds?'Refunds and disputes are account-wide.':workspace===GOOGLE_WORKSPACE?'Google Ads traffic to Digital Clef (?src=google-ads).':scoped?'Orders and product details for '+label+'.':'';
   $('workspaceAll').classList.toggle('hide',scoped);
   $('workspaceOnline').classList.toggle('hide',scoped);
   $('workspaceOwn').classList.toggle('hide',!scoped);
@@ -203,6 +204,11 @@ function initDates(id,apply){
     apply({from:from.value,to:to.value});
   });
 }
+function renderGoogleAds(ga){
+  const gaNode=$('googleAdsTraffic');if(!gaNode)return;
+  if(!ga){gaNode.replaceChildren(make('span','Tracking unavailable.'));return}
+  gaNode.replaceChildren(...[['Page views','views'],['Visitors','visitors'],['Checkout clicks','checkout_clicks'],['Orders started','started'],['Paid orders','paid']].map(([label,key])=>{const node=make('div',undefined,'activity-metric');node.append(make('strong',String(ga[key]||0)),make('span',label));return node;}),(()=>{const node=make('div',undefined,'activity-metric');node.append(make('strong','₦'+((ga.revenue_kobo||0)/100).toLocaleString('en-NG')),make('span','Revenue'));return node;})(),(()=>{const node=make('div',undefined,'activity-metric');node.append(make('strong',String(ga.conversion_rate||0)+'%'),make('span','Conversion'));return node;})());
+}
 let statsRange='today',statsCache={},statsDates=null;
 let statsRequest=0;
 function loadStats(range,refresh,quiet=false){
@@ -220,13 +226,38 @@ function loadStats(range,refresh,quiet=false){
       $('workspaceTrafficNote').textContent='';
       $('metrics').replaceChildren();
     }
+    if(workspace===GOOGLE_WORKSPACE){
+      refreshApi('/api/admin/stats?'+query).then(d=>{
+        if(request!==statsRequest)return;
+        $('statsUpdated').textContent=refreshTime();
+        const ga=d.google_ads_traffic;renderGoogleAds(ga);
+        if(!ga){$('workspaceSummaryNote').textContent='Google Ads tracking is unavailable.';return}
+        paintTiles([
+          {l:'Revenue',v:naira(ga.revenue_kobo||0),hl:true},
+          {l:'Paid orders',v:String(ga.paid||0)},
+          {l:'Page views',v:String(ga.views||0)},
+          {l:'Visitors',v:String(ga.visitors||0)},
+          {l:'Checkout clicks',v:String(ga.checkout_clicks||0)},
+          {l:'Orders started',v:String(ga.started||0)},
+          {l:'Conversion',v:String(ga.conversion_rate||0)+'%'}
+        ]);
+        $('workspaceTrafficNote').textContent='Traffic from digital-clef-git.pages.dev/?src=google-ads only. Visitors are approximate.';
+        $('workspaceSummaryNote').textContent='Paid orders are verified payments. Revenue uses payment date.';
+      }).catch(err=>{
+        if(request!==statsRequest)return;
+        if(err.status===401||err.status===403){showLogin();return}
+        if(quiet){$('statsUpdated').textContent='Refresh delayed · showing last data';return}
+        $('statsUpdated').textContent='Unable to load selected dates';
+        $('workspaceSummaryNote').textContent='Refresh to try again.';
+      }).finally(()=>{if(request===statsRequest)statsInFlight=false});
+      return;
+    }
     const params=new URLSearchParams(query);params.set('product',workspace);params.set('summary','1');
     refreshApi('/api/admin/orders?'+params).then(d=>{
       if(request!==statsRequest)return;
       $('statsUpdated').textContent=refreshTime();
       if(!d.available){$('workspaceSummaryNote').textContent='This product has not been set up yet.';return}
-      const ga=d.google_ads_traffic,gaNode=$('googleAdsTraffic');
-  if(gaNode){if(!ga)gaNode.replaceChildren(make('span','Tracking unavailable.'));else gaNode.replaceChildren(...[['Page views','views'],['Visitors','visitors'],['Checkout clicks','checkout_clicks'],['Orders started','started'],['Paid orders','paid']].map(([label,key])=>{const node=make('div',undefined,'activity-metric');node.append(make('strong',String(ga[key]||0)),make('span',label));return node;}),(()=>{const node=make('div',undefined,'activity-metric');node.append(make('strong','₦'+((ga.revenue_kobo||0)/100).toLocaleString('en-NG')),make('span','Revenue'));return node;})(),(()=>{const node=make('div',undefined,'activity-metric');node.append(make('strong',String(ga.conversion_rate||0)+'%'),make('span','Conversion'));return node;})());}
+      renderGoogleAds(d.google_ads_traffic);
   const t=d.totals||{};
       paintTiles([{l:workspace===DEBBIE_OFFER?'Paystack · bundle revenue':'Paystack revenue',v:d.totals?naira(t.revenue_kobo):'—',hl:true},...[
         ['Order records','orders'],['Paid','paid'],['Pending','pending'],['Failed','failed'],['Refunded','refunded']
@@ -290,6 +321,7 @@ function renderGuideCountries(rows){
   }));
 }
 function renderStats(d){
+  renderGoogleAds(d.google_ads_traffic);
   renderGuideCountries(d.guide_country_traffic);
   const promo=$('decemberPromoRows');
   if(promo){
@@ -405,7 +437,7 @@ function renderProducts(){
   filter.disabled=scoped;
   const root=$('productCards');root.replaceChildren();
   const visibleProducts=scoped?data.products.filter(p=>p.slug===workspace):data.products;
-  if(!visibleProducts.length){root.append(make('div',scoped?'This product has not been set up yet.':'No products','empty'));return}
+  if(!visibleProducts.length){root.append(make('div',workspace===GOOGLE_WORKSPACE?'Google Ads · Digital Clef is a traffic workspace — see Overview for its statistics.':scoped?'This product has not been set up yet.':'No products','empty'));return}
   for(const p of visibleProducts){
     const row=make('div',undefined,'prow');
     const main=make('div',undefined,'pmain');
@@ -527,7 +559,7 @@ function refreshOrders(quiet=false){
   ordersInFlight=true;
   const request=++activityRequest;
   if(workspace&&!data.products.some(p=>p.slug===workspace)){
-    $('orderRows').replaceChildren(make('div','This product has not been set up yet.','empty'));
+    $('orderRows').replaceChildren(make('div',workspace===GOOGLE_WORKSPACE?'Google Ads orders are counted in Overview. Select All products to see individual orders.':'This product has not been set up yet.','empty'));
     $('orderResults').textContent='';$('orderPage').textContent='';$('ordersUpdated').textContent='';$('previousOrders').disabled=true;$('nextOrders').disabled=true;
     ordersInFlight=false;return;
   }
