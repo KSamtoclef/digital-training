@@ -207,7 +207,7 @@ function initDates(id,apply){
 function renderGoogleAds(ga){
   const gaNode=$('googleAdsTraffic');if(!gaNode)return;
   if(!ga){gaNode.replaceChildren(make('span','Tracking unavailable.'));return}
-  gaNode.replaceChildren(...[['Page views','views'],['Visitors','visitors'],['Checkout clicks','checkout_clicks'],['Orders started','started'],['Paid orders','paid']].map(([label,key])=>{const node=make('div',undefined,'activity-metric');node.append(make('strong',String(ga[key]||0)),make('span',label));return node;}),(()=>{const node=make('div',undefined,'activity-metric');node.append(make('strong','₦'+((ga.revenue_kobo||0)/100).toLocaleString('en-NG')),make('span','Revenue'));return node;})(),(()=>{const node=make('div',undefined,'activity-metric');node.append(make('strong',String(ga.conversion_rate||0)+'%'),make('span','Conversion'));return node;})());
+  gaNode.replaceChildren(...[['Active now','active_now'],['Page views','views'],['Visitors','visitors'],['Checkout clicks','checkout_clicks'],['Orders started','started'],['Paid orders','paid']].map(([label,key])=>{const node=make('div',undefined,'activity-metric');node.append(make('strong',String(ga[key]||0)),make('span',label));return node;}),(()=>{const node=make('div',undefined,'activity-metric');node.append(make('strong','₦'+((ga.revenue_kobo||0)/100).toLocaleString('en-NG')),make('span','Revenue'));return node;})(),(()=>{const node=make('div',undefined,'activity-metric');node.append(make('strong',String(ga.conversion_rate||0)+'%'),make('span','Conversion'));return node;})());
 }
 let statsRange='today',statsCache={},statsDates=null;
 let statsRequest=0;
@@ -233,6 +233,7 @@ function loadStats(range,refresh,quiet=false){
         const ga=d.google_ads_traffic;renderGoogleAds(ga);
         if(!ga){$('workspaceSummaryNote').textContent='Google Ads tracking is unavailable.';return}
         paintTiles([
+          {l:'Active now',v:String(ga.active_now||0)},
           {l:'Revenue',v:naira(ga.revenue_kobo||0),hl:true},
           {l:'Paid orders',v:String(ga.paid||0)},
           {l:'Page views',v:String(ga.views||0)},
@@ -241,7 +242,7 @@ function loadStats(range,refresh,quiet=false){
           {l:'Orders started',v:String(ga.started||0)},
           {l:'Conversion',v:String(ga.conversion_rate||0)+'%'}
         ]);
-        $('workspaceTrafficNote').textContent='Traffic from digital-clef-git.pages.dev/?src=google-ads only. Visitors are approximate.';
+        $('workspaceTrafficNote').textContent='Traffic from digital-clef-git.pages.dev/?src=google-ads only. Active now = real devices seen in the last 60 seconds, duplicates removed. Visitors are approximate.';
         $('workspaceSummaryNote').textContent='Paid orders are verified payments. Revenue uses payment date.';
       }).catch(err=>{
         if(request!==statsRequest)return;
