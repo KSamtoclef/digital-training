@@ -66,12 +66,16 @@ export const onRequestGet=async({request,env})=>{
       });
     }catch{return null}})();
     const googleAdsTraffic=await (async()=>{try{
-      const [traffic,orders]=await Promise.all([
+      const [traffic,orders,presence]=await Promise.all([
         q("SELECT COUNT(CASE WHEN kind='view' THEN 1 END) AS views,COUNT(DISTINCT CASE WHEN kind='view' THEN ip_hash END) AS visitors,COUNT(CASE WHEN kind='checkout_click' THEN 1 END) AS checkout_clicks FROM traffic_events WHERE source='google-ads' AND bot=0 AND ts>=? AND ts<?").bind(s,e).first(),
-        q("SELECT COUNT(CASE WHEN o.created_at>=? AND o.created_at<? THEN 1 END) AS started,COUNT(CASE WHEN o.status='paid' AND COALESCE(o.paid_at,o.created_at)>=? AND COALESCE(o.paid_at,o.created_at)<? THEN 1 END) AS paid,COALESCE(SUM(CASE WHEN o.status='paid' AND COALESCE(o.paid_at,o.created_at)>=? AND COALESCE(o.paid_at,o.created_at)<? THEN o.amount_kobo ELSE 0 END),0) AS revenue_kobo FROM order_sources p JOIN orders o ON o.reference=p.reference WHERE p.source='google-ads'").bind(s,e,s,e,s,e).first()
+        q("SELECT COUNT(CASE WHEN o.created_at>=? AND o.created_at<? THEN 1 END) AS started,COUNT(CASE WHEN o.status='paid' AND COALESCE(o.paid_at,o.created_at)>=? AND COALESCE(o.paid_at,o.created_at)<? THEN 1 END) AS paid,COALESCE(SUM(CASE WHEN o.status='paid' AND COALESCE(o.paid_at,o.created_at)>=? AND COALESCE(o.paid_at,o.created_at)<? THEN o.amount_kobo ELSE 0 END),0) AS revenue_kobo FROM order_sources p JOIN orders o ON o.reference=p.reference WHERE p.source='google-ads'").bind(s,e,s,e,s,e).first(),
+        // Real active devices: one row per hashed visitor_id, heartbeat every
+        // 20s from the landing page; distinct count in the last 60 seconds
+        // removes duplicate tabs/heartbeats. Independent of date range.
+        q("SELECT COUNT(DISTINCT visitor_hash) AS active_now FROM traffic_presence WHERE source='google-ads' AND last_seen>datetime('now','-60 seconds')").first().catch(()=>null)
       ]);
       const visitors=traffic?.visitors||0,paid=orders?.paid||0;
-      return {source:'google-ads',views:traffic?.views||0,visitors,checkout_clicks:traffic?.checkout_clicks||0,started:orders?.started||0,paid,revenue_kobo:orders?.revenue_kobo||0,conversion_rate:visitors?Math.round(paid/visitors*10000)/100:0};
+      return {source:'google-ads',active_now:presence?.active_now||0,views:traffic?.views||0,visitors,checkout_clicks:traffic?.checkout_clicks||0,started:orders?.started||0,paid,revenue_kobo:orders?.revenue_kobo||0,conversion_rate:visitors?Math.round(paid/visitors*10000)/100:0};
     }catch{return null}})();
     const paymentStatuses=await q(`SELECT COALESCE(c.provider_status,'unchecked') AS status,COUNT(*) AS n
       FROM orders o JOIN products p ON p.id=o.product_id
