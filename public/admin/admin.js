@@ -163,7 +163,7 @@ function overviewTrafficTiles(t,rows){
 }
 function renderOverview(){
   paintTiles([
-    {l:'Revenue',v:'—',hl:true},{l:'Paid orders',v:'—'},...overviewTrafficTiles(null,null),{l:'Original site visitors',v:'—'},{l:'Clicked on Selar',v:'—'},{l:'Checkouts',v:'—'},{l:'Conversion',v:'—'},{l:'Checkout conversion',v:'—'},{l:'Abandoned',v:'—'}
+    {l:'Revenue',v:'—',hl:true},{l:'Paid orders',v:'—'},...overviewTrafficTiles(null,null),{l:'Original site visitors',v:'—'},{l:'Clicked on Selar',v:'—'},{l:'Unique checkouts',v:'—'},{l:'Conversion',v:'—'},{l:'Checkout conversion',v:'—'},{l:'Abandoned',v:'—'}
   ]);
   loadStats(statsRange);
 }
@@ -175,10 +175,10 @@ function drawFunnelFallback(){
     ...overviewTrafficTiles(null,null),
     {l:'Original site visitors today',v:String(f.visitors||0)},
     {l:'Clicked on Selar',v:'—'},
-    {l:'Checkouts',v:String(f.started||0)},
+    {l:'Unique checkouts',v:String(f.started||0)},
     {l:'Conversion',v:f.visitors?pct(f.paid,f.visitors)+'%':'—'},
     {l:'Checkout conversion',v:f.started?pct(f.cohort_paid??f.paid,f.started)+'%':'—'},
-    {l:'Pending',v:String(f.pending||0)}
+    {l:'Ongoing (not paid)',v:String(f.pending||0)}
   ]);
   $('onlineCount').textContent=String(f.online||0);
   $('statsUpdated').textContent='Today only · limited data';
@@ -210,7 +210,7 @@ function initDates(id,apply){
 function renderAdsTraffic(ga,nodeId){
   const gaNode=$(nodeId);if(!gaNode)return;
   if(!ga){gaNode.replaceChildren(make('span','Tracking unavailable.'));return}
-  gaNode.replaceChildren(...[['Active now','active_now'],['Page views','views'],['Visitors','visitors'],['Checkout clicks','checkout_clicks'],['Orders started','started'],['Paid orders','paid']].map(([label,key])=>{const node=make('div',undefined,'activity-metric');node.append(make('strong',String(ga[key]||0)),make('span',label));return node;}),(()=>{const node=make('div',undefined,'activity-metric');node.append(make('strong','₦'+((ga.revenue_kobo||0)/100).toLocaleString('en-NG')),make('span','Revenue'));return node;})(),(()=>{const node=make('div',undefined,'activity-metric');node.append(make('strong',String(ga.conversion_rate||0)+'%'),make('span','Conversion'));return node;})());
+  gaNode.replaceChildren(...[['Active now','active_now'],['Page views','views'],['Visitors','visitors'],['Unique checkout clicks','checkout_clicks'],['Orders started','started'],['Paid orders','paid']].map(([label,key])=>{const node=make('div',undefined,'activity-metric');node.append(make('strong',String(ga[key]||0)),make('span',label));return node;}),(()=>{const node=make('div',undefined,'activity-metric');node.append(make('strong','₦'+((ga.revenue_kobo||0)/100).toLocaleString('en-NG')),make('span','Revenue'));return node;})(),(()=>{const node=make('div',undefined,'activity-metric');node.append(make('strong',String(ga.conversion_rate||0)+'%'),make('span','Conversion'));return node;})());
 }
 function renderGoogleAds(ga){renderAdsTraffic(ga,'googleAdsTraffic')}
 function renderXAds(ga){renderAdsTraffic(ga,'xAdsTraffic')}
@@ -245,11 +245,11 @@ function loadStats(range,refresh,quiet=false){
           {l:'Paid orders',v:String(ga.paid||0)},
           {l:'Page views',v:String(ga.views||0)},
           {l:'Visitors',v:String(ga.visitors||0)},
-          {l:'Checkout clicks',v:String(ga.checkout_clicks||0)},
-          {l:'Orders started',v:String(ga.started||0)},
+          {l:'Unique checkout clicks',v:String(ga.checkout_clicks||0)},
+          {l:'Unique orders started',v:String(ga.started||0)},
           {l:'Conversion',v:String(ga.conversion_rate||0)+'%'}
         ]);
-        $('workspaceTrafficNote').textContent='Traffic from digital-clef-git.pages.dev/?src='+ads.src+' only. Active now = real devices seen in the last 60 seconds, duplicates removed. Visitors are approximate.';
+        $('workspaceTrafficNote').textContent='Traffic from digital-clef-git.pages.dev/?src='+ads.src+' only. Active now = real devices seen in the last 60 seconds, duplicates removed. Visitors are approximate. Checkout clicks/orders count each person once.';
         $('workspaceSummaryNote').textContent='Paid orders are verified payments. Revenue uses payment date.';
       }).catch(err=>{
         if(request!==statsRequest)return;
@@ -275,9 +275,9 @@ function loadStats(range,refresh,quiet=false){
       ]:[])]);
       if([MAIN_OFFER,SCREEN_OFFER,DEBBIE_OFFER].includes(workspace)){
         const page=workspace===MAIN_OFFER?'Main landing page only.':workspace===DEBBIE_OFFER?'Debbie Digital landing page only.':'Screen landing page only.';
-        $('workspaceTrafficNote').textContent=d.traffic?page+' Visitors are approximate.'+(workspace===SCREEN_OFFER?' Tracking starts with this update.':''):page+' Traffic is currently unavailable.';
+        $('workspaceTrafficNote').textContent=d.traffic?page+' Visitors are approximate. Checkout clicks/orders count each person once.'+(workspace===SCREEN_OFFER?' Tracking starts with this update.':''):page+' Traffic is currently unavailable.';
       }
-      $('workspaceSummaryNote').textContent=(d.status==='not_configured'?'Paystack orders not configured. ':d.status==='draft'?'Draft · checkout closed. ':d.status==='paused'?'Paused · checkout closed. ':'')+(workspace===DEBBIE_OFFER?'Paystack · 15-course bundle only. ':'Paid orders use payment date; other orders use checkout date. Selar sales are not included.');
+      $('workspaceSummaryNote').textContent=(d.status==='not_configured'?'Paystack orders not configured. ':d.status==='draft'?'Draft · checkout closed. ':d.status==='paused'?'Paused · checkout closed. ':'')+(workspace===DEBBIE_OFFER?'Paystack · 15-course bundle only. ':'Checkouts count each buyer once; paid buyers leave Ongoing. Paid orders use payment date; other orders use checkout date. Selar sales are not included.');
       if(workspace===DEBBIE_OFFER){const legacy=make('a','Flutterwave · previous orders ↗');legacy.href='https://admin.salesadsacademy.online/orders';$('workspaceSummaryNote').append(legacy);}
     }).catch(err=>{
       if(request!==statsRequest)return;
@@ -371,7 +371,7 @@ function renderStats(d){
     ...overviewTrafficTiles(t,d.december_promo_traffic),
     {l:'Original site visitors',v:String(t.visitors||0)},
     {l:'Clicked on Selar',v:String(steps.selar_click||0)},
-    {l:'Checkouts',v:String(t.started||0)},
+    {l:'Unique checkouts',v:String(t.started||0)},
     {l:'Conversion',v:t.visitors?pct(t.paid,t.visitors)+'%':'—'},
     {l:'Checkout conversion',v:t.started?pct(t.cohort_paid??t.paid,t.started)+'%':'—'},
     {l:'Abandoned',v:String(t.abandoned||0)}
