@@ -34,12 +34,14 @@ function syncWorkspace(){
   if(refunds)pick.value='';
   $('workspaceHint').textContent=refunds?'Refunds and disputes are account-wide.':workspace===GOOGLE_WORKSPACE?'Google Ads traffic to Digital Clef (?src=google-ads).':scoped?'Orders and product details for '+label+'.':'';
   $('workspaceAll').classList.toggle('hide',scoped);
-  $('workspaceOnline').classList.toggle('hide',scoped);
+  $('workspaceOnline').classList.toggle('hide',scoped&&workspace!==GOOGLE_WORKSPACE);
+  $('workspaceOnline').title=workspace===GOOGLE_WORKSPACE?'Google Ads visitors active now (real devices seen in the last 60 seconds, duplicates removed)':'Visitors active in the last 15 minutes';
   $('workspaceOwn').classList.toggle('hide',!scoped);
   $('workspaceSelar').classList.toggle('hide',workspace!==MAIN_OFFER);
 }
 $('workspaceFilter').addEventListener('change',()=>{
   workspace=$('workspaceFilter').value;
+  if(workspace===GOOGLE_WORKSPACE)$('onlineCount').textContent='—';
   $('productFilter').value='';
   $('orderSearch').value='';
   activityPage=1;activityStatus='all';$('reminderFilter').value='all';
@@ -231,6 +233,7 @@ function loadStats(range,refresh,quiet=false){
         if(request!==statsRequest)return;
         $('statsUpdated').textContent=refreshTime();
         const ga=d.google_ads_traffic;renderGoogleAds(ga);
+        $('onlineCount').textContent=ga?String(ga.active_now||0):'—';
         if(!ga){$('workspaceSummaryNote').textContent='Google Ads tracking is unavailable.';return}
         paintTiles([
           {l:'Active now',v:String(ga.active_now||0)},
