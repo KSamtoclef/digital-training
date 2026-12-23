@@ -128,7 +128,7 @@ function setTab(name){
 
 function chip(value){
   const name=String(value||'draft').toLowerCase();
-  return make('span',name[0].toUpperCase()+name.slice(1),'chip '+([ 'paid','published','approved'].includes(name)?'':['pending','draft','new','paused'].includes(name)?'amber':['failed','refunded','declined'].includes(name)?'red':'grey'));
+  return make('span',name[0].toUpperCase()+name.slice(1).replace('/unpaid','/unpaid'),'chip '+([ 'paid','published','approved'].includes(name)?'':['pending','pending/unpaid','draft','new','paused'].includes(name)?'amber':['failed','refunded','declined'].includes(name)?'red':'grey'));
 }
 function td(value,cls,sub){
   const n=make('td',undefined,cls);
@@ -141,7 +141,7 @@ function paintTiles(items){
   const box=$('metrics');if(!box)return;
   box.replaceChildren(...items.map(t=>{
     const c=make('div',undefined,'tile'+(t.hl?' hl':''));
-    const l=make('div',t.l,'l');if(t.l==='Clicked on Selar')l.title='Clicks on Guide buttons that open Selar. Repeat clicks count separately.';if(t.l==='Conversion')l.title='Paid orders divided by visitors';if(t.l==='Checkout conversion')l.title='Paid orders from the checkout cohort divided by checkout attempts';
+    const l=make('div',t.l,'l');if(t.l==='Clicked on Selar')l.title='Clicks on Guide buttons that open Selar. Repeat clicks count separately.';if(t.l==='Conversion')l.title='Paid orders divided by visitors';if(t.l==='Checkout conversion')l.title='Unique buyers who paid (from checkouts started in this range) divided by unique checkouts started in this range';
     const v=make('div',undefined,'v');
     v.innerHTML=String(t.v)+(t.d||'');
     c.append(l,v);return c;
@@ -163,7 +163,7 @@ function overviewTrafficTiles(t,rows){
 }
 function renderOverview(){
   paintTiles([
-    {l:'Revenue',v:'—',hl:true},{l:'Paid orders',v:'—'},...overviewTrafficTiles(null,null),{l:'Original site visitors',v:'—'},{l:'Clicked on Selar',v:'—'},{l:'Unique checkouts',v:'—'},{l:'Conversion',v:'—'},{l:'Checkout conversion',v:'—'},{l:'Abandoned',v:'—'}
+    {l:'Revenue',v:'—',hl:true},{l:'Paid orders',v:'—'},...overviewTrafficTiles(null,null),{l:'Original site visitors',v:'—'},{l:'Clicked on Selar',v:'—'},{l:'Unique checkouts',v:'—'},{l:'Conversion',v:'—'},{l:'Checkout conversion',v:'—'},{l:'Pending/unpaid (30m+)',v:'—'}
   ]);
   loadStats(statsRange);
 }
@@ -177,7 +177,7 @@ function drawFunnelFallback(){
     {l:'Clicked on Selar',v:'—'},
     {l:'Unique checkouts',v:String(f.started||0)},
     {l:'Conversion',v:f.visitors?pct(f.paid,f.visitors)+'%':'—'},
-    {l:'Checkout conversion',v:f.started?pct(f.cohort_paid??f.paid,f.started)+'%':'—'},
+    {l:'Checkout conversion',v:checkoutConv(f.cohort_paid??f.paid,f.started)},
     {l:'Ongoing (not paid)',v:String(f.pending||0)}
   ]);
   $('onlineCount').textContent=String(f.online||0);
@@ -192,6 +192,16 @@ function setDateIndicator(id,value){
   node.classList.toggle('is-custom',!!value);
   node.querySelector('summary').textContent=value?'Dates · '+value.from+' to '+value.to:'Dates';
   node.open=!!value;
+}
+function syncDateFields(id,range){
+  const form=$(id+'DateForm');if(!form)return;
+  const from=form.elements.namedItem('from'),to=form.elements.namedItem('to'),today=watToday();
+  const shift=n=>new Date(Date.parse(today+'T00:00:00Z')-n*WAT_DAY).toISOString().slice(0,10);
+  if(range==='today'){from.value=to.value=today}
+  else if(range==='yesterday'){from.value=to.value=shift(1)}
+  else if(range==='7d'){from.value=shift(6);to.value=today}
+  else if(range==='all'){from.value='1970-01-01';to.value=today}
+  from.max=to.max=today;
 }
 function initDates(id,apply){
   const section=$(id+'Dates'),form=$(id+'DateForm'),from=form.elements.namedItem('from'),to=form.elements.namedItem('to'),err=form.querySelector('.date-error');
@@ -303,6 +313,7 @@ function loadStats(range,refresh,quiet=false){
   }).finally(()=>{if(request===statsRequest)statsInFlight=false});
 }
 function pct(a,b){return b?Math.round(a/b*1000)/10:0}
+const checkoutConv=(paid,started)=>started?pct(Math.min(paid,started),started)+'% ('+Math.min(paid,started)+'/'+started+')':'—';
 function delta(cur,prev,fmt){
   if(prev===null||prev===undefined)return '';
   const v=cur-prev;
@@ -355,11 +366,11 @@ function renderStats(d){
   const statuses = d.pending_payment_statuses;
   const statusCards = (statuses || []).map(({ status, n }) => {
     const card = make('div', undefined, 'activity-metric');
-    card.append(make('span', status === 'unchecked' ? 'Unchecked' : String(status||'').replaceAll('_',' ').replace(/^./,c=>c.toUpperCase())), make('b', String(n)));
+    card.append(make('span', status === 'unchecked' ? 'Unchecked' : status==='failed' ? 'Failed at Paystack' : 'Pending · '+String(status||'').replaceAll('_',' ')), make('b', String(n)));
     return card;
   });
   $('pendingPaymentStatuses')?.replaceChildren(...(statusCards.length ? statusCards :
-    [make('span', statuses ? 'No pending payments' : 'Unavailable', 'muted')]));
+    [make('span', statuses ? 'No pending/unpaid payments' : 'Unavailable', 'muted')]));
   const recovery=d.recovery;$('recoveryStatus').textContent=recovery?(recovery.enabled?(recovery.single_enabled?'Promo · one email after opt-in':'Active'):'Disabled'):'Unavailable';$('recoveryMetrics').replaceChildren(...(recovery?[['Older first reminder',recovery.first],['Older final reminder',recovery.final],['Queued',recovery.queued],['Emails sent',recovery.sent_in_range??'—'],['Failed',recovery.failed],['Orders paid after reminder',recovery.recovered],['Revenue after reminder','₦'+(recovery.revenue_kobo/100).toLocaleString('en-NG')]]:[]).map(([label,value])=>{const node=make('div',undefined,'activity-metric');node.append(make('span',label),make('b',String(value)));return node}));
   const pr=d.prev;
   const short={today:'today',yesterday:'yesterday','7d':'7 days',all:'all time'}[d.range]||'today';
@@ -373,8 +384,8 @@ function renderStats(d){
     {l:'Clicked on Selar',v:String(steps.selar_click||0)},
     {l:'Unique checkouts',v:String(t.started||0)},
     {l:'Conversion',v:t.visitors?pct(t.paid,t.visitors)+'%':'—'},
-    {l:'Checkout conversion',v:t.started?pct(t.cohort_paid??t.paid,t.started)+'%':'—'},
-    {l:'Abandoned',v:String(t.abandoned||0)}
+    {l:'Checkout conversion',v:checkoutConv(t.cohort_paid??t.paid,t.started)},
+    {l:'Pending/unpaid (30m+)',v:String(t.pending_unpaid??t.abandoned??0)}
   ]);
   $('onlineCount').textContent=String(t.online||0);
   const sc=$('statsCard');
@@ -419,7 +430,7 @@ function renderStats(d){
   }else $('bars').replaceChildren();
   const ps=$('prodStats');
   ps.replaceChildren();
-  for(const x of (d.products||[]).slice(0,4)){
+  for(const x of (d.products||[])){
     const r=make('div',undefined,'product-activity');
     r.append(make('b',x.name,'activity-product-name'));
     const values=make('div',undefined,'activity-metrics');
@@ -432,7 +443,7 @@ function renderStats(d){
   if(!(d.products||[]).length)ps.append(make('div','No product activity','empty'));
 }
 initDates('stats',value=>{statsDates=value;setDateIndicator('stats',value);loadStats('custom',true)});
-document.addEventListener('click',e=>{const b=e.target.closest('#rangeChips .chip-btn');if(b){setDateIndicator('stats',null);loadStats(b.dataset.range,true)}});
+document.addEventListener('click',e=>{const b=e.target.closest('#rangeChips .chip-btn');if(b){setDateIndicator('stats',null);syncDateFields('stats',b.dataset.range);loadStats(b.dataset.range,true)}});
 $('refreshStats').addEventListener('click',()=>loadStats(statsRange,true));
 
 function renderProducts(){
@@ -491,14 +502,14 @@ function renderOrders(result){
   }
   for(const o of orders){
     const row=make('button',undefined,'activity-row');row.type='button';
-    const icon=make('span',o.status==='paid'?'✓':o.status==='pending'?'◷':'!', 'activity-icon '+o.status);icon.setAttribute('aria-hidden','true');
+    const disp=o.display_status||o.status;const icon=make('span',disp==='paid'?'✓':disp==='pending'?'◷':'!', 'activity-icon '+disp);icon.setAttribute('aria-hidden','true');
     const main=make('span',undefined,'activity-main');main.append(make('b',o.name),make('span',o.buyer_email,'activity-customer'),make('small',(o.status==='paid'?'Paid ':'Started ')+lagosTime(o.status==='paid'?(o.paid_at||o.created_at):o.created_at)));
     if(o.reminder_status&&o.reminder_status!=='none'){
       const at=o.reminder_sent_at||o.reminder_attempt_at;
       main.append(make('small',reminderLabel(o)+(at?' · '+lagosTime(at):''),'reminder-tag '+o.reminder_status));
     }
-    const side=make('span',undefined,'activity-side');side.append(make('b',naira(o.amount_kobo)),chip(o.status));
-    if(o.status==='pending')side.append(make('small',o.provider_status?'Paystack: '+o.provider_status.replaceAll('_',' '):'Paystack: unverified'));
+    const side=make('span',undefined,'activity-side');side.append(make('b',naira(o.amount_kobo)),chip(disp==='pending'?'Pending/unpaid':disp));
+    if(o.status==='pending'&&disp!=='failed')side.append(make('small',o.provider_status?'Paystack: '+o.provider_status.replaceAll('_',' '):'Paystack: unverified'));
     row.append(icon,main,side);row.addEventListener('click',()=>openOrder(o));tbody.append(row);
   }
 }
@@ -595,7 +606,7 @@ initDates('activity',value=>{
 });
 $('activityRanges').addEventListener('click',e=>{
   const b=e.target.closest('[data-activity-range]');if(!b)return;
-  activityRange=b.dataset.activityRange;setDateIndicator('activity',null);
+  activityRange=b.dataset.activityRange;setDateIndicator('activity',null);syncDateFields('activity',activityRange);
   document.querySelectorAll('[data-activity-range]').forEach(x=>x.classList.toggle('on',x===b));changeActivity();
 });
 $('orderStatusChips').addEventListener('click',e=>{
@@ -684,12 +695,15 @@ async function refreshRefunds(){
       head.append(make('strong',r.buyer_email),make('strong',naira(r.amount_kobo)));card.append(head);
       card.append(make('p',r.name,'muted'));
       const status=make('div',undefined,'refund-info');
-      status.append(chip(r.status==='requested'?'pending':r.status),make('span',r.dispute_status||r.status.replaceAll('_',' '),'muted'));card.append(status);
-      card.append(make('p','Received '+lagosTime(r.received_at)+(r.due_at?' · Due '+r.due_at:''),'muted'));
-      if(r.reason)card.append(make('p',r.reason));
-      card.append(make('p',r.reference,'refund-reference'));
-      if(r.provider_refund_id)card.append(make('p','Paystack refund '+r.provider_refund_id,'muted'));
-      if(r.provider_checked_at)card.append(make('p','Last checked '+lagosTime(r.provider_checked_at),'muted'));
+      const mainLabel=r.dispute_status?'Dispute · '+String(r.dispute_status).replaceAll('_',' '):r.status==='requested'?'Pending':String(r.status||'').replaceAll('_',' ');
+      status.append(chip(mainLabel));card.append(status);
+      const seenNotes=new Set();
+      const note=(text,cls)=>{const v=String(text||'').trim();if(!v||seenNotes.has(v.toLowerCase()))return;seenNotes.add(v.toLowerCase());card.append(make('p',v,cls))};
+      note('Received '+lagosTime(r.received_at)+(r.due_at?' · Due '+r.due_at:''),'muted');
+      if(r.reason&&r.reason!=='Customer requested refund')note(r.reason);
+      note(r.reference,'refund-reference');
+      if(r.provider_refund_id)note('Paystack refund '+r.provider_refund_id,'muted');
+      if(r.provider_checked_at)note('Last checked '+lagosTime(r.provider_checked_at),'muted');
       const buttons=make('div',undefined,'refund-buttons');
       const add=(label,cls,run)=>{const b=make('button',label,cls);b.type='button';b.addEventListener('click',async()=>{b.disabled=true;try{await run();await refreshRefunds()}catch(e){msg('refundNotice',e.message,true);await refreshRefunds()}finally{b.disabled=false}});buttons.append(b)};
       add('Check Paystack','ghost small',async()=>{await refundPost({action:'sync',reference:r.reference});msg('refundNotice','Paystack status checked.')});
