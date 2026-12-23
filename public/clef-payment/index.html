@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#4c1823">
 <meta name="referrer" content="no-referrer">
-<title>Secure Checkout | Digital Training</title>
+<title>Secure Checkout | Clef Digital Training</title>
 <style>
 *{box-sizing:border-box}html{color-scheme:light}body{margin:0;background:#faf1e9;color:#301e1b;font:16px/1.5 system-ui,sans-serif}
 main{width:min(460px,calc(100% - 28px));margin:clamp(18px,6vh,56px) auto;padding:clamp(18px,5vw,28px);background:#fffdf9;border:1px solid #ead6cb;border-radius:19px}
@@ -19,7 +19,10 @@ button{margin:3px 0 0;width:100%;min-height:51px;border:0;border-radius:10px;bac
 button:hover{background:#7a1b14}button:disabled{opacity:.7;cursor:wait}.status{color:#872330;font-size:.88rem;margin:8px 0}.status:empty{display:none}
 .foot{border-top:1px solid #ecd8ce;margin-top:16px;padding-top:11px;display:flex;gap:8px 14px;flex-wrap:wrap;color:#654b46;font-size:.78rem}
 @media(max-width:350px){.names{grid-template-columns:1fr;gap:0}}
-.transfer-option{margin-top:8px;border:1px solid #9b2a20;background:#fffdf9;color:#8e241b}.transfer-option:hover{background:#fae9e1}.transfer-option[hidden]{display:none}</style>
+.transfer-option{margin-top:8px;border:1px solid #9b2a20;background:#fffdf9;color:#8e241b}.transfer-option:hover{background:#fae9e1}.transfer-option[hidden]{display:none}
+.brand{display:flex;align-items:center;gap:10px;margin:14px 0 2px}.brand-mark{display:grid;place-items:center;width:38px;height:38px;border-radius:10px;background:#2244e7;color:#fff;font-weight:850;font-size:.82rem}.brand b{font-size:1.02rem;letter-spacing:-.02em}.brand small{display:block;color:#654b46;font-size:.76rem;font-weight:600}
+.summary{background:#f7f9ff;border:1px solid #dbe3fa;border-radius:12px;padding:13px 15px;margin:0 0 16px}.summary .row{display:flex;justify-content:space-between;gap:12px}.summary .total{border-top:1px solid #dbe3fa;margin-top:9px;padding-top:9px;font-weight:800}
+.trust{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:7px;font-size:.88rem;color:#4a3733}.trust li{padding-left:24px;position:relative}.trust li:before{content:"✓";position:absolute;left:0;color:#1c7a3d;font-weight:850}.trust a{color:#812438;text-underline-offset:3px}</style>
 <script>
 (function(w,d){if(location.hostname!=='digital-training.pages.dev'||w.oaiq)return;
  var q=function(){q.q.push(arguments)};q.q=[];w.oaiq=q;
@@ -31,8 +34,13 @@ button:hover{background:#7a1b14}button:disabled{opacity:.7;cursor:wait}.status{c
 <body>
 <main>
 <a class="back" href="/">← Course page</a>
+<div class="brand"><span class="brand-mark" aria-hidden="true">CD</span><span><b>Clef Digital Training</b><small>CAC registered · BN 10073935</small></span></div>
 <h1 id="offer-name">Get the AI Digital Marketing Guide</h1>
 <p class="order"><strong class="price">₦2,000</strong> · One payment</p>
+<div class="summary" aria-label="Order summary">
+<div class="row"><span id="summary-item">AI Digital Marketing Guide</span><span>₦2,000</span></div>
+<div class="row total"><span>Total to pay today</span><span>₦2,000</span></div>
+</div>
 <form id="checkout" method="post" aria-labelledby="offer-name">
 <div class="names">
   <div class="field"><label for="first-name">First name</label><input id="first-name" name="first_name" type="text" autocomplete="given-name" maxlength="70" required></div>
@@ -43,7 +51,12 @@ button:hover{background:#7a1b14}button:disabled{opacity:.7;cursor:wait}.status{c
 <p class="status" id="error" role="alert" aria-live="polite"></p>
 <button type="button" id="checkout-reminder-choice" hidden aria-pressed="false" style="display:none;width:auto;max-width:100%;padding:7px 12px;min-height:40px;margin:.55em 0;background:#fff;color:#342430;border:1px solid #ae9ea7;font:inherit;font-size:.86rem;text-align:left">Email me if payment doesn’t go through</button><button id="pay" type="submit" disabled>Continue to payment</button><button id="pay-transfer" type="submit" class="transfer-option" hidden disabled>Pay with bank transfer</button>
 <noscript><p class="status">Enable JavaScript to continue to payment.</p></noscript>
-</form><p style="margin:12px 0 0;font-size:.88rem"><a id="payment-help-link" href="mailto:clefdigitalacademy@gmail.com?subject=Digital%20Training%20checkout%20help&amp;body=Hi%20Clef%20Digital%20Training%2C%0A%0AI%20need%20help%20with%20my%20payment.%0AWhat%20happened%3A%20%0APayment%20reference%20if%20available%3A%20" style="text-decoration:underline;text-underline-offset:3px;display:inline-block;padding:8px 0;color:inherit">Need help paying?</a><br><span style="opacity:.88">If your bank debited you, don’t pay again. Email us your payment reference.</span></p><details id="clef-ad-measurement" hidden style="margin:12px 0;font-size:.8rem"><summary>Privacy choices</summary><label style="display:flex;gap:.5em;align-items:flex-start;font:inherit"><input id="clef-meta-opt-in" type="checkbox" style="width:auto;min-height:0;margin:4px 0">Allow Meta to measure this purchase after payment. Optional; it won’t affect your order.</label><a href="/privacy.html#meta-course-measurement">How this works</a></details>
+</form><p style="margin:12px 0 0;font-size:.88rem"><a id="payment-help-link" href="mailto:clefdigitalacademy@gmail.com?subject=Digital%20Training%20checkout%20help&amp;body=Hi%20Clef%20Digital%20Training%2C%0A%0AI%20need%20help%20with%20my%20payment.%0AWhat%20happened%3A%20%0APayment%20reference%20if%20available%3A%20" style="text-decoration:underline;text-underline-offset:3px;display:inline-block;padding:8px 0;color:inherit">Need help paying?</a><br><span style="opacity:.88">If your bank debited you, don’t pay again. Email us your payment reference.</span></p><ul class="trust">
+<li><strong>Secure payment by Paystack</strong> — card, bank transfer or USSD where available on the Paystack page. We never see your card details.</li>
+<li><strong>Instant access after payment:</strong> go to <a href="/learning/">My Learning</a> and enter the email you paid with — your courses open automatically.</li>
+<li><strong>Clef Digital Training</strong>, CAC registered BN 10073935.</li>
+<li>Something wrong? See our <a href="/refunds">refund policy</a> or email <a href="mailto:clefdigitalacademy@gmail.com">clefdigitalacademy@gmail.com</a>.</li>
+</ul><details id="clef-ad-measurement" hidden style="margin:12px 0;font-size:.8rem"><summary>Privacy choices</summary><label style="display:flex;gap:.5em;align-items:flex-start;font:inherit"><input id="clef-meta-opt-in" type="checkbox" style="width:auto;min-height:0;margin:4px 0">Allow Meta to measure this purchase after payment. Optional; it won’t affect your order.</label><a href="/privacy.html#meta-course-measurement">How this works</a></details>
 <div class="foot">
 <a href="mailto:clefdigitalacademy@gmail.com?subject=Digital%20Training%20payment%20help">Payment help</a>
 <a href="/privacy.html">Privacy</a>
@@ -56,7 +69,7 @@ button:hover{background:#7a1b14}button:disabled{opacity:.7;cursor:wait}.status{c
 const form=document.querySelector('#checkout'), btn=document.querySelector('#pay'), transfer=document.querySelector('#pay-transfer'), error=document.querySelector('#error');
 let checkoutMeasured=false;
 const skillSpark=new URL(location.href).searchParams.get('offer')==='skillspark';
-if(skillSpark){document.querySelector('#offer-name').textContent='Get all 14 courses + the guide';window.ClefMetaPurchase?.show('skillspark');}
+if(skillSpark){document.querySelector('#offer-name').textContent='Get all 14 courses + the guide';document.querySelector('#summary-item').textContent='All 14 courses + AI Digital Marketing Guide';window.ClefMetaPurchase?.show('skillspark');}
 const srcParam=new URL(location.href).searchParams.get('src');const promo=skillSpark&&srcParam==='december-promo';const googleAds=skillSpark&&srcParam==='google-ads';const xAds=skillSpark&&srcParam==='x-ads';
 const reminderChoice=document.querySelector('#checkout-reminder-choice');
 reminderChoice.addEventListener('click',()=>{
