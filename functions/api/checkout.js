@@ -58,6 +58,7 @@ export const onRequestPost = async ({ request, env }) => {
   if(clefDirect && (new URL(request.url).origin!=='https://digital-training.pages.dev'||request.headers.get('origin')!=='https://digital-training.pages.dev'||slug!=='ai-digital-marketing-guide'||body.expected_amount_kobo!==CLEF_DIRECT_PAYMENT_KOBO))return response({error:'invalid_offer'},400);
   const promoSource=body.promo_source==='promo-screen'&&screen?'promo-screen':
     body.promo_source==='promo-skillspark'&&skillSpark?'promo-skillspark':null;
+  const trafficSource=body.traffic_source==='google-ads'&&skillSpark?'google-ads':null;
   const transferOnly=(creator||promoSource==='promo-screen'||promoSource==='promo-skillspark')&&body.payment_method==='bank_transfer';
   if(promoSource&&Date.now()>=DECEMBER_PROMO_END)return response({error:'promo_ended',message:'The December Promo has ended. No payment was taken.'},410);
   if(screen){const gate=await env.DB.prepare("SELECT value FROM site_settings WHERE key='screen_delivery_ready'").first().catch(()=>null);if(gate?.value!=='true')return response({error:'delivery_not_ready'},503);}
@@ -122,6 +123,7 @@ export const onRequestPost = async ({ request, env }) => {
     // Attribution is analytics only. Never change the checkout URL, price or reference format.
     if(promoSource)await env.DB.prepare('INSERT INTO promo_order_sources(reference,source) VALUES(?,?)')
       .bind(ref,promoSource).run().catch(()=>{});
+    if(trafficSource)await env.DB.prepare('INSERT INTO order_sources(reference,source) VALUES(?,?)').bind(ref,trafficSource).run().catch(()=>{});
     // Measurement is optional, not a prerequisite to payment. An unknown origin is never eligible.
     const metaOffer=screen?'screen':skillSpark?'skillspark':null;
     if(metaOffer&&env.PAYSTACK_MODE!=='test'&&screenOrigin==='https://digital-training.pages.dev'&&
