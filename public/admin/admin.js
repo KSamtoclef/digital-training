@@ -225,7 +225,9 @@ function loadStats(range,refresh,quiet=false){
       if(request!==statsRequest)return;
       $('statsUpdated').textContent=refreshTime();
       if(!d.available){$('workspaceSummaryNote').textContent='This product has not been set up yet.';return}
-      const t=d.totals||{};
+      const ga=d.google_ads_traffic,gaNode=$('googleAdsTraffic');
+  if(gaNode){if(!ga)gaNode.replaceChildren(make('span','Tracking unavailable.'));else gaNode.replaceChildren(...[['Page views','views'],['Visitors','visitors'],['Checkout clicks','checkout_clicks'],['Orders started','started'],['Paid orders','paid']].map(([label,key])=>{const node=make('div',undefined,'activity-metric');node.append(make('strong',String(ga[key]||0)),make('span',label));return node;}),(()=>{const node=make('div',undefined,'activity-metric');node.append(make('strong','₦'+((ga.revenue_kobo||0)/100).toLocaleString('en-NG')),make('span','Revenue'));return node;})(),(()=>{const node=make('div',undefined,'activity-metric');node.append(make('strong',String(ga.conversion_rate||0)+'%'),make('span','Conversion'));return node;})());}
+  const t=d.totals||{};
       paintTiles([{l:workspace===DEBBIE_OFFER?'Paystack · bundle revenue':'Paystack revenue',v:d.totals?naira(t.revenue_kobo):'—',hl:true},...[
         ['Order records','orders'],['Paid','paid'],['Pending','pending'],['Failed','failed'],['Refunded','refunded']
       ].map(([l,k])=>({l,v:d.totals?String(Number(t[k])||0):'—'})),...(([MAIN_OFFER,SCREEN_OFFER,DEBBIE_OFFER].includes(workspace))?[
