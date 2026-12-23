@@ -12,18 +12,19 @@ async function refreshApi(path){
   try{return await api(path,{signal:controller.signal})}finally{clearTimeout(timer)}
 }
 
-const MAIN_OFFER='ai-digital-marketing-guide', SCREEN_OFFER='screen-youtube-18', DEBBIE_OFFER='debbie-digital-15-courses', GOOGLE_WORKSPACE='google-ads-digital-clef';
+const MAIN_OFFER='ai-digital-marketing-guide', SCREEN_OFFER='screen-youtube-18', DEBBIE_OFFER='debbie-digital-15-courses', GOOGLE_WORKSPACE='google-ads-digital-clef', X_WORKSPACE='x-ads-digital-clef';
+const ADS_WORKSPACES={[GOOGLE_WORKSPACE]:{label:'Google Ads · Digital Clef',src:'google-ads',key:'google_ads_traffic',node:'googleAdsTraffic'},[X_WORKSPACE]:{label:'X Ads · Digital Clef',src:'x-ads',key:'x_ads_traffic',node:'xAdsTraffic'}};
 let workspace='';
 function workspaceName(slug){
   if(slug===MAIN_OFFER)return 'AI Guide & SkillSpark';
   if(slug===SCREEN_OFFER)return 'Screen';
   if(slug===DEBBIE_OFFER)return 'Debbie Digital';
-  if(slug===GOOGLE_WORKSPACE)return 'Google Ads · Digital Clef';
+  if(ADS_WORKSPACES[slug])return ADS_WORKSPACES[slug].label;
   return data.products.find(p=>p.slug===slug)?.name||'Product';
 }
 function syncWorkspace(){
   const pick=$('workspaceFilter');
-  const slugs=[MAIN_OFFER,SCREEN_OFFER,DEBBIE_OFFER,GOOGLE_WORKSPACE,...data.products.map(p=>p.slug).filter(x=>![MAIN_OFFER,SCREEN_OFFER,DEBBIE_OFFER,GOOGLE_WORKSPACE].includes(x))];
+  const slugs=[MAIN_OFFER,SCREEN_OFFER,DEBBIE_OFFER,GOOGLE_WORKSPACE,X_WORKSPACE,...data.products.map(p=>p.slug).filter(x=>![MAIN_OFFER,SCREEN_OFFER,DEBBIE_OFFER,GOOGLE_WORKSPACE,X_WORKSPACE].includes(x))];
   if(workspace&&!slugs.includes(workspace))workspace='';
   const options=[['','All products'],...slugs.map(slug=>[slug,workspaceName(slug)])].map(([value,label])=>{const option=make('option',label);option.value=value;return option});
   pick.replaceChildren(...options);pick.value=workspace;
@@ -32,16 +33,16 @@ function syncWorkspace(){
   const refunds=data.view==='refunds';
   pick.disabled=refunds;
   if(refunds)pick.value='';
-  $('workspaceHint').textContent=refunds?'Refunds and disputes are account-wide.':workspace===GOOGLE_WORKSPACE?'Google Ads traffic to Digital Clef (?src=google-ads).':scoped?'Orders and product details for '+label+'.':'';
+  $('workspaceHint').textContent=refunds?'Refunds and disputes are account-wide.':ADS_WORKSPACES[workspace]?ADS_WORKSPACES[workspace].label+' traffic to Digital Clef (?src='+ADS_WORKSPACES[workspace].src+').':scoped?'Orders and product details for '+label+'.':'';
   $('workspaceAll').classList.toggle('hide',scoped);
-  $('workspaceOnline').classList.toggle('hide',scoped&&workspace!==GOOGLE_WORKSPACE);
-  $('workspaceOnline').title=workspace===GOOGLE_WORKSPACE?'Google Ads visitors active now (real devices seen in the last 60 seconds, duplicates removed)':'Visitors active in the last 15 minutes';
+  $('workspaceOnline').classList.toggle('hide',scoped&&!ADS_WORKSPACES[workspace]);
+  $('workspaceOnline').title=ADS_WORKSPACES[workspace]?ADS_WORKSPACES[workspace].label+' visitors active now (real devices seen in the last 60 seconds, duplicates removed)':'Visitors active in the last 15 minutes';
   $('workspaceOwn').classList.toggle('hide',!scoped);
   $('workspaceSelar').classList.toggle('hide',workspace!==MAIN_OFFER);
 }
 $('workspaceFilter').addEventListener('change',()=>{
   workspace=$('workspaceFilter').value;
-  if(workspace===GOOGLE_WORKSPACE)$('onlineCount').textContent='—';
+  if(ADS_WORKSPACES[workspace])$('onlineCount').textContent='—';
   $('productFilter').value='';
   $('orderSearch').value='';
   activityPage=1;activityStatus='all';$('reminderFilter').value='all';
@@ -206,11 +207,13 @@ function initDates(id,apply){
     apply({from:from.value,to:to.value});
   });
 }
-function renderGoogleAds(ga){
-  const gaNode=$('googleAdsTraffic');if(!gaNode)return;
+function renderAdsTraffic(ga,nodeId){
+  const gaNode=$(nodeId);if(!gaNode)return;
   if(!ga){gaNode.replaceChildren(make('span','Tracking unavailable.'));return}
   gaNode.replaceChildren(...[['Active now','active_now'],['Page views','views'],['Visitors','visitors'],['Checkout clicks','checkout_clicks'],['Orders started','started'],['Paid orders','paid']].map(([label,key])=>{const node=make('div',undefined,'activity-metric');node.append(make('strong',String(ga[key]||0)),make('span',label));return node;}),(()=>{const node=make('div',undefined,'activity-metric');node.append(make('strong','₦'+((ga.revenue_kobo||0)/100).toLocaleString('en-NG')),make('span','Revenue'));return node;})(),(()=>{const node=make('div',undefined,'activity-metric');node.append(make('strong',String(ga.conversion_rate||0)+'%'),make('span','Conversion'));return node;})());
 }
+function renderGoogleAds(ga){renderAdsTraffic(ga,'googleAdsTraffic')}
+function renderXAds(ga){renderAdsTraffic(ga,'xAdsTraffic')}
 let statsRange='today',statsCache={},statsDates=null;
 let statsRequest=0;
 function loadStats(range,refresh,quiet=false){
@@ -228,13 +231,14 @@ function loadStats(range,refresh,quiet=false){
       $('workspaceTrafficNote').textContent='';
       $('metrics').replaceChildren();
     }
-    if(workspace===GOOGLE_WORKSPACE){
+    if(ADS_WORKSPACES[workspace]){
+      const ads=ADS_WORKSPACES[workspace];
       refreshApi('/api/admin/stats?'+query).then(d=>{
         if(request!==statsRequest)return;
         $('statsUpdated').textContent=refreshTime();
-        const ga=d.google_ads_traffic;renderGoogleAds(ga);
+        const ga=d[ads.key];renderAdsTraffic(ga,ads.node);
         $('onlineCount').textContent=ga?String(ga.active_now||0):'—';
-        if(!ga){$('workspaceSummaryNote').textContent='Google Ads tracking is unavailable.';return}
+        if(!ga){$('workspaceSummaryNote').textContent=ads.label+' tracking is unavailable.';return}
         paintTiles([
           {l:'Active now',v:String(ga.active_now||0)},
           {l:'Revenue',v:naira(ga.revenue_kobo||0),hl:true},
@@ -245,7 +249,7 @@ function loadStats(range,refresh,quiet=false){
           {l:'Orders started',v:String(ga.started||0)},
           {l:'Conversion',v:String(ga.conversion_rate||0)+'%'}
         ]);
-        $('workspaceTrafficNote').textContent='Traffic from digital-clef-git.pages.dev/?src=google-ads only. Active now = real devices seen in the last 60 seconds, duplicates removed. Visitors are approximate.';
+        $('workspaceTrafficNote').textContent='Traffic from digital-clef-git.pages.dev/?src='+ads.src+' only. Active now = real devices seen in the last 60 seconds, duplicates removed. Visitors are approximate.';
         $('workspaceSummaryNote').textContent='Paid orders are verified payments. Revenue uses payment date.';
       }).catch(err=>{
         if(request!==statsRequest)return;
@@ -261,7 +265,7 @@ function loadStats(range,refresh,quiet=false){
       if(request!==statsRequest)return;
       $('statsUpdated').textContent=refreshTime();
       if(!d.available){$('workspaceSummaryNote').textContent='This product has not been set up yet.';return}
-      renderGoogleAds(d.google_ads_traffic);
+      renderGoogleAds(d.google_ads_traffic);renderXAds(d.x_ads_traffic);
   const t=d.totals||{};
       paintTiles([{l:workspace===DEBBIE_OFFER?'Paystack · bundle revenue':'Paystack revenue',v:d.totals?naira(t.revenue_kobo):'—',hl:true},...[
         ['Order records','orders'],['Paid','paid'],['Pending','pending'],['Failed','failed'],['Refunded','refunded']
@@ -325,7 +329,7 @@ function renderGuideCountries(rows){
   }));
 }
 function renderStats(d){
-  renderGoogleAds(d.google_ads_traffic);
+  renderGoogleAds(d.google_ads_traffic);renderXAds(d.x_ads_traffic);
   renderGuideCountries(d.guide_country_traffic);
   const promo=$('decemberPromoRows');
   if(promo){
@@ -441,7 +445,7 @@ function renderProducts(){
   filter.disabled=scoped;
   const root=$('productCards');root.replaceChildren();
   const visibleProducts=scoped?data.products.filter(p=>p.slug===workspace):data.products;
-  if(!visibleProducts.length){root.append(make('div',workspace===GOOGLE_WORKSPACE?'Google Ads · Digital Clef is a traffic workspace — see Overview for its statistics.':scoped?'This product has not been set up yet.':'No products','empty'));return}
+  if(!visibleProducts.length){root.append(make('div',ADS_WORKSPACES[workspace]?ADS_WORKSPACES[workspace].label+' is a traffic workspace — see Overview for its statistics.':scoped?'This product has not been set up yet.':'No products','empty'));return}
   for(const p of visibleProducts){
     const row=make('div',undefined,'prow');
     const main=make('div',undefined,'pmain');
@@ -563,7 +567,7 @@ function refreshOrders(quiet=false){
   ordersInFlight=true;
   const request=++activityRequest;
   if(workspace&&!data.products.some(p=>p.slug===workspace)){
-    $('orderRows').replaceChildren(make('div',workspace===GOOGLE_WORKSPACE?'Google Ads orders are counted in Overview. Select All products to see individual orders.':'This product has not been set up yet.','empty'));
+    $('orderRows').replaceChildren(make('div',ADS_WORKSPACES[workspace]?ADS_WORKSPACES[workspace].label+' orders are counted in Overview. Select All products to see individual orders.':'This product has not been set up yet.','empty'));
     $('orderResults').textContent='';$('orderPage').textContent='';$('ordersUpdated').textContent='';$('previousOrders').disabled=true;$('nextOrders').disabled=true;
     ordersInFlight=false;return;
   }

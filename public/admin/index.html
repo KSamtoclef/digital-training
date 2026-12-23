@@ -32,7 +32,7 @@
 <div id="console" class="hide">
   <main class="body">
     <div id="mainNotice" class="alert hide" role="alert"></div>
-    <div class="card workspace-picker"><label for="workspaceFilter">Product workspace</label><select class="f slim" id="workspaceFilter"><option value="">All products</option><option value="google-ads-digital-clef">Google Ads · Digital Clef</option></select><span class="muted" id="workspaceHint"></span></div>
+    <div class="card workspace-picker"><label for="workspaceFilter">Product workspace</label><select class="f slim" id="workspaceFilter"><option value="">All products</option><option value="google-ads-digital-clef">Google Ads · Digital Clef</option><option value="x-ads-digital-clef">X Ads · Digital Clef</option></select><span class="muted" id="workspaceHint"></span></div>
 
     <section class="view" data-section="overview">
       <div class="dashboard-head"><h1 id="workspaceTitle">Overview</h1><div class="dashboard-actions"><span id="workspaceOnline" class="online" title="Visitors active in the last 15 minutes"><i></i><b id="onlineCount">—</b> online</span><button id="refreshStats" class="ghost small" type="button" aria-label="Refresh data">↻ Refresh</button></div></div>
@@ -80,7 +80,7 @@
           <p>Visitors are approximate. Counts start when tracking goes live.</p>
           <div style="overflow-x:auto"><table aria-label="December Promo traffic"><thead><tr><th scope="col">Offer</th><th scope="col">Page views</th><th scope="col">Visitors</th><th scope="col">Video starts</th><th scope="col">Checkout clicks</th><th scope="col">Orders started</th><th scope="col">Paid orders</th></tr></thead><tbody id="decemberPromoRows"></tbody></table></div>
         </details>
-        <details class="card metric-detail" open><summary>Google Ads traffic · Digital Clef</summary><div class="activity-metrics" id="googleAdsTraffic"></div><p class="muted">Traffic from digital-clef-git.pages.dev/?src=google-ads only. Active now = real devices seen in the last 60 seconds, duplicates removed. Paid orders are verified payments.</p></details>
+        <details class="card metric-detail" open><summary>Google Ads traffic · Digital Clef</summary><div class="activity-metrics" id="googleAdsTraffic"></div><p class="muted">Traffic from digital-clef-git.pages.dev/?src=google-ads only. Active now = real devices seen in the last 60 seconds, duplicates removed. Paid orders are verified payments.</p></details><details class="card metric-detail" open><summary>X Ads traffic · Digital Clef</summary><div class="activity-metrics" id="xAdsTraffic"></div><p class="muted">Traffic from digital-clef-git.pages.dev/?src=x-ads only. Active now = real devices seen in the last 60 seconds, duplicates removed. Paid orders are verified payments.</p></details>
         <details class="card metric-detail" open><summary>Checkout funnel</summary><div class="activity-metrics" id="checkoutSteps" title="Selected date range; repeat attempts count separately."></div></details>
         <details class="card metric-detail"><summary>Why shoppers stopped at checkout</summary><div class="activity-metrics" id="checkoutFeedback"></div><p class="muted">Optional answers only, for the selected date range.</p></details>
         <details class="card metric-detail"><summary>Pending payments</summary><div class="activity-metrics" id="pendingPaymentStatuses" title="Latest stored Paystack status for orders in this date range."></div></details>
@@ -150,6 +150,6 @@
     <div class="foot" id="orderActions"></div>
   </div>
 </div>
-<script src="/admin/admin.js?v=google-online-badge1" defer></script>
+<script src="/admin/admin.js?v=x-ads1" defer></script>
 </body>
 </html>
