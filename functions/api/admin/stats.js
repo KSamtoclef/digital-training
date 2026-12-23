@@ -65,6 +65,14 @@ export const onRequestGet=async({request,env})=>{
         return {source,views:v.views||0,visitors:v.visitors||0,checkout_clicks:v.checkout_clicks||0,video_plays:v.video_plays||0,started:o.started||0,paid:o.paid||0};
       });
     }catch{return null}})();
+    const googleAdsTraffic=await (async()=>{try{
+      const [traffic,orders]=await Promise.all([
+        q("SELECT COUNT(CASE WHEN kind='view' THEN 1 END) AS views,COUNT(DISTINCT CASE WHEN kind='view' THEN ip_hash END) AS visitors,COUNT(CASE WHEN kind='checkout_click' THEN 1 END) AS checkout_clicks FROM traffic_events WHERE source='google-ads' AND bot=0 AND ts>=? AND ts<?").bind(s,e).first(),
+        q("SELECT COUNT(CASE WHEN o.created_at>=? AND o.created_at<? THEN 1 END) AS started,COUNT(CASE WHEN o.status='paid' AND COALESCE(o.paid_at,o.created_at)>=? AND COALESCE(o.paid_at,o.created_at)<? THEN 1 END) AS paid,COALESCE(SUM(CASE WHEN o.status='paid' AND COALESCE(o.paid_at,o.created_at)>=? AND COALESCE(o.paid_at,o.created_at)<? THEN o.amount_kobo ELSE 0 END),0) AS revenue_kobo FROM order_sources p JOIN orders o ON o.reference=p.reference WHERE p.source='google-ads'").bind(s,e,s,e,s,e).first()
+      ]);
+      const visitors=traffic?.visitors||0,paid=orders?.paid||0;
+      return {source:'google-ads',views:traffic?.views||0,visitors,checkout_clicks:traffic?.checkout_clicks||0,started:orders?.started||0,paid,revenue_kobo:orders?.revenue_kobo||0,conversion_rate:visitors?Math.round(paid/visitors*10000)/100:0};
+    }catch{return null}})();
     const paymentStatuses=await q(`SELECT COALESCE(c.provider_status,'unchecked') AS status,COUNT(*) AS n
       FROM orders o JOIN products p ON p.id=o.product_id
       LEFT JOIN payment_provider_checks c ON c.reference=o.reference
@@ -87,7 +95,7 @@ export const onRequestGet=async({request,env})=>{
       .map(d=>({d,visitors:dailyVis[d]?.visitors||0,views:dailyVis[d]?.views||0,
         started:dailyOrd[d]?.started||0,paid:dailyPaid[d]?.paid||0,revenue_kobo:dailyPaid[d]?.revenue_kobo||0}));
     return response({
-      guide_country_traffic:countries,clef_direct_checkout:clefCheckout,december_promo_traffic:promoTraffic,
+      guide_country_traffic:countries,clef_direct_checkout:clefCheckout,december_promo_traffic:promoTraffic,google_ads_traffic:googleAdsTraffic,
       range,...(custom?{from:custom.from,to:custom.to}:{}),recovery,pending_payment_statuses:paymentStatuses,
       totals:{
         visitors:ev?.visitors||0,views:ev?.views||0,online:online?.a||0,
