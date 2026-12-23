@@ -33,6 +33,35 @@ export const onRequestGet=async({request,env})=>{
   if(product){conditions.push('p.slug=?');args.push(product)}
   if(product==='debbie-digital-15-courses')conditions.push("o.provider='paystack'");
   if(search){conditions.push("(instr(lower(o.buyer_email),lower(?))>0 OR instr(lower(o.reference),lower(?))>0 OR instr(lower(p.name),lower(?))>0)");args.push(search,search,search)}
+  // One row per buyer checkout: once the same buyer has a verified paid order for
+  // the same product and amount (whenever it was paid), their earlier pending/
+  // abandoned/failed attempts disappear and only Paid remains. Repeated pending
+  // (or failed) retries by the same buyer collapse to the latest attempt.
+  // Paid/refunded rows are never hidden, so paid count and revenue are unchanged.
+  // Applied in SQL before COUNT/LIMIT, so total and pagination are deduped too.
+  conditions.push(`NOT (o.status IN ('pending','failed') AND EXISTS (
+    SELECT 1 FROM orders paid
+    WHERE paid.status='paid'
+      AND lower(paid.buyer_email)=lower(o.buyer_email)
+      AND paid.product_id=o.product_id
+      AND paid.amount_kobo=o.amount_kobo
+  ))`);
+  // Collapse retries within the viewed date window (all-time = any time), so a
+  // retry today does not erase yesterday's row from yesterday's list. Skipped
+  // under a reminder filter, where the older row may be the one emailed.
+  if(reminder==='all'){
+    const newerWindow=range==='all'?'':' AND newer.created_at>=? AND newer.created_at<?';
+    conditions.push(`NOT (o.status IN ('pending','failed') AND EXISTS (
+      SELECT 1 FROM orders newer
+      WHERE newer.status=o.status
+        AND lower(newer.buyer_email)=lower(o.buyer_email)
+        AND newer.product_id=o.product_id
+        AND newer.amount_kobo=o.amount_kobo
+        AND (newer.created_at>o.created_at
+          OR (newer.created_at=o.created_at AND newer.reference>o.reference))${newerWindow}
+    ))`);
+    if(range!=='all')args.push(from,to);
+  }
   const where=conditions.length?' WHERE '+conditions.join(' AND '):'';
   // The sender deduplicates checkout retries by customer, product and checkout type for 24 hours.
   // Report an accepted send on a matching retry, without counting it as a new email.
