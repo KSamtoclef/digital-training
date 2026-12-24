@@ -13,7 +13,7 @@ async function refreshApi(path){
 }
 
 const MAIN_OFFER='ai-digital-marketing-guide', SCREEN_OFFER='screen-youtube-18', DEBBIE_OFFER='debbie-digital-15-courses', GOOGLE_WORKSPACE='google-ads-digital-clef', X_WORKSPACE='x-ads-digital-clef', DIGITAL_CLEF_WORKSPACE='digital-clef', OPENAI_WORKSPACE='openai-ads-digital-clef', VOICE_WORKSPACE='voice-for-nigeria', PROMO_WORKSPACE='december-promo', NORMAL_WORKSPACE='digital-training-normal';
-const ADS_WORKSPACES={[GOOGLE_WORKSPACE]:{label:'Google Ads · Digital Clef',src:'google-ads',key:'google_ads_traffic',node:'googleAdsTraffic'},[X_WORKSPACE]:{label:'X Ads · Digital Clef',src:'x-ads',key:'x_ads_traffic',node:'xAdsTraffic'},[DIGITAL_CLEF_WORKSPACE]:{label:'Digital Clef',src:'digital-clef',key:'digital_clef_traffic',node:'digitalClefTraffic'},[OPENAI_WORKSPACE]:{label:'OpenAI Ads · Digital Clef',src:'openai-ads',key:'openai_ads_traffic',node:'openaiAdsTraffic'},[VOICE_WORKSPACE]:{label:'Voice for Nigeria',src:'voice-for-nigeria',key:'voice_for_nigeria_traffic',node:'voiceTraffic',note:'Traffic on voicefornigeria.com only. Checkout clicks are Selar button clicks; Selar payments are not in these Paystack totals. Counting starts when the tracking snippet goes live.'},[PROMO_WORKSPACE]:{label:'December Promo',src:'december-promo',key:'december_promo_workspace_traffic',node:'decemberPromoWsTraffic',note:'December Promo pages (14+ courses + Screen) combined. Views/orders include history already tracked; Active now starts when the heartbeat snippet goes live on the promo pages.'},[NORMAL_WORKSPACE]:{label:'Normal Digital Training',src:'digital-training',key:'digital_training_traffic',node:'normalTraffic',note:'Direct visits to digital-training.pages.dev homepage with no ad/promo source. Ad, promo, Digital Clef and Voice visits are counted in their own workspaces, not here. Counting starts when the tracking snippet goes live.'}};
+const ADS_WORKSPACES={[GOOGLE_WORKSPACE]:{label:'Google Ads · Digital Clef',src:'google-ads',key:'google_ads_traffic',node:'googleAdsTraffic'},[X_WORKSPACE]:{label:'X Ads · Digital Clef',src:'x-ads',key:'x_ads_traffic',node:'xAdsTraffic'},[DIGITAL_CLEF_WORKSPACE]:{label:'Digital Clef direct',src:'digital-clef',key:'digital_clef_traffic',node:'digitalClefTraffic'},[OPENAI_WORKSPACE]:{label:'OpenAI Ads · Digital Clef',src:'openai-ads',key:'openai_ads_traffic',node:'openaiAdsTraffic'},[VOICE_WORKSPACE]:{label:'Voice for Nigeria',src:'voice-for-nigeria',key:'voice_for_nigeria_traffic',node:'voiceTraffic',note:'Traffic on voicefornigeria.com only. Checkout clicks are Selar button clicks; Selar payments are not in these Paystack totals. Counting starts when the tracking snippet goes live.'},[PROMO_WORKSPACE]:{label:'December Promo',src:'december-promo',key:'december_promo_workspace_traffic',node:'decemberPromoWsTraffic',note:'December Promo pages (14+ courses + Screen) combined. Views/orders include history already tracked; Active now starts when the heartbeat snippet goes live on the promo pages.'},[NORMAL_WORKSPACE]:{label:'Normal Digital Training',src:'digital-training',key:'digital_training_traffic',node:'normalTraffic',note:'Direct visits to digital-training.pages.dev homepage with no ad/promo source. Ad, promo, Digital Clef and Voice visits are counted in their own workspaces, not here. Counting starts when the tracking snippet goes live.'}};
 let workspace='';
 function workspaceName(slug){
   if(slug===MAIN_OFFER)return 'AI Guide & SkillSpark';
@@ -152,13 +152,13 @@ function overviewTrafficTiles(t,rows){
   const original=count(t?.views);
   const read=source=>count(Array.isArray(rows)?rows.find(row=>row?.source===source)?.views:null);
   const main=read('promo-skillspark'),screen=read('promo-screen');
-  const total=[original,main,screen].every(v=>v!==null)?original+main+screen:null;
+  const src=k=>count(data&&data[k]?data[k].views:null);const clef=src('digital_clef_traffic'),google=src('google_ads_traffic'),xads=src('x_ads_traffic'),openai=src('openai_ads_traffic'),voice=src('voice_for_nigeria_traffic');const parts=[original,main,screen,clef,google,xads,openai,voice];const total=parts.every(v=>v!==null)?parts.reduce((a,b)=>a+b,0):null;
   const fmt=v=>v===null?'—':v.toLocaleString('en-NG');
   return [
     {l:'Total page views',v:fmt(total)},
     {l:'Original site views',v:fmt(original)},
     {l:'December Promo · 14+ views',v:fmt(main)},
-    {l:'December Promo · Screen views',v:fmt(screen)}
+    {l:'December Promo · Screen views',v:fmt(screen)},{l:'Digital Clef direct views',v:fmt(clef)},{l:'Google Ads · Digital Clef views',v:fmt(google)},{l:'X Ads · Digital Clef views',v:fmt(xads)},{l:'OpenAI Ads · Digital Clef views',v:fmt(openai)},{l:'Voice for Nigeria views',v:fmt(voice)}
   ];
 }
 function renderOverview(){
@@ -490,6 +490,7 @@ function reminderLabel(o){
   if(o.reminder_status==='sent'&&o.reminder_on_retry)return 'Email sent on another attempt';
   return labels[o.reminder_status]||'—';
 }
+function orderSourceOffer(o){const amt=naira(o.amount_kobo),src=o.traffic_source||o.promo_source||'';if(src==='digital-clef'||(o.product_slug===MAIN_OFFER&&o.amount_kobo===350000))return 'Digital Clef direct · '+amt+' offer';if(src==='december-promo')return 'Digital Training / December Promo · '+amt+' offer';const labels={'google-ads':'Google Ads · Digital Clef','x-ads':'X Ads · Digital Clef','openai-ads':'OpenAI Ads · Digital Clef','digital-training':'Normal Digital Training','voice-for-nigeria':'Voice for Nigeria'};return (labels[src]||o.name)+' · '+amt+' offer'}
 function renderOrders(result){
   const orders=result.orders||[];
   const pages=Math.max(1,Math.ceil(result.total/result.limit));
@@ -503,7 +504,7 @@ function renderOrders(result){
   for(const o of orders){
     const row=make('button',undefined,'activity-row');row.type='button';
     const disp=o.display_status||o.status;const icon=make('span',disp==='paid'?'✓':disp==='pending'?'◷':'!', 'activity-icon '+disp);icon.setAttribute('aria-hidden','true');
-    const main=make('span',undefined,'activity-main');main.append(make('b',o.name),make('span',o.buyer_email,'activity-customer'),make('small',(o.status==='paid'?'Paid ':'Started ')+lagosTime(o.status==='paid'?(o.paid_at||o.created_at):o.created_at)));
+    const main=make('span',undefined,'activity-main');main.append(make('b',orderSourceOffer(o)),make('span',o.buyer_email,'activity-customer'),make('small',(o.status==='paid'?'Paid ':'Started ')+lagosTime(o.status==='paid'?(o.paid_at||o.created_at):o.created_at)));
     if(o.reminder_status&&o.reminder_status!=='none'){
       const at=o.reminder_sent_at||o.reminder_attempt_at;
       main.append(make('small',reminderLabel(o)+(at?' · '+lagosTime(at):''),'reminder-tag '+o.reminder_status));
@@ -577,13 +578,13 @@ function refreshOrders(quiet=false){
   if(quiet&&ordersInFlight)return;
   ordersInFlight=true;
   const request=++activityRequest;
-  if(workspace&&!data.products.some(p=>p.slug===workspace)){
+  if(false){
     $('orderRows').replaceChildren(make('div',ADS_WORKSPACES[workspace]?ADS_WORKSPACES[workspace].label+' orders are counted in Overview. Select All products to see individual orders.':'This product has not been set up yet.','empty'));
     $('orderResults').textContent='';$('orderPage').textContent='';$('ordersUpdated').textContent='';$('previousOrders').disabled=true;$('nextOrders').disabled=true;
     ordersInFlight=false;return;
   }
-  const params=new URLSearchParams({range:activityRange,status:activityStatus,reminder:$('reminderFilter').value,page:String(activityPage),product:workspace||$('productFilter').value,q:$('orderSearch').value.trim()});
-  if(activityRange==='custom'&&activityDates){params.set('from',activityDates.from);params.set('to',activityDates.to)}
+  const params=new URLSearchParams({range:activityRange,status:activityStatus,reminder:$('reminderFilter').value,page:String(activityPage),product:(ADS_WORKSPACES[workspace]?'':workspace)||$('productFilter').value,q:$('orderSearch').value.trim()});
+  if(activityRange==='custom'&&activityDates){params.set('from',activityDates.from);params.set('to',activityDates.to)}if(ADS_WORKSPACES[workspace])params.set('source',ADS_WORKSPACES[workspace].src);params.set('product','');
   if(!quiet){$('orderResults').textContent='Loading…';$('ordersUpdated').textContent='';$('previousOrders').disabled=true;$('nextOrders').disabled=true;}
   refreshApi('/api/admin/orders?'+params.toString()).then(result=>{
     if(request!==activityRequest)return;

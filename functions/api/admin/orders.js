@@ -11,7 +11,7 @@ export const onRequestGet=async({request,env})=>{
   if(!['today','yesterday','7d','all','custom'].includes(range)||!['all','paid','pending','failed','refunded'].includes(status))return response({error:'invalid_filter'},400);
   const custom=range==='custom'?customAdminDates(p):null;
   if(range==='custom'&&!custom)return response({error:'invalid_filter'},400);
-  const product=(p.get('product')||'').trim(),search=(p.get('q')||'').trim().slice(0,254);
+  const product=(p.get('product')||'').trim(),source=(p.get('source')||'').trim(),search=(p.get('q')||'').trim().slice(0,254);
   if(product&&!/^[a-z0-9-]{3,80}$/.test(product))return response({error:'invalid_product'},400);
   const isSummary=p.get('summary')==='1';
   if(isSummary&&(!product||search||status!=='all'||reminder!=='all'))return response({error:'invalid_filter'},400);
@@ -33,6 +33,10 @@ export const onRequestGet=async({request,env})=>{
   else if(status==='failed')conditions.push("(o.status='failed' OR (o.status='pending' AND pc.provider_status='failed'))");
   else if(status!=='all'){conditions.push('o.status=?');args.push(status)}
   if(product){conditions.push('p.slug=?');args.push(product)}
+if(source&&!['digital-clef','december-promo','google-ads','x-ads','openai-ads','digital-training','voice-for-nigeria'].includes(source))return response({error:'invalid_filter'},400);
+if(source==='december-promo')conditions.push("pos.source IN ('promo-skillspark','promo-screen')");
+else if(source==='digital-clef')conditions.push("(os.source='digital-clef' OR (os.source IS NULL AND p.slug='ai-digital-marketing-guide' AND o.amount_kobo=350000))");
+else if(source){conditions.push('os.source=?');args.push(source)}
   if(product==='debbie-digital-15-courses')conditions.push("o.provider='paystack'");
   if(search){conditions.push("(instr(lower(o.buyer_email),lower(?))>0 OR instr(lower(o.reference),lower(?))>0 OR instr(lower(p.name),lower(?))>0)");args.push(search,search,search)}
   // One row per buyer checkout: once the same buyer has a verified paid order for
@@ -83,7 +87,7 @@ export const onRequestGet=async({request,env})=>{
         AND x.created_at BETWEEN datetime(o.created_at,'-24 hours') AND datetime(o.created_at,'+24 hours')
         AND mail.delivered_at BETWEEN datetime(o.created_at,'-24 hours') AND datetime(o.created_at,'+24 hours')
         ORDER BY mail.delivered_at DESC,mail.id DESC LIMIT 1)
-    LEFT JOIN payment_provider_checks pc ON pc.reference=o.reference`;
+    LEFT JOIN payment_provider_checks pc ON pc.reference=o.reference LEFT JOIN order_sources os ON os.reference=o.reference LEFT JOIN promo_order_sources pos ON pos.reference=o.reference`;
   try{
     if(isSummary){
       const found=await env.DB.prepare("SELECT status FROM products WHERE slug=?").bind(product).first();
@@ -114,7 +118,7 @@ export const onRequestGet=async({request,env})=>{
     const countQuery=env.DB.prepare("SELECT COUNT(*) AS total,COALESCE(SUM(CASE WHEN o.status='paid' THEN o.amount_kobo ELSE 0 END),0) AS revenue_kobo"+join+where);
     const [count,rows]=await Promise.all([
       (args.length?countQuery.bind(...args):countQuery).first(),
-      env.DB.prepare(`SELECT o.reference,o.buyer_email,o.amount_kobo,o.status,CASE WHEN o.status='pending' AND pc.provider_status='failed' THEN 'failed' ELSE o.status END AS display_status,o.created_at,o.paid_at,o.provider_transaction_id,p.name,p.slug,pc.provider_status,pc.checked_at AS provider_checked_at,(${reminderState}) AS reminder_status,COALESCE(related.created_at,e.created_at) AS reminder_attempt_at,CASE WHEN e.status='sent' THEN e.delivered_at ELSE related.delivered_at END AS reminder_sent_at,(related.id IS NOT NULL) AS reminder_on_retry`+join+where+` ORDER BY (${activity}) DESC,o.reference DESC LIMIT ? OFFSET ?`).bind(...args,limit,(page-1)*limit).all()
+      env.DB.prepare(`SELECT o.reference,o.buyer_email,o.amount_kobo,o.status,CASE WHEN o.status='pending' AND pc.provider_status='failed' THEN 'failed' ELSE o.status END AS display_status,o.created_at,o.paid_at,o.provider_transaction_id,p.name,p.slug,pc.provider_status,pc.checked_at AS provider_checked_at,(${reminderState}) AS reminder_status,COALESCE(related.created_at,e.created_at) AS reminder_attempt_at,CASE WHEN e.status='sent' THEN e.delivered_at ELSE related.delivered_at END AS reminder_sent_at,(related.id IS NOT NULL) AS reminder_on_retry,os.source AS traffic_source,CASE WHEN pos.source IS NOT NULL THEN 'december-promo' END AS promo_source,p.slug AS product_slug`+join+where+` ORDER BY (${activity}) DESC,o.reference DESC LIMIT ? OFFSET ?`).bind(...args,limit,(page-1)*limit).all()
     ]);
     return response({orders:rows.results||[],total:Number(count?.total||0),revenue_kobo:Number(count?.revenue_kobo||0),page,limit});
   }catch{return response({error:'orders_unavailable'},503)}
