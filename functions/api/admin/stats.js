@@ -87,7 +87,21 @@ FROM orders o LEFT JOIN payment_provider_checks pc ON pc.reference=o.reference W
       const visitors=traffic?.visitors||0,paid=orders?.paid||0;
       return {source,active_now:presence?.active_now||0,views:traffic?.views||0,visitors,checkout_clicks:traffic?.checkout_clicks||0,started:orders?.started||0,paid,revenue_kobo:orders?.revenue_kobo||0,conversion_rate:visitors?Math.round(paid/visitors*10000)/100:0};
     }catch{return null}};
-    const [googleAdsTraffic,xAdsTraffic,digitalClefTraffic,openaiAdsTraffic]=await Promise.all([adsTraffic('google-ads'),adsTraffic('x-ads'),adsTraffic('digital-clef'),adsTraffic('openai-ads')]);
+    // December Promo workspace aggregates the two existing promo offers
+    // (14+ courses + Screen) from their existing tables, so historical
+    // views/orders are preserved and nothing is double-counted with the
+    // order_sources workspaces. Active now comes from the heartbeat
+    // snippet on the promo pages (traffic_presence, source december-promo).
+    const decemberPromoWorkspace=async()=>{try{
+      const [traffic,orders,presence]=await Promise.all([
+        q("SELECT COUNT(CASE WHEN kind='promo_view' THEN 1 END) AS views,COUNT(DISTINCT CASE WHEN kind='promo_view' THEN ip_hash END) AS visitors,COUNT(DISTINCT CASE WHEN kind='promo_checkout_click' THEN COALESCE(ip_hash,'row:'||rowid) END) AS checkout_clicks FROM events WHERE slug IN ('/december-promo/digital-training','/december-promo/screen') AND kind IN ('promo_view','promo_checkout_click') AND bot=0 AND ts>=? AND ts<?").bind(s,e).first(),
+        q("SELECT COUNT(DISTINCT CASE WHEN o.created_at>=? AND o.created_at<? THEN lower(o.buyer_email)||'|'||o.product_id||'|'||o.amount_kobo END) AS started,COUNT(CASE WHEN o.status='paid' AND COALESCE(o.paid_at,o.created_at)>=? AND COALESCE(o.paid_at,o.created_at)<? THEN 1 END) AS paid,COALESCE(SUM(CASE WHEN o.status='paid' AND COALESCE(o.paid_at,o.created_at)>=? AND COALESCE(o.paid_at,o.created_at)<? THEN o.amount_kobo ELSE 0 END),0) AS revenue_kobo FROM promo_order_sources p JOIN orders o ON o.reference=p.reference WHERE lower(o.buyer_email) NOT LIKE '%@example.com' AND p.source IN ('promo-skillspark','promo-screen')").bind(s,e,s,e,s,e).first(),
+        q("SELECT COUNT(DISTINCT visitor_hash) AS active_now FROM traffic_presence WHERE source='december-promo' AND last_seen>datetime('now','-60 seconds')").bind().first().catch(()=>null)
+      ]);
+      const visitors=traffic?.visitors||0,paid=orders?.paid||0;
+      return {source:'december-promo',active_now:presence?.active_now||0,views:traffic?.views||0,visitors,checkout_clicks:traffic?.checkout_clicks||0,started:orders?.started||0,paid,revenue_kobo:orders?.revenue_kobo||0,conversion_rate:visitors?Math.round(paid/visitors*10000)/100:0};
+    }catch{return null}};
+    const [googleAdsTraffic,xAdsTraffic,digitalClefTraffic,openaiAdsTraffic,voiceTraffic,normalTraffic,decemberPromoWs]=await Promise.all([adsTraffic('google-ads'),adsTraffic('x-ads'),adsTraffic('digital-clef'),adsTraffic('openai-ads'),adsTraffic('voice-for-nigeria'),adsTraffic('digital-training'),decemberPromoWorkspace()]);
     const paymentStatuses=await q(`SELECT status,COUNT(*) AS n FROM (
       SELECT lower(o.buyer_email)||'|'||o.product_id||'|'||o.amount_kobo AS k,
         CASE WHEN pc.provider_status='failed' THEN 'failed' ELSE COALESCE(pc.provider_status,'unchecked') END AS status,
@@ -113,7 +127,7 @@ FROM orders o LEFT JOIN payment_provider_checks pc ON pc.reference=o.reference W
       .map(d=>({d,visitors:dailyVis[d]?.visitors||0,views:dailyVis[d]?.views||0,
         started:dailyOrd[d]?.started||0,paid:dailyPaid[d]?.paid||0,revenue_kobo:dailyPaid[d]?.revenue_kobo||0}));
     return response({
-      guide_country_traffic:countries,clef_direct_checkout:clefCheckout,december_promo_traffic:promoTraffic,google_ads_traffic:googleAdsTraffic,x_ads_traffic:xAdsTraffic,digital_clef_traffic:digitalClefTraffic,openai_ads_traffic:openaiAdsTraffic,
+      guide_country_traffic:countries,clef_direct_checkout:clefCheckout,december_promo_traffic:promoTraffic,google_ads_traffic:googleAdsTraffic,x_ads_traffic:xAdsTraffic,digital_clef_traffic:digitalClefTraffic,openai_ads_traffic:openaiAdsTraffic,voice_for_nigeria_traffic:voiceTraffic,digital_training_traffic:normalTraffic,december_promo_workspace_traffic:decemberPromoWs,
       range,...(custom?{from:custom.from,to:custom.to}:{}),recovery,pending_payment_statuses:paymentStatuses,
       totals:{
         visitors:ev?.visitors||0,views:ev?.views||0,online:online?.a||0,
