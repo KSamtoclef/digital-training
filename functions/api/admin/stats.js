@@ -87,7 +87,7 @@ FROM orders o LEFT JOIN payment_provider_checks pc ON pc.reference=o.reference W
       const visitors=traffic?.visitors||0,paid=orders?.paid||0;
       return {source,active_now:presence?.active_now||0,views:traffic?.views||0,visitors,checkout_clicks:traffic?.checkout_clicks||0,started:orders?.started||0,paid,revenue_kobo:orders?.revenue_kobo||0,conversion_rate:visitors?Math.round(paid/visitors*10000)/100:0};
     }catch{return null}};
-    const [googleAdsTraffic,xAdsTraffic]=await Promise.all([adsTraffic('google-ads'),adsTraffic('x-ads')]);
+    const [googleAdsTraffic,xAdsTraffic,digitalClefTraffic,openaiAdsTraffic]=await Promise.all([adsTraffic('google-ads'),adsTraffic('x-ads'),adsTraffic('digital-clef'),adsTraffic('openai-ads')]);
     const paymentStatuses=await q(`SELECT status,COUNT(*) AS n FROM (
       SELECT lower(o.buyer_email)||'|'||o.product_id||'|'||o.amount_kobo AS k,
         CASE WHEN pc.provider_status='failed' THEN 'failed' ELSE COALESCE(pc.provider_status,'unchecked') END AS status,
@@ -113,7 +113,7 @@ FROM orders o LEFT JOIN payment_provider_checks pc ON pc.reference=o.reference W
       .map(d=>({d,visitors:dailyVis[d]?.visitors||0,views:dailyVis[d]?.views||0,
         started:dailyOrd[d]?.started||0,paid:dailyPaid[d]?.paid||0,revenue_kobo:dailyPaid[d]?.revenue_kobo||0}));
     return response({
-      guide_country_traffic:countries,clef_direct_checkout:clefCheckout,december_promo_traffic:promoTraffic,google_ads_traffic:googleAdsTraffic,x_ads_traffic:xAdsTraffic,
+      guide_country_traffic:countries,clef_direct_checkout:clefCheckout,december_promo_traffic:promoTraffic,google_ads_traffic:googleAdsTraffic,x_ads_traffic:xAdsTraffic,digital_clef_traffic:digitalClefTraffic,openai_ads_traffic:openaiAdsTraffic,
       range,...(custom?{from:custom.from,to:custom.to}:{}),recovery,pending_payment_statuses:paymentStatuses,
       totals:{
         visitors:ev?.visitors||0,views:ev?.views||0,online:online?.a||0,
