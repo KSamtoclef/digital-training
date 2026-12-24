@@ -1310,4 +1310,35 @@ if(page==='payment')verifyPayment();
 if(page==='learning')populateLearning();
 if(page==='home'){updateResumeButtons();const ref=new URLSearchParams(location.hash.slice(1)).get('resume');if(ref){history.replaceState(null,'',location.pathname+location.search);openResume(ref)}}
 </script>
+<!-- Voice for Nigeria admin workspace tracking. Insert before </body>. Counts view/Active now/checkout (Selar) clicks for voicefornigeria.com only; ad/promo-src visits are counted in their own workspaces. -->
+<script>
+(function(){
+  try{
+    if(location.hostname!=='voicefornigeria.com')return;
+    var src=new URLSearchParams(location.search).get('src');
+    if(['google-ads','x-ads','openai-ads','digital-clef','december-promo','voice-for-nigeria','digital-training'].includes(src)&&src!=='voice-for-nigeria')return;
+    var SOURCE='voice-for-nigeria';
+    var KEY='clef_'+SOURCE.replace(/-/g,'_')+'_visitor_id',id=null;
+    try{id=localStorage.getItem(KEY)}catch(e){}
+    if(!id||!/^[0-9a-f-]{36}$/i.test(id)){
+      id=(crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,function(c){var r=Math.random()*16|0;return(c=='x'?r:(r&3|8)).toString(16)}));
+      try{localStorage.setItem(KEY,id)}catch(e){}
+    }
+    var ENDPOINT='https://digital-training.pages.dev/api/clef-track';
+    function send(event){
+      var body=SOURCE+':'+event+':'+id;
+      try{if(navigator.sendBeacon&&navigator.sendBeacon(ENDPOINT,new Blob([body],{type:'text/plain'})))return;}catch(e){}
+      try{fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain'},body:body,keepalive:true,mode:'cors'}).catch(function(){})}catch(e){}
+    }
+    send('view');
+    send('heartbeat');
+    setInterval(function(){if(document.visibilityState==='visible')send('heartbeat')},20000);
+    document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')send('heartbeat')});
+    document.querySelectorAll('a[href*="selar.com"],a[href*="/payment"]').forEach(function(a){
+      try{var u=new URL(a.href);if(u.pathname.indexOf('/payment')===0&&!u.searchParams.get('src')){u.searchParams.set('src',SOURCE);a.href=u.toString()}}catch(e){}
+      a.addEventListener('click',function(){send('checkout')});
+    });
+  }catch(e){}
+})();
+</script>
 </body></html>
