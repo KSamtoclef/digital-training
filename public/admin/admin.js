@@ -12,8 +12,8 @@ async function refreshApi(path){
   try{return await api(path,{signal:controller.signal})}finally{clearTimeout(timer)}
 }
 
-const MAIN_OFFER='ai-digital-marketing-guide', SCREEN_OFFER='screen-youtube-18', DEBBIE_OFFER='debbie-digital-15-courses', GOOGLE_WORKSPACE='google-ads-digital-clef', X_WORKSPACE='x-ads-digital-clef', DIGITAL_CLEF_WORKSPACE='digital-clef', OPENAI_WORKSPACE='openai-ads-digital-clef';
-const ADS_WORKSPACES={[GOOGLE_WORKSPACE]:{label:'Google Ads · Digital Clef',src:'google-ads',key:'google_ads_traffic',node:'googleAdsTraffic'},[X_WORKSPACE]:{label:'X Ads · Digital Clef',src:'x-ads',key:'x_ads_traffic',node:'xAdsTraffic'},[DIGITAL_CLEF_WORKSPACE]:{label:'Digital Clef',src:'digital-clef',key:'digital_clef_traffic',node:'digitalClefTraffic'},[OPENAI_WORKSPACE]:{label:'OpenAI Ads · Digital Clef',src:'openai-ads',key:'openai_ads_traffic',node:'openaiAdsTraffic'}};
+const MAIN_OFFER='ai-digital-marketing-guide', SCREEN_OFFER='screen-youtube-18', DEBBIE_OFFER='debbie-digital-15-courses', GOOGLE_WORKSPACE='google-ads-digital-clef', X_WORKSPACE='x-ads-digital-clef', DIGITAL_CLEF_WORKSPACE='digital-clef', OPENAI_WORKSPACE='openai-ads-digital-clef', VOICE_WORKSPACE='voice-for-nigeria', PROMO_WORKSPACE='december-promo', NORMAL_WORKSPACE='digital-training-normal';
+const ADS_WORKSPACES={[GOOGLE_WORKSPACE]:{label:'Google Ads · Digital Clef',src:'google-ads',key:'google_ads_traffic',node:'googleAdsTraffic'},[X_WORKSPACE]:{label:'X Ads · Digital Clef',src:'x-ads',key:'x_ads_traffic',node:'xAdsTraffic'},[DIGITAL_CLEF_WORKSPACE]:{label:'Digital Clef',src:'digital-clef',key:'digital_clef_traffic',node:'digitalClefTraffic'},[OPENAI_WORKSPACE]:{label:'OpenAI Ads · Digital Clef',src:'openai-ads',key:'openai_ads_traffic',node:'openaiAdsTraffic'},[VOICE_WORKSPACE]:{label:'Voice for Nigeria',src:'voice-for-nigeria',key:'voice_for_nigeria_traffic',node:'voiceTraffic',note:'Traffic on voicefornigeria.com only. Checkout clicks are Selar button clicks; Selar payments are not in these Paystack totals. Counting starts when the tracking snippet goes live.'},[PROMO_WORKSPACE]:{label:'December Promo',src:'december-promo',key:'december_promo_workspace_traffic',node:'decemberPromoWsTraffic',note:'December Promo pages (14+ courses + Screen) combined. Views/orders include history already tracked; Active now starts when the heartbeat snippet goes live on the promo pages.'},[NORMAL_WORKSPACE]:{label:'Normal Digital Training',src:'digital-training',key:'digital_training_traffic',node:'normalTraffic',note:'Direct visits to digital-training.pages.dev homepage with no ad/promo source. Ad, promo, Digital Clef and Voice visits are counted in their own workspaces, not here. Counting starts when the tracking snippet goes live.'}};
 let workspace='';
 function workspaceName(slug){
   if(slug===MAIN_OFFER)return 'AI Guide & SkillSpark';
@@ -24,7 +24,7 @@ function workspaceName(slug){
 }
 function syncWorkspace(){
   const pick=$('workspaceFilter');
-  const slugs=[MAIN_OFFER,SCREEN_OFFER,DEBBIE_OFFER,GOOGLE_WORKSPACE,X_WORKSPACE,DIGITAL_CLEF_WORKSPACE,OPENAI_WORKSPACE,...data.products.map(p=>p.slug).filter(x=>![MAIN_OFFER,SCREEN_OFFER,DEBBIE_OFFER,GOOGLE_WORKSPACE,X_WORKSPACE,DIGITAL_CLEF_WORKSPACE,OPENAI_WORKSPACE].includes(x))];
+  const slugs=[MAIN_OFFER,SCREEN_OFFER,DEBBIE_OFFER,GOOGLE_WORKSPACE,X_WORKSPACE,DIGITAL_CLEF_WORKSPACE,OPENAI_WORKSPACE,VOICE_WORKSPACE,PROMO_WORKSPACE,NORMAL_WORKSPACE,...data.products.map(p=>p.slug).filter(x=>![MAIN_OFFER,SCREEN_OFFER,DEBBIE_OFFER,GOOGLE_WORKSPACE,X_WORKSPACE,DIGITAL_CLEF_WORKSPACE,OPENAI_WORKSPACE,VOICE_WORKSPACE,PROMO_WORKSPACE,NORMAL_WORKSPACE].includes(x))];
   if(workspace&&!slugs.includes(workspace))workspace='';
   const options=[['','All products'],...slugs.map(slug=>[slug,workspaceName(slug)])].map(([value,label])=>{const option=make('option',label);option.value=value;return option});
   pick.replaceChildren(...options);pick.value=workspace;
@@ -33,7 +33,7 @@ function syncWorkspace(){
   const refunds=data.view==='refunds';
   pick.disabled=refunds;
   if(refunds)pick.value='';
-  $('workspaceHint').textContent=refunds?'Refunds and disputes are account-wide.':ADS_WORKSPACES[workspace]?ADS_WORKSPACES[workspace].label+' traffic to Digital Clef (?src='+ADS_WORKSPACES[workspace].src+').':scoped?'Orders and product details for '+label+'.':'';
+  $('workspaceHint').textContent=refunds?'Refunds and disputes are account-wide.':ADS_WORKSPACES[workspace]?(ADS_WORKSPACES[workspace].note||ADS_WORKSPACES[workspace].label+' traffic to Digital Clef (?src='+ADS_WORKSPACES[workspace].src+').'):scoped?'Orders and product details for '+label+'.':'';
   $('workspaceAll').classList.toggle('hide',scoped);
   $('workspaceOnline').classList.toggle('hide',scoped&&!ADS_WORKSPACES[workspace]);
   $('workspaceOnline').title=ADS_WORKSPACES[workspace]?ADS_WORKSPACES[workspace].label+' visitors active now (real devices seen in the last 60 seconds, duplicates removed)':'Visitors active in the last 15 minutes';
@@ -259,7 +259,7 @@ function loadStats(range,refresh,quiet=false){
           {l:'Unique orders started',v:String(ga.started||0)},
           {l:'Conversion',v:String(ga.conversion_rate||0)+'%'}
         ]);
-        $('workspaceTrafficNote').textContent='Traffic from digital-clef-git.pages.dev/?src='+ads.src+' only. Active now = real devices seen in the last 60 seconds, duplicates removed. Visitors are approximate. Checkout clicks/orders count each person once.';
+        $('workspaceTrafficNote').textContent=(ads.note||'Traffic from digital-clef-git.pages.dev/?src='+ads.src+' only.')+' Active now = real devices seen in the last 60 seconds, duplicates removed. Visitors are approximate. Checkout clicks/orders count each person once.';
         $('workspaceSummaryNote').textContent='Paid orders are verified payments. Revenue uses payment date.';
       }).catch(err=>{
         if(request!==statsRequest)return;
@@ -275,7 +275,7 @@ function loadStats(range,refresh,quiet=false){
       if(request!==statsRequest)return;
       $('statsUpdated').textContent=refreshTime();
       if(!d.available){$('workspaceSummaryNote').textContent='This product has not been set up yet.';return}
-      renderGoogleAds(d.google_ads_traffic);renderXAds(d.x_ads_traffic);renderAdsTraffic(d.digital_clef_traffic,'digitalClefTraffic');renderAdsTraffic(d.openai_ads_traffic,'openaiAdsTraffic');
+      for(const w of Object.values(ADS_WORKSPACES))renderAdsTraffic(d[w.key],w.node);
   const t=d.totals||{};
       paintTiles([{l:workspace===DEBBIE_OFFER?'Paystack · bundle revenue':'Paystack revenue',v:d.totals?naira(t.revenue_kobo):'—',hl:true},...[
         ['Order records','orders'],['Paid','paid'],['Pending','pending'],['Failed','failed'],['Refunded','refunded']
@@ -340,7 +340,7 @@ function renderGuideCountries(rows){
   }));
 }
 function renderStats(d){
-  renderGoogleAds(d.google_ads_traffic);renderXAds(d.x_ads_traffic);renderAdsTraffic(d.digital_clef_traffic,'digitalClefTraffic');renderAdsTraffic(d.openai_ads_traffic,'openaiAdsTraffic');
+  for(const w of Object.values(ADS_WORKSPACES))renderAdsTraffic(d[w.key],w.node);
   renderGuideCountries(d.guide_country_traffic);
   const promo=$('decemberPromoRows');
   if(promo){
