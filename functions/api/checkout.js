@@ -1,5 +1,5 @@
 import {DEBBIE_SLUG,DEBBIE_KOBO,isDebbieLibrary,debbieReady} from '../../lib/debbie.js';
-import { response,emailAddress,sameOrigin,ready,paystack,randomToken,deliveryUrlFor,mentorshipTarget,effectiveCoursePrice,COURSE_OFFER_END,GUIDE_OFFER_END,DECEMBER_VIDEO_SLUG,isDecemberVideoResource,CLEF_DIRECT_PAYMENT_KOBO,isScreenLibrary } from '../../lib/academy.js';
+import { response,emailAddress,sameOrigin,ready,paystack,randomToken,deliveryUrlFor,mentorshipTarget,effectiveCoursePrice,COURSE_OFFER_END,GUIDE_OFFER_END,DECEMBER_VIDEO_SLUG,isDecemberVideoResource,CLEF_DIRECT_PAYMENT_KOBO,SKILLSPARK_PAYMENT_KOBO,isScreenLibrary } from '../../lib/academy.js';
 
 export const CREATOR_COMMERCE_SLUG='creator-commerce-studio';
 export const CREATOR_COMMERCE_KOBO=150000;
@@ -55,7 +55,7 @@ export const onRequestPost = async ({ request, env }) => {
   if(debbie&&!(await debbieReady(env)))return response({error:'delivery_not_ready'},503);
   const skillSpark=body?.checkout_context==='clef-skillspark';
   const clefDirect=skillSpark||body?.checkout_context==='clef-free-guide';
-  if(clefDirect && (new URL(request.url).origin!=='https://digital-training.pages.dev'||request.headers.get('origin')!=='https://digital-training.pages.dev'||slug!=='ai-digital-marketing-guide'||body.expected_amount_kobo!==CLEF_DIRECT_PAYMENT_KOBO))return response({error:'invalid_offer'},400);
+  if(clefDirect && (new URL(request.url).origin!=='https://digital-training.pages.dev'||request.headers.get('origin')!=='https://digital-training.pages.dev'||slug!=='ai-digital-marketing-guide'||body.expected_amount_kobo!==(skillSpark?SKILLSPARK_PAYMENT_KOBO:CLEF_DIRECT_PAYMENT_KOBO)))return response({error:'invalid_offer'},400);
   const promoSource=body.promo_source==='promo-screen'&&screen?'promo-screen':
     body.promo_source==='promo-skillspark'&&skillSpark?'promo-skillspark':null;
   const trafficSource=['google-ads','x-ads','digital-clef','openai-ads'].includes(body.traffic_source)&&skillSpark?body.traffic_source:null;
@@ -101,7 +101,7 @@ export const onRequestPost = async ({ request, env }) => {
   const pricingNow=Date.now();
   if(clefDirect&&!skillSpark&&pricingNow>=GUIDE_OFFER_END)return response({error:'offer_ended',message:'The December offer has ended.'},409);
   if(clefDirect&&(item.type!=='ebook'||item.currency!=='NGN'))return response({error:'product_unavailable'},404);
-  let amountKobo=clefDirect?CLEF_DIRECT_PAYMENT_KOBO:effectiveCoursePrice(item,pricingNow);
+  let amountKobo=skillSpark?SKILLSPARK_PAYMENT_KOBO:clefDirect?CLEF_DIRECT_PAYMENT_KOBO:effectiveCoursePrice(item,pricingNow);
   if(!creator&&!screen&&!debbie&&item.slug!==DECEMBER_VIDEO_SLUG&&item.slug!=='ai-digital-marketing-guide'&&item.slug!=='youtube-automation'&&item.slug!=='youtube-automation-mentorship')try{
     const sr=await env.DB.prepare("SELECT key,value FROM site_settings WHERE key IN ('bf_start','bf_end','bf_price_kobo')").all();
     const s2={};for(const r of (sr.results||[]))s2[r.key]=String(r.value||'').trim();
