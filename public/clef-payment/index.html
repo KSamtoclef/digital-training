@@ -36,10 +36,10 @@ button:hover{background:#7a1b14}button:disabled{opacity:.7;cursor:wait}.status{c
 <a class="back" href="/">← Course page</a>
 <div class="brand"><span class="brand-mark" aria-hidden="true">CD</span><span><b>Clef Digital Training</b><small>CAC registered · BN 10073935</small></span></div>
 <h1 id="offer-name">Get the AI Digital Marketing Guide</h1>
-<p class="order"><strong class="price">₦2,000</strong> · One payment</p>
+<p class="order"><strong class="price" data-price>₦2,000</strong> · One payment</p>
 <div class="summary" aria-label="Order summary">
-<div class="row"><span id="summary-item">AI Digital Marketing Guide</span><span>₦2,000</span></div>
-<div class="row total"><span>Total to pay today</span><span>₦2,000</span></div>
+<div class="row"><span id="summary-item">AI Digital Marketing Guide</span><span data-price>₦2,000</span></div>
+<div class="row total"><span>Total to pay today</span><span data-price>₦2,000</span></div>
 </div>
 <form id="checkout" method="post" aria-labelledby="offer-name">
 <div class="names">
@@ -69,7 +69,7 @@ button:hover{background:#7a1b14}button:disabled{opacity:.7;cursor:wait}.status{c
 const form=document.querySelector('#checkout'), btn=document.querySelector('#pay'), transfer=document.querySelector('#pay-transfer'), error=document.querySelector('#error');
 let checkoutMeasured=false;
 const skillSpark=new URL(location.href).searchParams.get('offer')==='skillspark';
-if(skillSpark){document.querySelector('#offer-name').textContent='Get all 14 courses + the guide';document.querySelector('#summary-item').textContent='All 14 courses + AI Digital Marketing Guide';window.ClefMetaPurchase?.show('skillspark');}
+const amountKobo=skillSpark?250000:200000;if(skillSpark){document.querySelectorAll('[data-price]').forEach(el=>el.textContent='₦2,500');document.querySelector('#offer-name').textContent='Get all 14 courses + the guide';document.querySelector('#summary-item').textContent='All 14 courses + AI Digital Marketing Guide';window.ClefMetaPurchase?.show('skillspark');}
 const srcParam=new URL(location.href).searchParams.get('src');const promo=skillSpark&&srcParam==='december-promo';const trafficSource=skillSpark&&['google-ads','x-ads','digital-clef','openai-ads'].includes(srcParam)?srcParam:undefined;
 const reminderChoice=document.querySelector('#checkout-reminder-choice');
 reminderChoice.addEventListener('click',()=>{
@@ -112,15 +112,15 @@ form.addEventListener('submit',async(e)=>{
     const email=form.elements.email.value.trim();
     if(!checkoutMeasured&&typeof window.oaiq==='function'){
       checkoutMeasured=true;
-      try{window.oaiq('measure','checkout_started',{type:'contents',amount:200000,currency:'NGN',contents:[{id:'ai-digital-marketing-guide',name:'AI Digital Marketing Guide',quantity:1,amount:200000,currency:'NGN'}]});}catch{}
+      try{window.oaiq('measure','checkout_started',{type:'contents',amount:amountKobo,currency:'NGN',contents:[{id:'ai-digital-marketing-guide',name:'AI Digital Marketing Guide',quantity:1,amount:amountKobo,currency:'NGN'}]});}catch{}
     }
     const controller=new AbortController();
     timer=setTimeout(()=>controller.abort(),25000);
-    const r=await fetch('/api/checkout',{method:'POST',signal:controller.signal,headers:{'content-type':'application/json'},body:JSON.stringify({slug:'ai-digital-marketing-guide',email,first_name:form.elements.first_name.value.trim(),last_name:form.elements.last_name.value.trim(),phone:form.elements.phone.value.trim(),details_version:1,expected_amount_kobo:200000,checkout_context:skillSpark?'clef-skillspark':'clef-free-guide',recovery_policy:skillSpark?'clef-single':'v3',reminder_opt_in:promo&&!reminderChoice.hidden&&reminderChoice.getAttribute('aria-pressed')==='true',reminder_contact:'button_v1',clef_meta_original_opt_in:window.ClefMetaPurchase?.checkoutSignal('skillspark'),promo_source:promo?'promo-skillspark':undefined,traffic_source:trafficSource,payment_method:bankTransfer?'bank_transfer':undefined})});
+    const r=await fetch('/api/checkout',{method:'POST',signal:controller.signal,headers:{'content-type':'application/json'},body:JSON.stringify({slug:'ai-digital-marketing-guide',email,first_name:form.elements.first_name.value.trim(),last_name:form.elements.last_name.value.trim(),phone:form.elements.phone.value.trim(),details_version:1,expected_amount_kobo:amountKobo,checkout_context:skillSpark?'clef-skillspark':'clef-free-guide',recovery_policy:skillSpark?'clef-single':'v3',reminder_opt_in:promo&&!reminderChoice.hidden&&reminderChoice.getAttribute('aria-pressed')==='true',reminder_contact:'button_v1',clef_meta_original_opt_in:window.ClefMetaPurchase?.checkoutSignal('skillspark'),promo_source:promo?'promo-skillspark':undefined,traffic_source:trafficSource,payment_method:bankTransfer?'bank_transfer':undefined})});
     failure='invalid_response';
     const d=await r.json();
     if(!r.ok){failure=d.error||failure;throw Error(d.message||'Could not open Paystack. If you were charged, check your receipt before trying again.');}
-    if(d.amount_kobo!==200000)throw Error('The payment amount could not be verified.');
+    if(d.amount_kobo!==amountKobo)throw Error('The payment amount could not be verified.');
     if(!/^https:\/\/checkout\.paystack\.com\/[A-Za-z0-9_/?&=%-]+$/.test(d.checkout_url||'')){failure='invalid_checkout_url';throw Error('The secure payment page could not open.');}
     if(skillSpark)try{window.ClefMetaPurchase?.remember('skillspark',d.reference)}catch{}
     track('checkout_redirect',{elapsed_ms:Math.round(performance.now()-started)});go=true;location.assign(d.checkout_url);
