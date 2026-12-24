@@ -12,8 +12,8 @@ async function refreshApi(path){
   try{return await api(path,{signal:controller.signal})}finally{clearTimeout(timer)}
 }
 
-const MAIN_OFFER='ai-digital-marketing-guide', SCREEN_OFFER='screen-youtube-18', DEBBIE_OFFER='debbie-digital-15-courses', GOOGLE_WORKSPACE='google-ads-digital-clef', X_WORKSPACE='x-ads-digital-clef';
-const ADS_WORKSPACES={[GOOGLE_WORKSPACE]:{label:'Google Ads · Digital Clef',src:'google-ads',key:'google_ads_traffic',node:'googleAdsTraffic'},[X_WORKSPACE]:{label:'X Ads · Digital Clef',src:'x-ads',key:'x_ads_traffic',node:'xAdsTraffic'}};
+const MAIN_OFFER='ai-digital-marketing-guide', SCREEN_OFFER='screen-youtube-18', DEBBIE_OFFER='debbie-digital-15-courses', GOOGLE_WORKSPACE='google-ads-digital-clef', X_WORKSPACE='x-ads-digital-clef', DIGITAL_CLEF_WORKSPACE='digital-clef', OPENAI_WORKSPACE='openai-ads-digital-clef';
+const ADS_WORKSPACES={[GOOGLE_WORKSPACE]:{label:'Google Ads · Digital Clef',src:'google-ads',key:'google_ads_traffic',node:'googleAdsTraffic'},[X_WORKSPACE]:{label:'X Ads · Digital Clef',src:'x-ads',key:'x_ads_traffic',node:'xAdsTraffic'},[DIGITAL_CLEF_WORKSPACE]:{label:'Digital Clef',src:'digital-clef',key:'digital_clef_traffic',node:'digitalClefTraffic'},[OPENAI_WORKSPACE]:{label:'OpenAI Ads · Digital Clef',src:'openai-ads',key:'openai_ads_traffic',node:'openaiAdsTraffic'}};
 let workspace='';
 function workspaceName(slug){
   if(slug===MAIN_OFFER)return 'AI Guide & SkillSpark';
@@ -275,7 +275,7 @@ function loadStats(range,refresh,quiet=false){
       if(request!==statsRequest)return;
       $('statsUpdated').textContent=refreshTime();
       if(!d.available){$('workspaceSummaryNote').textContent='This product has not been set up yet.';return}
-      renderGoogleAds(d.google_ads_traffic);renderXAds(d.x_ads_traffic);
+      renderGoogleAds(d.google_ads_traffic);renderXAds(d.x_ads_traffic);renderAdsTraffic(d.digital_clef_traffic,'digitalClefTraffic');renderAdsTraffic(d.openai_ads_traffic,'openaiAdsTraffic');
   const t=d.totals||{};
       paintTiles([{l:workspace===DEBBIE_OFFER?'Paystack · bundle revenue':'Paystack revenue',v:d.totals?naira(t.revenue_kobo):'—',hl:true},...[
         ['Order records','orders'],['Paid','paid'],['Pending','pending'],['Failed','failed'],['Refunded','refunded']
@@ -340,7 +340,7 @@ function renderGuideCountries(rows){
   }));
 }
 function renderStats(d){
-  renderGoogleAds(d.google_ads_traffic);renderXAds(d.x_ads_traffic);
+  renderGoogleAds(d.google_ads_traffic);renderXAds(d.x_ads_traffic);renderAdsTraffic(d.digital_clef_traffic,'digitalClefTraffic');renderAdsTraffic(d.openai_ads_traffic,'openaiAdsTraffic');
   renderGuideCountries(d.guide_country_traffic);
   const promo=$('decemberPromoRows');
   if(promo){
