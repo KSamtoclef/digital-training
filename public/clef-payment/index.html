@@ -70,7 +70,7 @@ const form=document.querySelector('#checkout'), btn=document.querySelector('#pay
 let checkoutMeasured=false;
 const skillSpark=new URL(location.href).searchParams.get('offer')==='skillspark';
 const amountKobo=skillSpark?250000:200000;if(skillSpark){document.querySelectorAll('[data-price]').forEach(el=>el.textContent='₦2,500');document.querySelector('#offer-name').textContent='Get all 14 courses + the guide';document.querySelector('#summary-item').textContent='All 14 courses + AI Digital Marketing Guide';window.ClefMetaPurchase?.show('skillspark');}
-const srcParam=new URL(location.href).searchParams.get('src');const promo=skillSpark&&srcParam==='december-promo';const trafficSource=skillSpark&&['google-ads','x-ads','digital-clef','openai-ads'].includes(srcParam)?srcParam:undefined;
+const srcParam=new URL(location.href).searchParams.get('src');const promo=skillSpark&&srcParam==='december-promo';const trafficSource=skillSpark&&['google-ads','x-ads','digital-clef','openai-ads','voice-for-nigeria','digital-training'].includes(srcParam)?srcParam:undefined;
 const reminderChoice=document.querySelector('#checkout-reminder-choice');
 reminderChoice.addEventListener('click',()=>{
  const yes=reminderChoice.getAttribute('aria-pressed')!=='true';
