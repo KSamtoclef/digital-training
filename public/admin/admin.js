@@ -24,7 +24,7 @@ function workspaceName(slug){
 }
 function syncWorkspace(){
   const pick=$('workspaceFilter');
-  const slugs=[MAIN_OFFER,SCREEN_OFFER,DEBBIE_OFFER,GOOGLE_WORKSPACE,X_WORKSPACE,...data.products.map(p=>p.slug).filter(x=>![MAIN_OFFER,SCREEN_OFFER,DEBBIE_OFFER,GOOGLE_WORKSPACE,X_WORKSPACE].includes(x))];
+  const slugs=[MAIN_OFFER,SCREEN_OFFER,DEBBIE_OFFER,GOOGLE_WORKSPACE,X_WORKSPACE,DIGITAL_CLEF_WORKSPACE,OPENAI_WORKSPACE,...data.products.map(p=>p.slug).filter(x=>![MAIN_OFFER,SCREEN_OFFER,DEBBIE_OFFER,GOOGLE_WORKSPACE,X_WORKSPACE,DIGITAL_CLEF_WORKSPACE,OPENAI_WORKSPACE].includes(x))];
   if(workspace&&!slugs.includes(workspace))workspace='';
   const options=[['','All products'],...slugs.map(slug=>[slug,workspaceName(slug)])].map(([value,label])=>{const option=make('option',label);option.value=value;return option});
   pick.replaceChildren(...options);pick.value=workspace;
