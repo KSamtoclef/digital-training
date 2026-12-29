@@ -90,13 +90,13 @@ export const onRequestPost=async({request,env})=>{
   const reconciliation=env.PAYSTACK_SECRET_KEY?await reconcilePendingPayments(env):{checked:0,paid:0,errors:0};
   let refunds={checked:0};try{refunds=await reconcileRefunds(env)}catch{refunds={error:true}}
   // Retry purchase access emails separately from promotional consent and offer deadlines.
-  if(env.RESEND_API_KEY&&env.EMAIL_FROM){
+  if(emailConfigured(env)){
     const {results=[]}=await env.DB.prepare("SELECT e.related_reference FROM email_outbox e JOIN orders o ON o.reference=e.related_reference WHERE e.kind='purchase_access' AND e.status IN ('queued','failed') AND o.status='paid' ORDER BY e.created_at LIMIT 25").all();
     await Promise.allSettled(results.map(x=>dispatchPurchaseEmail(env,x.related_reference)));
   }
   let single={sent:0};try{single=await processSingleCourseReminders(env)}catch{single={sent:0,error:true}}
-  if(!env.RESEND_API_KEY||!env.EMAIL_FROM||env.RECOVERY_REMINDERS_ENABLED!=='true'){
-    if(env.CLEF_SINGLE_REMINDER_ENABLED==='true'&&env.RESEND_API_KEY&&env.EMAIL_FROM)return response({single,reconciliation,refunds});
+  if(!emailConfigured(env)||env.RECOVERY_REMINDERS_ENABLED!=='true'){
+    if(env.CLEF_SINGLE_REMINDER_ENABLED==='true'&&emailConfigured(env))return response({single,reconciliation,refunds});
     return response({status:'sender_not_configured'},503);
   }
   let leads={sent:0};try{leads=await processLeadFollowups(env)}catch{leads={sent:0,error:true}}
@@ -135,8 +135,7 @@ export const onRequestPost=async({request,env})=>{
         const mailbox=env.EMAIL_FROM.match(/<([^<>]+)>\s*$/)?.[1]??env.EMAIL_FROM;
         if(clef&&!/^[^\s@<>]+@[^\s@<>]+$/.test(mailbox))throw Error('invalid_sender');
         const content=clef?clefReminderContent(stage,unsubscribe):reminderContent(o,link,Date.now(),unsubscribe,final);
-        const r=await fetch('https://api.resend.com/emails',{method:'POST',signal:AbortSignal.timeout(10000),headers:{authorization:'Bearer '+env.RESEND_API_KEY,'content-type':'application/json','Idempotency-Key':id},body:JSON.stringify({from:clef?'Clef from Clef Digital Training <'+mailbox+'>':env.EMAIL_FROM,to:[o.buyer_email],...content,...(o.slug==='ai-digital-marketing-guide'?{reply_to:'clefdigitalacademy@gmail.com'}:{})})});
-        if(!r.ok)throw Error('mail_failed');
+        await sendEmail(env,{to:[o.buyer_email],subject:content.subject,text:content.text,html:content.html,replyTo:'clefdigitalacademy@gmail.com',fromName:clef?'Clef Digital Training':undefined,headers:{'List-Unsubscribe':'<'+unsubscribe+'>','List-Unsubscribe-Post':'List-Unsubscribe=One-Click'},idempotencyKey:id});
         await env.DB.prepare("UPDATE email_outbox SET status='sent',delivered_at=datetime('now') WHERE id=?").bind(id).run();sent++;
       }catch{failed++;await env.DB.prepare("UPDATE email_outbox SET status='failed' WHERE id=?").bind(id).run()}
     }catch{}
