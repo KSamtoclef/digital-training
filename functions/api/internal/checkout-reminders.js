@@ -1,7 +1,7 @@
 import {processSingleCourseReminders} from '../../../lib/single-course-reminder.js';
 import {reconcileRefunds} from '../../../lib/refunds.js';
 import {response,paystack,siteOrigin,escapeHtml,sha256,effectiveCoursePrice,COURSE_OFFER_END,GUIDE_OFFER_END,GUIDE_REGULAR_PRICE_KOBO,DECEMBER_VIDEO_SLUG,DECEMBER_VIDEO_END,randomToken,dispatchPurchaseEmail,verifyAndFulfill} from '../../../lib/academy.js';
-import {processLeadFollowups} from './lead-followups.js';
+import {processLeadFollowups} from './lead-followups.js'; import {emailConfigured,sendEmail} from '../../../lib/email.js';
 export const FINAL_START=COURSE_OFFER_END-5*3600e3;
 const deadlineFormatter = new Intl.DateTimeFormat('en-GB', {
   timeZone: 'Africa/Lagos', weekday: 'long', day: 'numeric', month: 'long',
