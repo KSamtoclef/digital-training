@@ -66,7 +66,7 @@ test('one email for each of the four routes, with support reply and an unsubscri
  assert.equal((await run()).sent,0);
  assert.equal(new Set(sent.map(x=>x.key)).size,4);
  for(const {mail} of sent){
-   assert.equal(mail.reply_to,'clefdigitalacademy@gmail.com');
+   assert.equal(mail.reply_to,'admin@clefdigitaltraining.com');
    assert.equal(mail.subject,'Need help finishing your checkout?');
    assert.match(mail.text,/^Hi Ada,/);
    assert.match(mail.text,/Unsubscribe: https:\/\/digital-training.pages.dev\/api\/recovery-unsubscribe\?token=[0-9a-f]{48}/);
@@ -157,7 +157,7 @@ test('both checkout forms require a separate affirmative button tap, with paymen
 test('both checkouts offer shopper-initiated Clef Gmail help without enrolling them in reminders',async()=>{
  for(const file of ['clef-payment/index.html','screen/checkout/index.html']){
   const html=readFileSync(new URL('../public/'+file,import.meta.url),'utf8');
-  assert.match(html,/<a id="payment-help-link" href="mailto:clefdigitalacademy@gmail.com\?subject=/);
+  assert.match(html,/<a id="payment-help-link" href="mailto:admin@clefdigitaltraining.com\?subject=/);
   assert.match(html,/Need help paying\?/);
   assert.match(html,/If your bank debited you, don’t pay again/);
   assert.match(html,/promo\?' December Promo':''/);

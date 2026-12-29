@@ -64,7 +64,7 @@ test('unpublished products stop promotions while legacy payment fulfillment and 
     for(const email of ['settled@example.com','retry@example.com'])assert.equal(emails.find(e=>e.to[0]===email)?.subject,'Your Digital Training purchase is confirmed');
     const reminder=emails.find(e=>e.to[0]==='guide@example.com');
     assert.equal(reminder?.subject,'Need help finishing checkout?');
-    assert.equal(reminder?.reply_to,'clefdigitalacademy@gmail.com');
+    assert.equal(reminder?.reply_to,'admin@clefdigitaltraining.com');
     assert.match(reminder?.text,/unsubscribe/i);
     assert.equal(db.prepare("SELECT count(*) AS n FROM email_outbox WHERE kind='purchase_access' AND status='sent'").get().n,2);
     assert.equal(db.prepare('SELECT count(*) AS n FROM enrollments WHERE order_reference=?').get(orders[1].reference).n,1);

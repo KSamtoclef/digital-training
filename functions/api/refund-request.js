@@ -11,5 +11,5 @@ export const onRequestPost=async({request,env})=>{
     if(!order||emailAddress(order.buyer_email)!==email||!['paid','refunded'].includes(order.status))return response({error:'No matching paid order. Check your receipt or email support.'},404);
     await recordRefundRequest(env,order,{source:'website',reason:String(body.reason||'Customer requested refund').trim().slice(0,300)});
     return response({ok:true,message:'Refund request received. Our support team will review it.'});
-  }catch{return response({error:'Unable to record request. Please email clefdigitalacademy@gmail.com.'},503)}
+  }catch{return response({error:'Unable to record request. Please email admin@clefdigitaltraining.com.'},503)}
 };

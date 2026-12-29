@@ -25,7 +25,7 @@ label{display:block;margin:10px 0 5px;font-weight:600}input,textarea{display:blo
 <h2>Existing mentorship purchases</h2>
 <p>Before your first mentorship session starts, you can cancel for a full refund. Once sessions have started, we look at refunds for unused sessions case by case and we act in good faith.</p>
 <h2>How to request</h2>
-<p>Submit the form below or send the payment reference from your Paystack receipt and your purchase email to <a href="mailto:clefdigitalacademy@gmail.com">clefdigitalacademy@gmail.com</a>. We reply within one business day.</p>
+<p>Submit the form below or send the payment reference from your Paystack receipt and your purchase email to <a href="mailto:admin@clefdigitaltraining.com">admin@clefdigitaltraining.com</a>. We reply within one business day.</p>
 <h2>Request a refund online</h2>
 <form id="refundForm">
 <label for="purchaseEmail">Purchase email</label>
@@ -37,6 +37,6 @@ label{display:block;margin:10px 0 5px;font-weight:600}input,textarea{display:blo
 <button type="submit">Submit refund request</button>
 <p id="refundResult" role="status"></p>
 </form>
-<script>document.getElementById('refundForm').addEventListener('submit',async e=>{e.preventDefault();const b=e.target.querySelector('button'),m=document.getElementById('refundResult');b.disabled=true;m.textContent='Submitting…';try{const r=await fetch('/api/refund-request',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:document.getElementById('purchaseEmail').value,reference:document.getElementById('paymentRef').value,reason:document.getElementById('refundReason').value})});const d=await r.json();m.textContent=d.message||d.error||'Please email support.';if(r.ok)e.target.reset()}catch{m.textContent='Please email clefdigitalacademy@gmail.com.'}finally{b.disabled=false}});</script>
+<script>document.getElementById('refundForm').addEventListener('submit',async e=>{e.preventDefault();const b=e.target.querySelector('button'),m=document.getElementById('refundResult');b.disabled=true;m.textContent='Submitting…';try{const r=await fetch('/api/refund-request',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:document.getElementById('purchaseEmail').value,reference:document.getElementById('paymentRef').value,reason:document.getElementById('refundReason').value})});const d=await r.json();m.textContent=d.message||d.error||'Please email support.';if(r.ok)e.target.reset()}catch{m.textContent='Please email admin@clefdigitaltraining.com.'}finally{b.disabled=false}});</script>
 <p class="small">© 2026 Digital Training.</p>
 </div></body></html>

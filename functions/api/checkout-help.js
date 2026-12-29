@@ -5,7 +5,7 @@ const headers={
  'referrer-policy':'no-referrer','x-content-type-options':'nosniff',
  'content-security-policy':"default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
 };
-const support='clefdigitalacademy@gmail.com';
+const support='admin@clefdigitaltraining.com';
 const page=(message,status=200)=>new Response(`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Check your payment | Clef Digital Training</title><style>body{font:1rem/1.6 system-ui;color:#201923;background:#fff9f1;margin:0;padding:24px}main{max-width:520px;margin:10vh auto;padding:24px;border:1px solid #ddcfc5;border-radius:16px;background:white}a{color:#702341}</style><main><h1>Check your payment</h1><p>${message}</p><p>If your bank debited you, don’t pay again. Reply to your email or <a href="mailto:${support}">contact Clef Digital Training</a> with your payment reference.</p></main></html>`,{status,headers});
 const unknown='We can’t confirm this payment right now.';
 export const onRequestGet=async({request,env})=>{

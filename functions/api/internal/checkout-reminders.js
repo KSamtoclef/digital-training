@@ -135,7 +135,7 @@ export const onRequestPost=async({request,env})=>{
         const mailbox=env.EMAIL_FROM.match(/<([^<>]+)>\s*$/)?.[1]??env.EMAIL_FROM;
         if(clef&&!/^[^\s@<>]+@[^\s@<>]+$/.test(mailbox))throw Error('invalid_sender');
         const content=clef?clefReminderContent(stage,unsubscribe):reminderContent(o,link,Date.now(),unsubscribe,final);
-        await sendEmail(env,{to:[o.buyer_email],subject:content.subject,text:content.text,html:content.html,replyTo:'clefdigitalacademy@gmail.com',fromName:clef?'Clef Digital Training':undefined,headers:{'List-Unsubscribe':'<'+unsubscribe+'>','List-Unsubscribe-Post':'List-Unsubscribe=One-Click'},idempotencyKey:id});
+        await sendEmail(env,{to:[o.buyer_email],subject:content.subject,text:content.text,html:content.html,replyTo:'admin@clefdigitaltraining.com',fromName:clef?'Clef Digital Training':undefined,headers:{'List-Unsubscribe':'<'+unsubscribe+'>','List-Unsubscribe-Post':'List-Unsubscribe=One-Click'},idempotencyKey:id});
         await env.DB.prepare("UPDATE email_outbox SET status='sent',delivered_at=datetime('now') WHERE id=?").bind(id).run();sent++;
       }catch{failed++;await env.DB.prepare("UPDATE email_outbox SET status='failed' WHERE id=?").bind(id).run()}
     }catch{}

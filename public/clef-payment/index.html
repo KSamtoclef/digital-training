@@ -51,14 +51,14 @@ button:hover{background:#7a1b14}button:disabled{opacity:.7;cursor:wait}.status{c
 <p class="status" id="error" role="alert" aria-live="polite"></p>
 <button type="button" id="checkout-reminder-choice" hidden aria-pressed="false" style="display:none;width:auto;max-width:100%;padding:7px 12px;min-height:40px;margin:.55em 0;background:#fff;color:#342430;border:1px solid #ae9ea7;font:inherit;font-size:.86rem;text-align:left">Email me if payment doesn’t go through</button><button id="pay" type="submit" disabled>Continue to payment</button><button id="pay-transfer" type="submit" class="transfer-option" hidden disabled>Pay with bank transfer</button>
 <noscript><p class="status">Enable JavaScript to continue to payment.</p></noscript>
-</form><p style="margin:12px 0 0;font-size:.88rem"><a id="payment-help-link" href="mailto:clefdigitalacademy@gmail.com?subject=Digital%20Training%20checkout%20help&amp;body=Hi%20Clef%20Digital%20Training%2C%0A%0AI%20need%20help%20with%20my%20payment.%0AWhat%20happened%3A%20%0APayment%20reference%20if%20available%3A%20" style="text-decoration:underline;text-underline-offset:3px;display:inline-block;padding:8px 0;color:inherit">Need help paying?</a><br><span style="opacity:.88">If your bank debited you, don’t pay again. Email us your payment reference.</span></p><ul class="trust">
+</form><p style="margin:12px 0 0;font-size:.88rem"><a id="payment-help-link" href="mailto:admin@clefdigitaltraining.com?subject=Digital%20Training%20checkout%20help&amp;body=Hi%20Clef%20Digital%20Training%2C%0A%0AI%20need%20help%20with%20my%20payment.%0AWhat%20happened%3A%20%0APayment%20reference%20if%20available%3A%20" style="text-decoration:underline;text-underline-offset:3px;display:inline-block;padding:8px 0;color:inherit">Need help paying?</a><br><span style="opacity:.88">If your bank debited you, don’t pay again. Email us your payment reference.</span></p><ul class="trust">
 <li><strong>Secure payment by Paystack</strong> — card, bank transfer or USSD where available on the Paystack page. We never see your card details.</li>
 <li><strong>Instant access after payment:</strong> go to <a href="/learning/">My Learning</a> and enter the email you paid with — your courses open automatically.</li>
 <li><strong>Clef Digital Training</strong>, CAC registered BN 10073935.</li>
-<li>Something wrong? See our <a href="/refunds">refund policy</a> or email <a href="mailto:clefdigitalacademy@gmail.com">clefdigitalacademy@gmail.com</a>.</li>
+<li>Something wrong? See our <a href="/refunds">refund policy</a> or email <a href="mailto:admin@clefdigitaltraining.com">admin@clefdigitaltraining.com</a>.</li>
 </ul><details id="clef-ad-measurement" hidden style="margin:12px 0;font-size:.8rem"><summary>Privacy choices</summary><label style="display:flex;gap:.5em;align-items:flex-start;font:inherit"><input id="clef-meta-opt-in" type="checkbox" style="width:auto;min-height:0;margin:4px 0">Allow Meta to measure this purchase after payment. Optional; it won’t affect your order.</label><a href="/privacy.html#meta-course-measurement">How this works</a></details>
 <div class="foot">
-<a href="mailto:clefdigitalacademy@gmail.com?subject=Digital%20Training%20payment%20help">Payment help</a>
+<a href="mailto:admin@clefdigitaltraining.com?subject=Digital%20Training%20payment%20help">Payment help</a>
 <a href="/privacy.html">Privacy</a>
 <a href="/terms">Terms</a>
 <a href="/refunds">Refunds</a>
@@ -79,7 +79,7 @@ reminderChoice.addEventListener('click',()=>{
 });
 if(promo)fetch('/api/checkout-reminder-status',{cache:'no-store'}).then(r=>r.ok?r.json():{}).then(({enabled})=>{if(enabled===true){reminderChoice.hidden=false;reminderChoice.style.display='inline-block';}}).catch(()=>{});
 const help=document.getElementById('payment-help-link');
-help.href='mailto:clefdigitalacademy@gmail.com?subject='+encodeURIComponent((skillSpark?'SkillSpark':'Digital Training')+(promo?' December Promo':'')+' checkout help')+'&body='+encodeURIComponent('Hi Clef Digital Training,\n\nI need help with my payment.\nWhat happened: \nPayment reference if available: ');
+help.href='mailto:admin@clefdigitaltraining.com?subject='+encodeURIComponent((skillSpark?'SkillSpark':'Digital Training')+(promo?' December Promo':'')+' checkout help')+'&body='+encodeURIComponent('Hi Clef Digital Training,\n\nI need help with my payment.\nWhat happened: \nPayment reference if available: ');
 const idle=promo?'Continue with Paystack':'Continue to payment';
 if(promo){
  transfer.hidden=false;
